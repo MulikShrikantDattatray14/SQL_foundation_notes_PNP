@@ -21,6 +21,7 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 | 13 — Ranking Window Functions | [Notes](Chapter-13/Notes.md) | [SQL](Chapter-13/Practice.sql) | [Flashcards](Chapter-13/Flashcards.md) · [Interactive HTML](Chapter-13/Flashcards.html) | [Checklist](Chapter-13/Mastery-Checklist.md) |
 | 14 — Analytical and Distribution Window Functions (Supplement) | [Notes](Chapter-14/Notes.md) | [SQL](Chapter-14/Practice.sql) | [Flashcards](Chapter-14/Flashcards.md) · [Interactive HTML](Chapter-14/Flashcards.html) | [Checklist](Chapter-14/Mastery-Checklist.md) |
 | 15 — Advanced Date and Time Functions | [Notes](Chapter-15/Notes.md) | [SQL](Chapter-15/Practice.sql) | [Flashcards](Chapter-15/Flashcards.md) · [Interactive HTML](Chapter-15/Flashcards.html) | [Checklist](Chapter-15/Mastery-Checklist.md) |
+| 16 — Advanced SQL Interview Patterns | [Notes](Chapter-16/Notes.md) | [SQL](Chapter-16/Practice.sql) | [Flashcards](Chapter-16/Flashcards.md) · [Interactive HTML](Chapter-16/Flashcards.html) | [Checklist](Chapter-16/Mastery-Checklist.md) |
 
 ## Weekly target: 30 November – 6 December 2026
 
