@@ -535,3 +535,62 @@ Identify output, source, conditions, operators, aggregation and verify the resul
 </details>
 
 [Interactive version](Flashcards.html) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+<details>
+<summary>77. What is data granularity?</summary>
+
+What a single row represents.
+
+</details>
+
+<details>
+<summary>78. One order has three item rows. What does COUNT(order_id) return?</summary>
+
+3, assuming all IDs are non-NULL.
+
+</details>
+
+<details>
+<summary>79. How do you count unique orders in an item-level table?</summary>
+
+COUNT(DISTINCT order_id).
+
+</details>
+
+<details>
+<summary>80. Does COUNT(DISTINCT id) count NULL?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>81. Should DISTINCT always be used when counting?</summary>
+
+No; choose based on intended entity or event grain.
+
+</details>
+
+<details>
+<summary>82. Can MIN and MAX operate on text?</summary>
+
+Yes, using applicable collation.
+
+</details>
+
+<details>
+<summary>83. When do ISO date strings sort chronologically?</summary>
+
+When consistently formatted with compatible time semantics.
+
+</details>
+
+<details>
+<summary>84. Are SUM and AVG restricted to integers?</summary>
+
+No, they also support numerical decimals and real values.
+
+</details>
