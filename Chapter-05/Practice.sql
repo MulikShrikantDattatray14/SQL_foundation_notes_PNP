@@ -1,0 +1,58 @@
+-- Chapter 5: run on a fresh SQLite database. Synthetic dataset.
+CREATE TABLE hackers (id INTEGER PRIMARY KEY, rank INTEGER, name TEXT, score REAL, time TEXT, currency TEXT, country TEXT);
+INSERT INTO hackers VALUES
+(1, 1, 'Anita Rao1008', 980, '10:00', 'INR', 'India'),
+(2, 2, 'Abhishek12', 950, '10:05', 'INR', 'India'),
+(3, 3, 'Tarun Maya11', 920, '10:10', 'INR', 'India'),
+(4, 4, 'Aasha987', 900, '10:15', 'INR', 'India'),
+(5, 5, 'Gabriel23', 880, '10:20', 'USD', 'USA'),
+(6, 6, 'Aaron56', 850, '10:25', 'USD', 'USA'),
+(7, 7, 'Neha', 830, '10:30', 'INR', 'India'),
+(8, 8, 'Saara42', 810, '10:35', 'GBP', 'UK');
+SELECT * FROM hackers;
+PRAGMA table_info(hackers);
+SELECT COUNT(*) FROM hackers;
+SELECT TRIM('   Durgesh    '), LTRIM('   Durgesh    '), RTRIM('   Durgesh    ');
+SELECT '  Durgesh  ' = 'Durgesh', TRIM('  Durgesh  ') = 'Durgesh';
+SELECT UPPER('Abhimanyu'), LOWER('Abhimanyu') AS small_case, LOWER(TRIM('   INDIA   '));
+SELECT name AS original_name, UPPER(name) AS capital_name, LOWER(name) AS small_case FROM hackers;
+SELECT * FROM hackers WHERE LOWER(country) = 'india';
+-- Requires SQLite math functions: uncomment if available.
+-- SELECT FLOOR(105.87), FLOOR(105.99), FLOOR(-105.87);
+-- SELECT FLOOR(-10.87), CAST(-10.87 AS INTEGER), ROUND(-10.87);
+SELECT RANDOM(), ABS(RANDOM()) % 2, ABS(RANDOM()) % 10 + 1;
+SELECT * FROM hackers ORDER BY RANDOM() LIMIT 1;
+SELECT TYPEOF(123), TYPEOF('123'), CAST('123' AS INTEGER), CAST(149.456 AS INTEGER), CAST(149 AS REAL), CAST(149.456 AS TEXT);
+SELECT CAST('Abhishek' AS INTEGER), CAST('123abc' AS INTEGER), CAST('abc123' AS INTEGER), CAST(-149.456 AS INTEGER), CAST(NULL AS INTEGER);
+CREATE TABLE class_two (class_id TEXT);
+INSERT INTO class_two VALUES ('123'), ('123abc'), ('abc'), (' 42 '), (''), (NULL);
+SELECT CAST(TRIM(class_id) AS INTEGER) FROM class_two WHERE TRIM(class_id) <> '' AND TRIM(class_id) NOT GLOB '*[^0-9]*';
+SELECT COALESCE('Abhishek',NULL,123), COALESCE(NULL,123,'Abhishek'), COALESCE(NULL,NULL,NULL), COALESCE(NULL,0,100), COALESCE(NULL,'','Unknown');
+SELECT IFNULL(NULL,'Promise'), IFNULL('Rahul','Unknown'), COALESCE(NULLIF(TRIM('   '),''),'Unknown');
+CREATE TABLE customer_contacts (customer_id INTEGER PRIMARY KEY, primary_phone TEXT, alternate_phone TEXT);
+INSERT INTO customer_contacts VALUES (101,'0000000101',NULL),(102,NULL,'0000000102'),(103,NULL,NULL);
+SELECT customer_id, COALESCE(primary_phone,alternate_phone,'Not Available') AS contact_number FROM customer_contacts;
+SELECT 7 % 2, 30 % 4, 8 % 2;
+-- Expected IDs 4,6,8.
+SELECT * FROM hackers WHERE name LIKE '%aa%' AND id % 2 = 0;
+SELECT SUBSTR('Durgesh123',1,7), SUBSTR('Durgesh123',8,1), SUBSTR('Durgesh123',-3);
+SELECT INSTR('Durgesh123','1'), INSTR('Durgesh123','9'), INSTR('Data Engineering','Engineering');
+-- Suffix-removal solution: expected IDs 1,3,4,7,8.
+WITH cleaned AS (
+ SELECT *, TRIM(RTRIM(TRIM(name),'0123456789')) AS clean_name FROM hackers
+)
+SELECT * FROM cleaned WHERE LOWER(SUBSTR(clean_name,-1,1)) IN ('a','e','i','o','u');
+-- First-digit solution: expected same IDs for this dataset.
+WITH RECURSIVE positions(id,name,pos) AS (
+ SELECT id,name,1 FROM hackers WHERE LENGTH(name)>0
+ UNION ALL
+ SELECT id,name,pos+1 FROM positions
+ WHERE pos<LENGTH(name) AND SUBSTR(name,pos,1) NOT GLOB '[0-9]'
+), digit_positions AS (
+ SELECT id, MIN(CASE WHEN SUBSTR(name,pos,1) GLOB '[0-9]' THEN pos END) AS first_digit
+ FROM positions GROUP BY id
+), cleaned AS (
+ SELECT h.*,d.first_digit,TRIM(CASE WHEN d.first_digit IS NULL THEN h.name ELSE SUBSTR(h.name,1,d.first_digit-1) END) AS clean_name
+ FROM hackers h LEFT JOIN digit_positions d ON h.id=d.id
+)
+SELECT * FROM cleaned WHERE LOWER(SUBSTR(clean_name,-1,1)) IN ('a','e','i','o','u');
