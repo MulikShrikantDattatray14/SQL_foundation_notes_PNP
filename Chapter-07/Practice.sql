@@ -82,6 +82,6 @@ GROUP BY C.customer_id,C.first_name HAVING COUNT(O.order_id)=1 ORDER BY C.custom
 WITH bounds AS (SELECT DATE(MAX(order_date)) AS end_date FROM orders)
 SELECT C.customer_id,COUNT(O.order_id) AS order_count
 FROM customers C JOIN orders O ON C.customer_id=O.customer_id CROSS JOIN bounds B
-WHERE O.order_date > DATE(B.end_date,'-6 months') AND O.order_date < DATE(B.end_date,'+1 day')
+WHERE O.order_date >= DATE(B.end_date,'-6 months','+1 day') AND O.order_date < DATE(B.end_date,'+1 day')
 GROUP BY C.customer_id HAVING COUNT(O.order_id)=1;
 PRAGMA foreign_key_check;
