@@ -563,3 +563,27 @@ No; these transform query results.
 </details>
 
 [Interactive flashcards](Flashcards.html) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+<details>
+<summary>81. How do you concatenate 1 and 2 then return an integer in SQLite?</summary>
+
+CAST(CAST(1 AS TEXT)||CAST(2 AS TEXT) AS INTEGER), yielding 12.
+
+</details>
+
+<details>
+<summary>82. Does SQLite have a standard built-in REVERSE?</summary>
+
+No; use an extension, application function or recursive CTE.
+
+</details>
+
+<details>
+<summary>83. What is REVERSE('Durgesh') in SQL Server?</summary>
+
+hsegruD.
+
+</details>
