@@ -507,3 +507,41 @@ No; it was announced for the next class.
 </details>
 
 [Interactive version](Flashcards.html) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+<details>
+<summary>73. What does CONCAT_WS mean?</summary>
+
+Concatenate with separator.
+
+</details>
+
+<details>
+<summary>74. What is the first CONCAT_WS argument?</summary>
+
+The separator.
+
+</details>
+
+<details>
+<summary>75. What is CONCAT_WS('@','A','B','C')?</summary>
+
+A@B@C.
+
+</details>
+
+<details>
+<summary>76. How does SQLite CONCAT_WS handle NULL values after the separator?</summary>
+
+It skips them; empty strings are not skipped.
+
+</details>
+
+<details>
+<summary>77. What SQLite version introduced CONCAT_WS?</summary>
+
+3.44.0.
+
+</details>
