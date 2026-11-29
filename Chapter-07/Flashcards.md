@@ -570,3 +570,153 @@ No; it was announced at the end.
 </details>
 
 [Interactive version](Flashcards.html) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Supplement — Advanced JOIN interview patterns
+
+<details>
+<summary>82. Explain Self joins and its key edge cases.</summary>
+
+Use separate aliases for roles of the same table. LEFT JOIN preserves employees without managers. For unordered pairs use a.id&lt;b.id to avoid self and mirrored pairs.
+
+</details>
+
+<details>
+<summary>83. Write the Self joins practice query independently.</summary>
+
+WITH e(id,name,manager,salary) AS (VALUES(1,'Amit',NULL,150000),(2,'Rahul',1,90000),(3,'Priya',1,100000),(4,'Neha',2,60000),(5,'Karan',2,95000)) SELECT a.name,b.name FROM e a JOIN e b ON a.manager=b.id WHERE a.salary>b.salary;
+
+</details>
+
+<details>
+<summary>84. Predict Self joins fixture output.</summary>
+
+Karan, Rahul.
+
+</details>
+
+<details>
+<summary>85. Explain Unique pairs and market basket and its key edge cases.</summary>
+
+Deduplicate order-product grain before self joining on order_id and product_id inequality. Count distinct shared orders, not raw line pairs.
+
+</details>
+
+<details>
+<summary>86. Write the Unique pairs and market basket practice query independently.</summary>
+
+WITH lines(o,p) AS (VALUES(1,'A'),(1,'A'),(1,'B'),(2,'A'),(2,'B'),(2,'C')),d AS (SELECT DISTINCT o,p FROM lines) SELECT a.p,b.p,COUNT(*) FROM d a JOIN d b ON a.o=b.o AND a.p&lt;b.p GROUP BY a.p,b.p ORDER BY a.p,b.p;
+
+</details>
+
+<details>
+<summary>87. Predict Unique pairs and market basket fixture output.</summary>
+
+A B 2; A C 1; B C 1.
+
+</details>
+
+<details>
+<summary>88. Explain Semi join and its key edge cases.</summary>
+
+EXISTS returns each qualifying left input row once, regardless of right multiplicity. It does not deduplicate the left table. SQLite has no SEMI JOIN keyword.
+
+</details>
+
+<details>
+<summary>89. Write the Semi join practice query independently.</summary>
+
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid) AS (VALUES(1),(1),(3),(NULL)) SELECT id FROM c WHERE EXISTS(SELECT 1 FROM o WHERE cid=c.id) ORDER BY id;
+
+</details>
+
+<details>
+<summary>90. Predict Semi join fixture output.</summary>
+
+1,3.
+
+</details>
+
+<details>
+<summary>91. Explain Anti join and its key edge cases.</summary>
+
+NOT EXISTS tests absence. LEFT JOIN plus non-NULL matched identifier IS NULL is equivalent for matching semantics. NOT IN nullable trap covered in Chapter 5. Restrict qualifying right rows inside ON/subquery.
+
+</details>
+
+<details>
+<summary>92. Write the Anti join practice query independently.</summary>
+
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid,status) AS (VALUES(1,'paid'),(2,'pending'),(NULL,'paid')) SELECT id FROM c WHERE NOT EXISTS(SELECT 1 FROM o WHERE cid=c.id AND status='paid') ORDER BY id;
+
+</details>
+
+<details>
+<summary>93. Predict Anti join fixture output.</summary>
+
+2,3.
+
+</details>
+
+<details>
+<summary>94. Explain Non-equi range join and its key edge cases.</summary>
+
+Join by inequalities rather than only equality. Use disjoint half-open bands [low,high), and explicit NULL upper bound for open-ended band. LEFT JOIN exposes uncovered values; overlaps cause multiple matches.
+
+</details>
+
+<details>
+<summary>95. Write the Non-equi range join practice query independently.</summary>
+
+WITH p(id,price) AS (VALUES(1,99),(2,100),(3,500),(4,NULL)),b(label,lo,hi) AS (VALUES('low',0,100),('mid',100,500),('high',500,NULL)) SELECT p.id,b.label FROM p LEFT JOIN b ON p.price>=b.lo AND (p.price&lt;b.hi OR b.hi IS NULL) ORDER BY p.id;
+
+</details>
+
+<details>
+<summary>96. Predict Non-equi range join fixture output.</summary>
+
+low,mid,high,NULL.
+
+</details>
+
+<details>
+<summary>97. Explain Temporal joins and its key edge cases.</summary>
+
+Match business key and validity range: event >= valid_from AND (event &lt; valid_to OR valid_to IS NULL). Assumes normalized timestamps and nonoverlapping valid ranges. As-of latest effective version, interval overlap, merging and concurrency are already in Chapter 16.
+
+</details>
+
+<details>
+<summary>98. Write the Temporal joins practice query independently.</summary>
+
+WITH e(id,k,ts) AS (VALUES(1,'A','2026-01-01'),(2,'A','2026-02-01'),(3,'B','2026-02-01')),h(k,v,start,end) AS (VALUES('A','old','2026-01-01','2026-02-01'),('A','new','2026-02-01',NULL)) SELECT e.id,h.v FROM e LEFT JOIN h ON e.k=h.k AND e.ts>=h.start AND (e.ts&lt;h.end OR h.end IS NULL) ORDER BY e.id;
+
+</details>
+
+<details>
+<summary>99. Predict Temporal joins fixture output.</summary>
+
+old,new,NULL.
+
+</details>
+
+<details>
+<summary>100. Explain Nearest match and its key edge cases.</summary>
+
+Join candidate observations, rank absolute distance per left ID, resolve ties with deterministic business rule. For nearest time use JULIANDAY or integer epoch at appropriate precision; filter candidates if tolerance required. LEFT JOIN preserves no candidates.
+
+</details>
+
+<details>
+<summary>101. Write the Nearest match practice query independently.</summary>
+
+WITH a(id,x) AS (VALUES(1,10),(2,20)),b(id,x) AS (VALUES(1,8),(2,12),(3,21)),r AS (SELECT a.id AS aid,b.id AS bid,ROW_NUMBER() OVER(PARTITION BY a.id ORDER BY ABS(a.x-b.x),b.id) AS rn FROM a LEFT JOIN b ON ABS(a.x-b.x)&lt;=3) SELECT aid,bid FROM r WHERE rn=1 ORDER BY aid;
+
+</details>
+
+<details>
+<summary>102. Predict Nearest match fixture output.</summary>
+
+(1,1),(2,3).
+
+</details>
