@@ -268,3 +268,136 @@ Deduplicate only if repeated records are not legitimate observations. For multis
 WITH t(id,k,v) AS (VALUES(1,'A','x'),(2,'A','y'),(3,'B','z')),g AS (SELECT k,COUNT(*) AS n FROM t GROUP BY k) SELECT t.* FROM t JOIN g USING(k) WHERE g.n>1 ORDER BY id;
 ```
 Expected: IDs 1,2 for review.
+
+
+## Supplement — Pagination and sampling
+
+Supplementary synthetic examples; original notes preserved. SQLite 3.25+ for windows; optional LN requires math-enabled build. References: https://sqlite.org/rowvalue.html ; https://sqlite.org/lang_select.html ; https://sqlite.org/lang_corefunc.html .
+
+### LIMIT and OFFSET
+Use deterministic ORDER BY with a unique final tie-breaker. For one-based page p and positive size n, offset=(p-1)*n. Bind validated parameters; SQLite negative LIMIT is unbounded, negative OFFSET treated as zero. Prefer LIMIT n OFFSET m over comma syntax (reversed argument order).
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7)) SELECT id FROM t ORDER BY id LIMIT 3 OFFSET 3;
+```
+Expected: 4,5,6.
+
+### Deep offset and page counts
+Deep offsets generally require traversing/skipping preceding qualifying records even with index; actual cost depends on plan. COUNT(*) with same filters yields total; integer ceiling (count+n-1)/n for positive n; count and page may differ if not same snapshot.
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7)) SELECT COUNT(*) AS n,(COUNT(*)+3-1)/3 AS pages FROM t;
+```
+Expected: 7 rows,3 pages.
+
+### ROW_NUMBER pagination
+Rank full eligible population deterministically in CTE then filter inclusive row-number bounds. Useful when LIMIT/OFFSET forbidden, but not inherently faster. COUNT(*) OVER() adds total to returned rows; empty page has no row carrying count.
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7)),r AS (SELECT id,ROW_NUMBER() OVER(ORDER BY id) AS rn,COUNT(*) OVER() AS total FROM t) SELECT id,total FROM r WHERE rn BETWEEN 4 AND 6 ORDER BY rn;
+```
+Expected: 4,5,6 each total 7.
+
+### Keyset pagination
+For unique ascending non-NULL key, next page uses key > last_key, ORDER BY key LIMIT n; descending uses <. First page has no cursor predicate. Gaps in IDs do not matter. Cursor is last returned key, not page number. Matching index supports seek.
+
+```sql
+WITH t(id) AS (VALUES(10),(20),(40),(80),(90)) SELECT id FROM t WHERE id>20 ORDER BY id LIMIT 2;
+```
+Expected: 40,80.
+
+### Composite cursor and ties
+For ascending (ts,id), WHERE ts>last_ts OR (ts=last_ts AND id>last_id), or SQLite row-value comparison (ts,id)>(last_ts,last_id) since 3.15. Require non-NULL normalized keys and unique ordering tuple. Matching composite index; keep filters consistent.
+
+```sql
+WITH t(id,ts) AS (VALUES(1,'2026-01-01'),(2,'2026-01-01'),(3,'2026-01-02'),(4,'2026-01-02')) SELECT id FROM t WHERE (ts,id)>('2026-01-01',1) ORDER BY ts,id LIMIT 2;
+```
+Expected: 2,3.
+
+### Mixed direction and nullable keys
+For ORDER BY score DESC,id ASC use score<last_score OR (score=last_score AND id>last_id). A single tuple inequality is not equivalent for mixed directions. Exclude NULL sort keys or define explicit null-order component and null-safe continuation; NULLS LAST alone does not solve comparison.
+
+```sql
+WITH t(id,s) AS (VALUES(1,100),(2,100),(3,90),(4,80),(5,NULL)) SELECT id FROM t WHERE s IS NOT NULL AND (s<100 OR (s=100 AND id>1)) ORDER BY s DESC,id ASC LIMIT 2;
+```
+Expected: 2,3.
+
+### Previous page and has_more
+Fetch page_size+1 to detect another row, return first page_size, cursor from last returned row not extra row. Previous page reverses predicate and ordering then reorders returned subset into original presentation order. Keyset does not directly jump to arbitrary numbered page.
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6)),p AS (SELECT id FROM t WHERE id<5 ORDER BY id DESC LIMIT 2) SELECT id FROM p ORDER BY id;
+```
+Expected: 3,4.
+
+### Concurrent changes and cursor contract
+Offset can skip/repeat when preceding rows inserted/deleted. Keyset handles shifts before cursor better but updates to sort keys, inserts behind cursor and deletions still affect traversal. Use stable snapshot or immutable sequence plus high-water bound if needed; high-water alone is not a snapshot. Cursor token should bind sort/filter/version and be validated; opaque is not inherently authenticated.
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6)) SELECT id FROM t WHERE id>2 AND id<=5 ORDER BY id LIMIT 2;
+```
+Expected: 3,4; bound excludes id6.
+
+### Batch processing and checkpoints
+Use immutable unique ingestion sequence or composite watermark, not mutable business timestamp alone. Capture high-water bound, load idempotently and advance checkpoint atomically with destination write when possible. Late arrivals require ingestion sequence or overlap/reconciliation. Avoid OFFSET on rows being deleted/updated out of eligibility.
+
+```sql
+WITH t(seq,k) AS (VALUES(1,'A'),(2,'B'),(5,'C'),(6,'D')) SELECT seq,k FROM t WHERE seq>2 AND seq<=5 ORDER BY seq LIMIT 100;
+```
+Expected: 5,C.
+
+### Random fixed-size sample
+ORDER BY RANDOM() LIMIT n selects up to n rows without replacement from eligible rows, assuming random keys and negligible ties; add unique tie-breaker. Full scan/random ordering work may be expensive. Sample at intended entity grain, not duplicate fact rows.
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5)),s AS (SELECT id FROM t ORDER BY RANDOM(),id LIMIT 3) SELECT COUNT(*),COUNT(DISTINCT id) FROM s;
+```
+Expected: 3,3; selected IDs vary.
+
+### Approximate Bernoulli sample
+Independent per-row random threshold yields variable count, not exact n. Avoid ABS(RANDOM()) integer overflow concerns using bit mask on random integer; low-bit mask gives approximately uniform 0..1023. SQLite RANDOM excludes minimum signed integer; tiny bias immaterial for teaching.
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5)) SELECT id FROM t WHERE (RANDOM() & 1023)<102 ORDER BY id;
+```
+Expected: Variable sample, approximately 9.96% inclusion.
+
+### Deterministic sampling and buckets
+Stable hash of canonical non-NULL business key plus fixed seed supports reproducible assignment across runs and related rows. SQLite core has no portable general hash or seeded RANDOM; use application-provided stable hash or UDF. ID modulo is reproducible but systematic, may be biased by periodic data; not random.
+
+```sql
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7),(8),(9),(10)) SELECT id FROM t WHERE id%5=0 ORDER BY id;
+```
+Expected: 5,10.
+
+### Stratified fixed-count sampling
+Partition by stratum, rank by random key and select rn<=n. Returns min(n,stratum size) each; equal counts oversample small groups relative to population. For proportional quotas use group counts and explicit rounding/allocation policy; ceil per group may exceed desired total.
+
+```sql
+WITH t(id,g) AS (VALUES(1,'A'),(2,'A'),(3,'A'),(4,'B')),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY g ORDER BY RANDOM(),id) AS rn FROM t) SELECT g,COUNT(*) FROM r WHERE rn<=2 GROUP BY g ORDER BY g;
+```
+Expected: A:2,B:1; identities vary.
+
+### Weighted sampling concept
+For positive finite weights, generate independent U in (0,1), order by -ln(U)/weight ascending and take n for weighted sequential sampling without replacement. Math functions optional in SQLite builds; use application RNG if absent. Not equivalent to multiplying random rank by weight; inclusion probabilities for n>1 not simply normalized weights. Zero/negative/NULL weights excluded by policy.
+
+```sql
+WITH t(id,w,u) AS (VALUES(1,2.0,0.5),(2,1.0,0.5),(3,4.0,0.5)) SELECT id FROM t WHERE w>0 ORDER BY -LN(u)/w,id LIMIT 1;
+```
+Expected: 3 for fixed illustrative U; requires LN support, actual sample needs independent U.
+
+### Sampling bias and validation
+Specify sampling unit, eligible population, size, replacement, seed/reproducibility and strata. Sampling after join may overweight entities with many children; select distinct entity keys first then retrieve details. Convenience first N is not random. Validate group coverage and rates; sampling does not guarantee exact population statistics.
+
+```sql
+WITH e(id,k) AS (VALUES(1,'A'),(2,'A'),(3,'A'),(4,'B')),keys AS (SELECT DISTINCT k FROM e),s AS (SELECT k FROM keys ORDER BY RANDOM(),k LIMIT 1) SELECT COUNT(DISTINCT e.k) FROM e JOIN s USING(k);
+```
+Expected: 1 selected entity, variable number of events.
+
+### Index and pagination plan
+Use index matching filters and ordering tuple, e.g. (status,ts,id). Compare EQP for deep OFFSET and keyset; both may show same index but different work. Benchmark actual execution and validate same snapshot and ordering. Avoid claiming universally faster.
+
+```sql
+CREATE TEMP TABLE page13_demo(id INTEGER PRIMARY KEY,ts TEXT NOT NULL,status TEXT NOT NULL); INSERT INTO page13_demo VALUES(1,'2026-01-01','paid'),(2,'2026-01-01','paid'),(3,'2026-01-02','paid'); CREATE INDEX page13_idx ON page13_demo(status,ts,id); EXPLAIN QUERY PLAN SELECT id,ts FROM page13_demo WHERE status='paid' AND (ts,id)>('2026-01-01',1) ORDER BY ts,id LIMIT 2; DROP TABLE page13_demo;
+```
+Expected: Plan varies; candidate matching index; result would be IDs 2,3.
