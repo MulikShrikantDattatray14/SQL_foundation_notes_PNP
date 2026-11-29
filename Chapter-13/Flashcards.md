@@ -853,3 +853,341 @@ WITH t(id,k,v) AS (VALUES(1,'A','x'),(2,'A','y'),(3,'B','z')),g AS (SELECT k,COU
 IDs 1,2 for review.
 
 </details>
+
+## Supplement — Pagination and sampling
+
+<details>
+<summary>122. Explain LIMIT and OFFSET and edge cases.</summary>
+
+Use deterministic ORDER BY with a unique final tie-breaker. For one-based page p and positive size n, offset=(p-1)*n. Bind validated parameters; SQLite negative LIMIT is unbounded, negative OFFSET treated as zero. Prefer LIMIT n OFFSET m over comma syntax (reversed argument order).
+
+</details>
+
+<details>
+<summary>123. Write the LIMIT and OFFSET practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7)) SELECT id FROM t ORDER BY id LIMIT 3 OFFSET 3;
+
+</details>
+
+<details>
+<summary>124. Predict LIMIT and OFFSET fixture output.</summary>
+
+4,5,6.
+
+</details>
+
+<details>
+<summary>125. Explain Deep offset and page counts and edge cases.</summary>
+
+Deep offsets generally require traversing/skipping preceding qualifying records even with index; actual cost depends on plan. COUNT(*) with same filters yields total; integer ceiling (count+n-1)/n for positive n; count and page may differ if not same snapshot.
+
+</details>
+
+<details>
+<summary>126. Write the Deep offset and page counts practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7)) SELECT COUNT(*) AS n,(COUNT(*)+3-1)/3 AS pages FROM t;
+
+</details>
+
+<details>
+<summary>127. Predict Deep offset and page counts fixture output.</summary>
+
+7 rows,3 pages.
+
+</details>
+
+<details>
+<summary>128. Explain ROW_NUMBER pagination and edge cases.</summary>
+
+Rank full eligible population deterministically in CTE then filter inclusive row-number bounds. Useful when LIMIT/OFFSET forbidden, but not inherently faster. COUNT(*) OVER() adds total to returned rows; empty page has no row carrying count.
+
+</details>
+
+<details>
+<summary>129. Write the ROW_NUMBER pagination practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7)),r AS (SELECT id,ROW_NUMBER() OVER(ORDER BY id) AS rn,COUNT(*) OVER() AS total FROM t) SELECT id,total FROM r WHERE rn BETWEEN 4 AND 6 ORDER BY rn;
+
+</details>
+
+<details>
+<summary>130. Predict ROW_NUMBER pagination fixture output.</summary>
+
+4,5,6 each total 7.
+
+</details>
+
+<details>
+<summary>131. Explain Keyset pagination and edge cases.</summary>
+
+For unique ascending non-NULL key, next page uses key > last_key, ORDER BY key LIMIT n; descending uses &lt;. First page has no cursor predicate. Gaps in IDs do not matter. Cursor is last returned key, not page number. Matching index supports seek.
+
+</details>
+
+<details>
+<summary>132. Write the Keyset pagination practice query.</summary>
+
+WITH t(id) AS (VALUES(10),(20),(40),(80),(90)) SELECT id FROM t WHERE id>20 ORDER BY id LIMIT 2;
+
+</details>
+
+<details>
+<summary>133. Predict Keyset pagination fixture output.</summary>
+
+40,80.
+
+</details>
+
+<details>
+<summary>134. Explain Composite cursor and ties and edge cases.</summary>
+
+For ascending (ts,id), WHERE ts>last_ts OR (ts=last_ts AND id>last_id), or SQLite row-value comparison (ts,id)>(last_ts,last_id) since 3.15. Require non-NULL normalized keys and unique ordering tuple. Matching composite index; keep filters consistent.
+
+</details>
+
+<details>
+<summary>135. Write the Composite cursor and ties practice query.</summary>
+
+WITH t(id,ts) AS (VALUES(1,'2026-01-01'),(2,'2026-01-01'),(3,'2026-01-02'),(4,'2026-01-02')) SELECT id FROM t WHERE (ts,id)>('2026-01-01',1) ORDER BY ts,id LIMIT 2;
+
+</details>
+
+<details>
+<summary>136. Predict Composite cursor and ties fixture output.</summary>
+
+2,3.
+
+</details>
+
+<details>
+<summary>137. Explain Mixed direction and nullable keys and edge cases.</summary>
+
+For ORDER BY score DESC,id ASC use score&lt;last_score OR (score=last_score AND id>last_id). A single tuple inequality is not equivalent for mixed directions. Exclude NULL sort keys or define explicit null-order component and null-safe continuation; NULLS LAST alone does not solve comparison.
+
+</details>
+
+<details>
+<summary>138. Write the Mixed direction and nullable keys practice query.</summary>
+
+WITH t(id,s) AS (VALUES(1,100),(2,100),(3,90),(4,80),(5,NULL)) SELECT id FROM t WHERE s IS NOT NULL AND (s&lt;100 OR (s=100 AND id>1)) ORDER BY s DESC,id ASC LIMIT 2;
+
+</details>
+
+<details>
+<summary>139. Predict Mixed direction and nullable keys fixture output.</summary>
+
+2,3.
+
+</details>
+
+<details>
+<summary>140. Explain Previous page and has_more and edge cases.</summary>
+
+Fetch page_size+1 to detect another row, return first page_size, cursor from last returned row not extra row. Previous page reverses predicate and ordering then reorders returned subset into original presentation order. Keyset does not directly jump to arbitrary numbered page.
+
+</details>
+
+<details>
+<summary>141. Write the Previous page and has_more practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6)),p AS (SELECT id FROM t WHERE id&lt;5 ORDER BY id DESC LIMIT 2) SELECT id FROM p ORDER BY id;
+
+</details>
+
+<details>
+<summary>142. Predict Previous page and has_more fixture output.</summary>
+
+3,4.
+
+</details>
+
+<details>
+<summary>143. Explain Concurrent changes and cursor contract and edge cases.</summary>
+
+Offset can skip/repeat when preceding rows inserted/deleted. Keyset handles shifts before cursor better but updates to sort keys, inserts behind cursor and deletions still affect traversal. Use stable snapshot or immutable sequence plus high-water bound if needed; high-water alone is not a snapshot. Cursor token should bind sort/filter/version and be validated; opaque is not inherently authenticated.
+
+</details>
+
+<details>
+<summary>144. Write the Concurrent changes and cursor contract practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6)) SELECT id FROM t WHERE id>2 AND id&lt;=5 ORDER BY id LIMIT 2;
+
+</details>
+
+<details>
+<summary>145. Predict Concurrent changes and cursor contract fixture output.</summary>
+
+3,4; bound excludes id6.
+
+</details>
+
+<details>
+<summary>146. Explain Batch processing and checkpoints and edge cases.</summary>
+
+Use immutable unique ingestion sequence or composite watermark, not mutable business timestamp alone. Capture high-water bound, load idempotently and advance checkpoint atomically with destination write when possible. Late arrivals require ingestion sequence or overlap/reconciliation. Avoid OFFSET on rows being deleted/updated out of eligibility.
+
+</details>
+
+<details>
+<summary>147. Write the Batch processing and checkpoints practice query.</summary>
+
+WITH t(seq,k) AS (VALUES(1,'A'),(2,'B'),(5,'C'),(6,'D')) SELECT seq,k FROM t WHERE seq>2 AND seq&lt;=5 ORDER BY seq LIMIT 100;
+
+</details>
+
+<details>
+<summary>148. Predict Batch processing and checkpoints fixture output.</summary>
+
+5,C.
+
+</details>
+
+<details>
+<summary>149. Explain Random fixed-size sample and edge cases.</summary>
+
+ORDER BY RANDOM() LIMIT n selects up to n rows without replacement from eligible rows, assuming random keys and negligible ties; add unique tie-breaker. Full scan/random ordering work may be expensive. Sample at intended entity grain, not duplicate fact rows.
+
+</details>
+
+<details>
+<summary>150. Write the Random fixed-size sample practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5)),s AS (SELECT id FROM t ORDER BY RANDOM(),id LIMIT 3) SELECT COUNT(*),COUNT(DISTINCT id) FROM s;
+
+</details>
+
+<details>
+<summary>151. Predict Random fixed-size sample fixture output.</summary>
+
+3,3; selected IDs vary.
+
+</details>
+
+<details>
+<summary>152. Explain Approximate Bernoulli sample and edge cases.</summary>
+
+Independent per-row random threshold yields variable count, not exact n. Avoid ABS(RANDOM()) integer overflow concerns using bit mask on random integer; low-bit mask gives approximately uniform 0..1023. SQLite RANDOM excludes minimum signed integer; tiny bias immaterial for teaching.
+
+</details>
+
+<details>
+<summary>153. Write the Approximate Bernoulli sample practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5)) SELECT id FROM t WHERE (RANDOM() &amp; 1023)&lt;102 ORDER BY id;
+
+</details>
+
+<details>
+<summary>154. Predict Approximate Bernoulli sample fixture output.</summary>
+
+Variable sample, approximately 9.96% inclusion.
+
+</details>
+
+<details>
+<summary>155. Explain Deterministic sampling and buckets and edge cases.</summary>
+
+Stable hash of canonical non-NULL business key plus fixed seed supports reproducible assignment across runs and related rows. SQLite core has no portable general hash or seeded RANDOM; use application-provided stable hash or UDF. ID modulo is reproducible but systematic, may be biased by periodic data; not random.
+
+</details>
+
+<details>
+<summary>156. Write the Deterministic sampling and buckets practice query.</summary>
+
+WITH t(id) AS (VALUES(1),(2),(3),(4),(5),(6),(7),(8),(9),(10)) SELECT id FROM t WHERE id%5=0 ORDER BY id;
+
+</details>
+
+<details>
+<summary>157. Predict Deterministic sampling and buckets fixture output.</summary>
+
+5,10.
+
+</details>
+
+<details>
+<summary>158. Explain Stratified fixed-count sampling and edge cases.</summary>
+
+Partition by stratum, rank by random key and select rn&lt;=n. Returns min(n,stratum size) each; equal counts oversample small groups relative to population. For proportional quotas use group counts and explicit rounding/allocation policy; ceil per group may exceed desired total.
+
+</details>
+
+<details>
+<summary>159. Write the Stratified fixed-count sampling practice query.</summary>
+
+WITH t(id,g) AS (VALUES(1,'A'),(2,'A'),(3,'A'),(4,'B')),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY g ORDER BY RANDOM(),id) AS rn FROM t) SELECT g,COUNT(*) FROM r WHERE rn&lt;=2 GROUP BY g ORDER BY g;
+
+</details>
+
+<details>
+<summary>160. Predict Stratified fixed-count sampling fixture output.</summary>
+
+A:2,B:1; identities vary.
+
+</details>
+
+<details>
+<summary>161. Explain Weighted sampling concept and edge cases.</summary>
+
+For positive finite weights, generate independent U in (0,1), order by -ln(U)/weight ascending and take n for weighted sequential sampling without replacement. Math functions optional in SQLite builds; use application RNG if absent. Not equivalent to multiplying random rank by weight; inclusion probabilities for n>1 not simply normalized weights. Zero/negative/NULL weights excluded by policy.
+
+</details>
+
+<details>
+<summary>162. Write the Weighted sampling concept practice query.</summary>
+
+WITH t(id,w,u) AS (VALUES(1,2.0,0.5),(2,1.0,0.5),(3,4.0,0.5)) SELECT id FROM t WHERE w>0 ORDER BY -LN(u)/w,id LIMIT 1;
+
+</details>
+
+<details>
+<summary>163. Predict Weighted sampling concept fixture output.</summary>
+
+3 for fixed illustrative U; requires LN support, actual sample needs independent U.
+
+</details>
+
+<details>
+<summary>164. Explain Sampling bias and validation and edge cases.</summary>
+
+Specify sampling unit, eligible population, size, replacement, seed/reproducibility and strata. Sampling after join may overweight entities with many children; select distinct entity keys first then retrieve details. Convenience first N is not random. Validate group coverage and rates; sampling does not guarantee exact population statistics.
+
+</details>
+
+<details>
+<summary>165. Write the Sampling bias and validation practice query.</summary>
+
+WITH e(id,k) AS (VALUES(1,'A'),(2,'A'),(3,'A'),(4,'B')),keys AS (SELECT DISTINCT k FROM e),s AS (SELECT k FROM keys ORDER BY RANDOM(),k LIMIT 1) SELECT COUNT(DISTINCT e.k) FROM e JOIN s USING(k);
+
+</details>
+
+<details>
+<summary>166. Predict Sampling bias and validation fixture output.</summary>
+
+1 selected entity, variable number of events.
+
+</details>
+
+<details>
+<summary>167. Explain Index and pagination plan and edge cases.</summary>
+
+Use index matching filters and ordering tuple, e.g. (status,ts,id). Compare EQP for deep OFFSET and keyset; both may show same index but different work. Benchmark actual execution and validate same snapshot and ordering. Avoid claiming universally faster.
+
+</details>
+
+<details>
+<summary>168. Write the Index and pagination plan practice query.</summary>
+
+CREATE TEMP TABLE page13_demo(id INTEGER PRIMARY KEY,ts TEXT NOT NULL,status TEXT NOT NULL); INSERT INTO page13_demo VALUES(1,'2026-01-01','paid'),(2,'2026-01-01','paid'),(3,'2026-01-02','paid'); CREATE INDEX page13_idx ON page13_demo(status,ts,id); EXPLAIN QUERY PLAN SELECT id,ts FROM page13_demo WHERE status='paid' AND (ts,id)>('2026-01-01',1) ORDER BY ts,id LIMIT 2; DROP TABLE page13_demo;
+
+</details>
+
+<details>
+<summary>169. Predict Index and pagination plan fixture output.</summary>
+
+Plan varies; candidate matching index; result would be IDs 2,3.
+
+</details>
