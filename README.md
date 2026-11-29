@@ -1,0 +1,23 @@
+# SQL Foundation Notes — PNP
+
+Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise queries, and revise through active recall.
+
+## Chapter index
+
+| Chapter | Notes | Practice | Active recall | Mastery |
+|---|---|---|---|---|
+| 01 — Introduction to Databases & SQL | [Notes](Chapter-01/Notes.md) | [SQL](Chapter-01/Practice.sql) | [Flashcards](Chapter-01/Flashcards.md) · [Interactive HTML](Chapter-01/Flashcards.html) | [Checklist](Chapter-01/Mastery-Checklist.md) |
+| 02 — Data Types and Constraints | Upcoming | — | — | — |
+
+## Weekly target: 30 November – 6 December 2026
+
+- Joins
+- Set operations
+- Window functions
+- CASE WHEN
+
+## Study workflow
+
+Read notes → execute SQLite examples → recall without looking → practise independently → mark mastery.
+
+For interactive flashcards, download the HTML file and open it in a browser; GitHub's file preview does not execute JavaScript.
