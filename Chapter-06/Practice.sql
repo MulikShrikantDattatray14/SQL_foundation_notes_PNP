@@ -46,3 +46,10 @@ FROM orders GROUP BY STRFTIME('%Y-%m',order_date),payment_id ORDER BY year_month
 SELECT customer_id,product_name,SUM(amount) FROM orders GROUP BY customer_id;
 SELECT customer_id,product_name,SUM(amount) FROM orders GROUP BY customer_id,product_name;
 SELECT COUNT(*) FROM orders GROUP BY payment_id;
+
+
+-- Lecture 14 supplement
+-- SQLite 3.44.0+ only; uncomment if supported:
+-- SELECT CONCAT_WS('@','A','B','C'), CONCAT_WS('-', 'A',NULL,'B');
+-- SELECT CONCAT_WS(NULL,'A','B'), CONCAT_WS('-', 'A','','B');
+SELECT 'A'||'@'||'B'||'@'||'C';
