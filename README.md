@@ -17,6 +17,7 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 | 09 — Subqueries and Common Table Expressions | [Notes](Chapter-09/Notes.md) | [SQL](Chapter-09/Practice.sql) | [Flashcards](Chapter-09/Flashcards.md) · [Interactive HTML](Chapter-09/Flashcards.html) | [Checklist](Chapter-09/Mastery-Checklist.md) |
 | 10 — CASE WHEN and Conditional Aggregation | [Notes](Chapter-10/Notes.md) | [SQL](Chapter-10/Practice.sql) | [Flashcards](Chapter-10/Flashcards.md) · [Interactive HTML](Chapter-10/Flashcards.html) | [Checklist](Chapter-10/Mastery-Checklist.md) |
 | 11 — Set Operators | [Notes](Chapter-11/Notes.md) | [SQL](Chapter-11/Practice.sql) | [Flashcards](Chapter-11/Flashcards.md) · [Interactive HTML](Chapter-11/Flashcards.html) | [Checklist](Chapter-11/Mastery-Checklist.md) |
+| 12 — Aggregate Window Functions and Cumulative Sum | [Notes](Chapter-12/Notes.md) | [SQL](Chapter-12/Practice.sql) | [Flashcards](Chapter-12/Flashcards.md) · [Interactive HTML](Chapter-12/Flashcards.html) | [Checklist](Chapter-12/Mastery-Checklist.md) |
 
 ## Weekly target: 30 November – 6 December 2026
 
