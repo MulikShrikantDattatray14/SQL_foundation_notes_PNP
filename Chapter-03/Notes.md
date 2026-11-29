@@ -558,3 +558,112 @@ When an INSERT fails, check: table existence, number of values, mapping/order, d
 SQLite-specific clarifications and examples supplement the lecture, which was demonstrated using SQL Server. References: [INSERT](https://www.sqlite.org/lang_insert.html), [CREATE TABLE](https://www.sqlite.org/lang_createtable.html), [Datatypes](https://www.sqlite.org/datatype3.html), [Foreign keys](https://www.sqlite.org/foreignkeys.html).
 
 [Back to master index](../README.md)
+
+
+## Supplement — Advanced DML, DDL and transactions
+
+Supplementary synthetic examples; run Practice.sql supplement in order on a disposable connection with SQLite 3.35+ (fixture names reserved for practice). Original lecture content preserved. Chapter 13 covers deterministic deletion and stale-version prevention.
+
+### SQL command categories
+DDL defines structures; DML modifies records; SELECT retrieves; TCL manages transaction boundaries. DQL/DML classification varies. SQLite has no native TRUNCATE, MERGE, GRANT or REVOKE.
+
+```sql
+SELECT sqlite_version();
+```
+Expected: Version depends on environment.
+
+### INSERT SELECT and CTAS
+INSERT INTO SELECT loads an existing schema by positional mapping and enforces destination constraints. CTAS creates a table with inferred declared types but no inherited constraints, indexes or triggers. TEMP tables persist within connection, unlike statement-scoped CTEs.
+
+```sql
+CREATE TEMP TABLE dml03_source(id INTEGER PRIMARY KEY,k TEXT,a INTEGER,s TEXT); INSERT INTO dml03_source VALUES(101,'A',1500,'Completed'),(102,'B',800,'Failed'),(103,'A',2500,'Completed'); CREATE TEMP TABLE dml03_target(id INTEGER PRIMARY KEY,k TEXT,a INTEGER); INSERT INTO dml03_target SELECT id,k,a FROM dml03_source WHERE s='Completed'; CREATE TEMP TABLE dml03_snapshot AS SELECT * FROM dml03_target; SELECT COUNT(*) FROM dml03_snapshot;
+```
+Expected: 2 rows.
+
+### UPDATE and conditional updates
+UPDATE changes existing records; omitted WHERE targets all rows. Preview exact predicate with SELECT. CASE supports different assignments. Expressions normally read original row values; use explicit NULL policy.
+
+```sql
+UPDATE dml03_target SET a=CASE WHEN a>=2000 THEN a+100 ELSE a END WHERE k='A'; SELECT id,a FROM dml03_target ORDER BY id;
+```
+Expected: 101:1500; 103:2600.
+
+### Correlated UPDATE and UPDATE FROM
+Use correlated scalar lookup plus EXISTS guard for unmatched rows. SQLite UPDATE FROM since 3.33; if multiple source rows match one target, chosen source is arbitrary. Preaggregate or deduplicate source deterministically.
+
+```sql
+CREATE TEMP TABLE dml03_adjust(id INTEGER PRIMARY KEY,delta INTEGER); INSERT INTO dml03_adjust VALUES(101,50); UPDATE dml03_target AS t SET a=a+(SELECT delta FROM dml03_adjust AS s WHERE s.id=t.id) WHERE EXISTS(SELECT 1 FROM dml03_adjust AS s WHERE s.id=t.id); SELECT id,a FROM dml03_target ORDER BY id;
+```
+Expected: 101:1550; 103:2600.
+
+### DELETE and referential integrity
+DELETE removes rows, WHERE optional; preview first. Foreign keys can restrict, cascade or set NULL depending on definitions and enforcement. DELETE without WHERE preserves structure, not necessarily identity sequence. TRUNCATE is not SQLite syntax; dialect semantics differ.
+
+```sql
+SAVEPOINT dml03_delete; DELETE FROM dml03_target WHERE id=101; SELECT COUNT(*) FROM dml03_target; ROLLBACK TO dml03_delete; RELEASE dml03_delete;
+```
+Expected: 1 before rollback; 2 after.
+
+### ALTER TABLE and DROP
+SQLite supports rename table/column, add column, drop column (3.35+); restrictions apply for constraints and dependencies. Complex changes may require table rebuild; preserve constraints/indexes/triggers, validate foreign keys. DROP TABLE removes structure and rows. IF EXISTS does not make destructive commands safe.
+
+```sql
+ALTER TABLE dml03_snapshot ADD COLUMN batch_id TEXT DEFAULT 'b1'; ALTER TABLE dml03_snapshot RENAME COLUMN batch_id TO load_batch; SELECT load_batch,COUNT(*) FROM dml03_snapshot GROUP BY load_batch;
+```
+Expected: b1,2.
+
+### Transactions and ACID
+Atomicity all-or-nothing transaction; consistency preserves defined constraints/invariants when application logic is correct; isolation controls concurrent visibility; durability committed changes survive under appropriate storage/settings. SQLite autocommit outside explicit transaction, single writer; BEGIN DEFERRED default, IMMEDIATE reserves write transaction; COMMIT persists, ROLLBACK undoes. Failed statement does not always roll back entire transaction.
+
+```sql
+SAVEPOINT dml03_transfer; UPDATE dml03_target SET a=a-100 WHERE id=101; UPDATE dml03_target SET a=a+100 WHERE id=103; SELECT SUM(a) FROM dml03_target; ROLLBACK TO dml03_transfer; RELEASE dml03_transfer;
+```
+Expected: 4150 unchanged by transfer; rollback restores original values.
+
+### SAVEPOINT and error handling
+SAVEPOINT names nested recovery points. ROLLBACK TO undoes later changes but keeps savepoint active; RELEASE removes savepoint, outermost release commits if no enclosing transaction. Use application error handling; check affected rows and business invariants, rollback on failure.
+
+```sql
+SAVEPOINT dml03_outer; UPDATE dml03_target SET a=a+10 WHERE id=101; SAVEPOINT dml03_inner; UPDATE dml03_target SET a=a+99 WHERE id=103; ROLLBACK TO dml03_inner; RELEASE dml03_inner; SELECT id,a FROM dml03_target ORDER BY id; ROLLBACK TO dml03_outer; RELEASE dml03_outer;
+```
+Expected: 1560,2600 inside outer; restored 1550,2600.
+
+### Conflict handling and UPSERT
+SQLite UPSERT 3.24+ uses ON CONFLICT(unique key) DO NOTHING or DO UPDATE. excluded refers to proposed input. INSERT OR IGNORE may suppress other applicable constraint violations; REPLACE can delete existing rows and insert new ones, with FK/trigger consequences. Prefer targeted conflict policy.
+
+```sql
+INSERT INTO dml03_target VALUES(101,'A',9999) ON CONFLICT(id) DO NOTHING; INSERT INTO dml03_target VALUES(101,'A',1600) ON CONFLICT(id) DO UPDATE SET a=excluded.a; SELECT id,a FROM dml03_target WHERE id=101;
+```
+Expected: 101,1600.
+
+### Version-aware incremental load
+Deduplicate staging keys by version and stable tie-breaker, then UPSERT only newer versions. Equal version conflicts need explicit policy. INSERT SELECT with ON CONFLICT should include WHERE true or real predicate to avoid SQLite parser ambiguity. Unique NOT NULL business key required for idempotency.
+
+```sql
+CREATE TEMP TABLE dml03_current(k TEXT NOT NULL PRIMARY KEY,v INTEGER NOT NULL,a INTEGER); INSERT INTO dml03_current VALUES('A',2,200); WITH stage(id,k,v,a) AS (VALUES(1,'A',1,100),(2,'A',3,300),(3,'B',1,50)),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY k ORDER BY v DESC,id DESC) AS rn FROM stage) INSERT INTO dml03_current(k,v,a) SELECT k,v,a FROM r WHERE rn=1 ON CONFLICT(k) DO UPDATE SET v=excluded.v,a=excluded.a WHERE excluded.v>dml03_current.v; SELECT * FROM dml03_current ORDER BY k;
+```
+Expected: A,3,300; B,1,50.
+
+### MERGE and source-target synchronization
+MERGE in other dialects may handle matched updates and unmatched inserts/deletes; exact syntax varies. SQLite uses targeted UPSERT plus separate DELETE when full authoritative snapshot requires removal. Never delete absent keys from partial incremental batch. Wrap related statements in transaction.
+
+```sql
+SAVEPOINT dml03_sync; DELETE FROM dml03_current WHERE NOT EXISTS(SELECT 1 FROM (SELECT 'A' AS k) AS src WHERE src.k=dml03_current.k); SELECT * FROM dml03_current; ROLLBACK TO dml03_sync; RELEASE dml03_sync;
+```
+Expected: A only before rollback; B restored.
+
+### RETURNING and affected rows
+SQLite RETURNING since 3.35 returns modified rows for top-level INSERT/UPDATE/DELETE; output order not guaranteed, not usable as a CTE result in SQLite, does not report auxiliary trigger/FK changes. changes() reports direct changes from most recent DML; not equivalent to full business validation.
+
+```sql
+UPDATE dml03_target SET a=a+1 WHERE id=101 RETURNING id,a; SELECT changes();
+```
+Expected: 101,1601; changes=1.
+
+### Safe full refresh and validation
+Stage data, validate keys/counts and expected totals, then replace target contents transactionally. Avoid DROP/CTAS if target constraints must survive. Empty source may signal upstream failure rather than legitimate empty dataset; validate first. Use bound parameters in application SQL.
+
+```sql
+SAVEPOINT dml03_refresh; DELETE FROM dml03_target; INSERT INTO dml03_target SELECT id,k,a FROM dml03_source WHERE s='Completed'; SELECT COUNT(*),SUM(a) FROM dml03_target; ROLLBACK TO dml03_refresh; RELEASE dml03_refresh; DROP TABLE dml03_current; DROP TABLE dml03_adjust; DROP TABLE dml03_snapshot; DROP TABLE dml03_target; DROP TABLE dml03_source;
+```
+Expected: 2,4000 before rollback; temporary fixtures cleaned up.
