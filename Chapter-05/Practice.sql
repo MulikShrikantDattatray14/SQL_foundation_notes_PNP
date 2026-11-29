@@ -62,3 +62,20 @@ SELECT * FROM cleaned WHERE LOWER(SUBSTR(clean_name,-1,1)) IN ('a','e','i','o','
 SELECT CAST(1 AS TEXT)||CAST(2 AS TEXT),CAST(CAST(1 AS TEXT)||CAST(2 AS TEXT) AS INTEGER),1+2;
 WITH RECURSIVE rev(rest,result) AS (SELECT 'Durgesh','' UNION ALL SELECT SUBSTR(rest,2),SUBSTR(rest,1,1)||result FROM rev WHERE LENGTH(rest)>0)
 SELECT result FROM rev WHERE rest='';
+
+
+-- Advanced NULL supplement (self-contained CTEs)
+SELECT NULL=NULL,NULL<>NULL,NULL IS NULL,NULL IS NOT NULL,10 IS NULL,NOT NULL;
+WITH v(x) AS (VALUES(1),(0),(NULL)) SELECT a.x,b.x,a.x AND b.x,a.x OR b.x,NOT a.x FROM v a CROSS JOIN v b;
+SELECT 10+NULL, 'a'||NULL,TYPEOF(NULL),MAX(10,NULL),CASE NULL WHEN NULL THEN 1 ELSE 0 END,CASE WHEN NULL IS NULL THEN 1 ELSE 0 END;
+SELECT 2 IN (1,NULL),1 IN (1,NULL),2 NOT IN (1,NULL),NULL IN (),NULL NOT IN (),EXISTS(SELECT NULL);
+WITH customers(id) AS (VALUES(1),(2),(3),(NULL)),orders(id,status) AS (VALUES(1,'Completed'),(2,'Pending'),(NULL,'Completed')) SELECT c.id FROM customers c WHERE c.id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM orders o WHERE o.id=c.id AND o.status='Completed') ORDER BY c.id;
+WITH customers(id) AS (VALUES(1),(2),(3)),orders(id) AS (VALUES(1),(NULL)) SELECT id FROM customers WHERE id NOT IN (SELECT id FROM orders);
+WITH customers(id) AS (VALUES(1),(2)),orders(order_id,customer_id,note) AS (VALUES(10,1,NULL)) SELECT c.id FROM customers c LEFT JOIN orders o ON o.customer_id=c.id WHERE o.order_id IS NULL;
+WITH t(x) AS (VALUES(10),(NULL),(0),(10)) SELECT COUNT(*),COUNT(x),COUNT(DISTINCT x),COUNT(*)-COUNT(x),AVG(x),AVG(COALESCE(x,0)) FROM t;
+WITH t(x) AS (SELECT 1 WHERE 0) SELECT SUM(x),SUM(COALESCE(x,0)),COALESCE(SUM(x),0),COUNT(*) FROM t;
+WITH t(a,b) AS (VALUES(10,NULL),(NULL,20),(5,5)) SELECT SUM(a+b),SUM(a)+SUM(b),SUM(COALESCE(a,0)+COALESCE(b,0)) FROM t;
+WITH t(id,old_value,new_value) AS (VALUES(1,'A','A'),(2,'A',NULL),(3,NULL,'B'),(4,NULL,NULL),(5,'A','B')) SELECT id FROM t WHERE old_value IS NOT new_value ORDER BY id;
+WITH t(email,phone) AS (VALUES('   ','123'),(NULL,NULL),('a@example.com','123')) SELECT COALESCE(NULLIF(TRIM(email),''),NULLIF(TRIM(phone),''),'Unavailable') FROM t;
+WITH t(x) AS (VALUES(NULL),(NULL),(1),(1)) SELECT x,COUNT(*) FROM t GROUP BY x ORDER BY x;
+WITH t(x) AS (VALUES(NULL),(1),(NULL),(2)) SELECT DISTINCT x FROM t ORDER BY x NULLS LAST;
