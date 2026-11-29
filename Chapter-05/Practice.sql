@@ -56,3 +56,9 @@ WITH RECURSIVE positions(id,name,pos) AS (
  FROM hackers h LEFT JOIN digit_positions d ON h.id=d.id
 )
 SELECT * FROM cleaned WHERE LOWER(SUBSTR(clean_name,-1,1)) IN ('a','e','i','o','u');
+
+
+-- Lecture 14 supplement
+SELECT CAST(1 AS TEXT)||CAST(2 AS TEXT),CAST(CAST(1 AS TEXT)||CAST(2 AS TEXT) AS INTEGER),1+2;
+WITH RECURSIVE rev(rest,result) AS (SELECT 'Durgesh','' UNION ALL SELECT SUBSTR(rest,2),SUBSTR(rest,1,1)||result FROM rev WHERE LENGTH(rest)>0)
+SELECT result FROM rev WHERE rest='';
