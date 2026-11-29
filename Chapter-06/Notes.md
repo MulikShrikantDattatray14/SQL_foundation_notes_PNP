@@ -355,3 +355,21 @@ Run [Practice.sql](Practice.sql) on a fresh database. The lecture ends by announ
 References for SQLite-specific adaptations: [Core functions](https://www.sqlite.org/lang_corefunc.html), [SELECT](https://www.sqlite.org/lang_select.html), [date functions](https://www.sqlite.org/lang_datefunc.html), [aggregate functions](https://www.sqlite.org/lang_aggfunc.html).
 
 [Back to master index](../README.md)
+
+
+## Lecture 14 supplement — CONCAT_WS and function categories
+
+The instructor categorises built-in functions into aggregate, string, date/time, conversion and mathematical functions, with window functions and CASE taught separately. CASE is an expression rather than a function in SQL syntax. Existing chapters cover the categories.
+
+CONCAT_WS means concatenate with separator. The first argument specifies a separator inserted between subsequent non-NULL arguments.
+
+```sql
+-- SQLite 3.44.0+ and SQL Server:
+SELECT CONCAT_WS('@','A','B','C'); -- A@B@C
+SELECT CONCAT_WS(', ','Mumbai','Maharashtra','India');
+SELECT CONCAT_WS('-', 'A', NULL, 'B'); -- A-B
+```
+
+SQLite CONCAT_WS returns NULL for a NULL separator and skips NULL values after it; empty strings are not skipped. On older SQLite versions, use || for known non-NULL values, e.g. 'A'||'@'||'B'||'@'||'C'. For nullable arguments, explicitly handle separators rather than assuming || behaves like CONCAT_WS. CONCAT joins values without automatically adding separators. The nested CAST example is in [Chapter 5](../Chapter-05/Notes.md); date arithmetic in [Chapter 2](../Chapter-02/Notes.md); grain and counting in [Chapter 4](../Chapter-04/Notes.md).
+
+SUBSTR/INSTR and both email extraction tasks are already covered in sections 4–10; no duplicated examples are needed.
