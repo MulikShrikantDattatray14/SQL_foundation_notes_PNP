@@ -654,3 +654,300 @@ No, only mentioned for a future class.
 </details>
 
 [Interactive version](Flashcards.html) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Supplement — Advanced conditional aggregation
+
+<details>
+<summary>94. Explain Advanced CASE and priority, including edge cases.</summary>
+
+Simple CASE uses equality matching; searched CASE handles predicates. First true branch wins. Explicitly handle missing and invalid inputs. SQLite CASE uses lazy branch evaluation; don't generalize to all expression evaluation in other engines.
+
+</details>
+
+<details>
+<summary>95. Write the Advanced CASE and priority practice query independently.</summary>
+
+WITH t(a) AS (VALUES(12000),(5000),(1000),(0),(NULL),(-1)) SELECT a,CASE WHEN a IS NULL OR a&lt;0 THEN 'Unknown' WHEN a>=10000 THEN 'Platinum' WHEN a>=5000 THEN 'Gold' WHEN a>=1000 THEN 'Silver' ELSE 'Basic' END FROM t;
+
+</details>
+
+<details>
+<summary>96. Predict Advanced CASE and priority fixture output.</summary>
+
+Platinum, Gold, Silver, Basic, Unknown, Unknown.
+
+</details>
+
+<details>
+<summary>97. Explain ORDER BY CASE, including edge cases.</summary>
+
+Map business priority to numeric keys; specify ELSE and stable unique tie-breaker. Conditional secondary ordering can use separate CASE expressions with ASC/DESC.
+
+</details>
+
+<details>
+<summary>98. Write the ORDER BY CASE practice query independently.</summary>
+
+WITH t(id,p) AS (VALUES(101,'Medium'),(102,'Low'),(103,'Critical'),(104,'High'),(105,'Critical')) SELECT id,p FROM t ORDER BY CASE p WHEN 'Critical' THEN 1 WHEN 'High' THEN 2 WHEN 'Medium' THEN 3 WHEN 'Low' THEN 4 ELSE 5 END,id;
+
+</details>
+
+<details>
+<summary>99. Predict ORDER BY CASE fixture output.</summary>
+
+103,105,104,101,102.
+
+</details>
+
+<details>
+<summary>100. Explain Conditional secondary sorting, including edge cases.</summary>
+
+Order groups first, then sort each group's dates in its required direction using separate CASE expressions. ISO dates assumed; explicitly handle NULL dates if relevant.
+
+</details>
+
+<details>
+<summary>101. Write the Conditional secondary sorting practice query independently.</summary>
+
+WITH t(id,s,d) AS (VALUES(1,'Pending','2026-01-03'),(2,'Pending','2026-01-01'),(3,'Completed','2026-01-01'),(4,'Completed','2026-01-04')) SELECT id FROM t ORDER BY CASE s WHEN 'Pending' THEN 1 WHEN 'Completed' THEN 2 ELSE 3 END,CASE WHEN s='Pending' THEN d END ASC,CASE WHEN s='Completed' THEN d END DESC,id;
+
+</details>
+
+<details>
+<summary>102. Predict Conditional secondary sorting fixture output.</summary>
+
+2,1,4,3.
+
+</details>
+
+<details>
+<summary>103. Explain Aggregate FILTER, including edge cases.</summary>
+
+SQLite 3.30+ supports aggregate FILTER (WHERE predicate). It restricts only that aggregate, unlike query WHERE. COUNT(*) FILTER equals COUNT(CASE WHEN predicate THEN 1 END). SUM(x) FILTER equals SUM(CASE WHEN predicate THEN x END); ELSE 0 changes missingness. AVG likewise omits nonmatching rows. FILTER works with aggregate window functions, not built-in ranking functions.
+
+</details>
+
+<details>
+<summary>104. Write the Aggregate FILTER practice query independently.</summary>
+
+WITH t(s,a) AS (VALUES('paid',100),('failed',50),('paid',NULL),('pending',20)) SELECT COUNT(*) AS n,COUNT(*) FILTER(WHERE s='paid') AS paid,COUNT(a) FILTER(WHERE s='paid') AS known_paid,SUM(a) FILTER(WHERE s='paid') AS paid_amount,AVG(a) FILTER(WHERE s='paid') AS paid_avg FROM t;
+
+</details>
+
+<details>
+<summary>105. Predict Aggregate FILTER fixture output.</summary>
+
+4,2,1,100,100.
+
+</details>
+
+<details>
+<summary>106. Explain Conditional distinct counts and denominator grain, including edge cases.</summary>
+
+COUNT(DISTINCT CASE WHEN predicate THEN user_id END) counts qualifying distinct known users. User-level conversion denominator must use users, not events. Distinct categories may overlap, so their counts or shares need not add to total. Explicit NULL identifier policy.
+
+</details>
+
+<details>
+<summary>107. Write the Conditional distinct counts and denominator grain practice query independently.</summary>
+
+WITH t(u,s) AS (VALUES(1,'view'),(1,'buy'),(1,'buy'),(2,'view'),(3,'view')) SELECT COUNT(DISTINCT u),COUNT(DISTINCT u) FILTER(WHERE s='buy'),100.0*COUNT(DISTINCT u) FILTER(WHERE s='buy')/NULLIF(COUNT(DISTINCT u),0) FROM t;
+
+</details>
+
+<details>
+<summary>108. Predict Conditional distinct counts and denominator grain fixture output.</summary>
+
+3,1,33.333... percent.
+
+</details>
+
+<details>
+<summary>109. Explain Multiple conditions and metric eligibility, including edge cases.</summary>
+
+Count qualifying numerator and eligible denominator independently. Failed attempts among finalised attempts excludes pending and unknown statuses. Avoid denominator mismatch; conditional COUNT counts zero too when ELSE 0 used.
+
+</details>
+
+<details>
+<summary>110. Write the Multiple conditions and metric eligibility practice query independently.</summary>
+
+WITH t(s) AS (VALUES('success'),('success'),('failed'),('pending'),(NULL)) SELECT COUNT(*) FILTER(WHERE s='failed') AS failures,COUNT(*) FILTER(WHERE s IN ('success','failed')) AS eligible,100.0*COUNT(*) FILTER(WHERE s='failed')/NULLIF(COUNT(*) FILTER(WHERE s IN ('success','failed')),0) AS failure_pct FROM t;
+
+</details>
+
+<details>
+<summary>111. Predict Multiple conditions and metric eligibility fixture output.</summary>
+
+1,3,33.333... percent.
+
+</details>
+
+<details>
+<summary>112. Explain Percentage of total and within group, including edge cases.</summary>
+
+Aggregate to category grain then use SUM(total) OVER() for overall denominator or PARTITION BY parent for group denominator. Calculate unrounded share, round only presentation. Zero total gives NULL; negative values may make share interpretation unsuitable.
+
+</details>
+
+<details>
+<summary>113. Write the Percentage of total and within group practice query independently.</summary>
+
+WITH t(d,p,a) AS (VALUES('A','X',30),('A','Y',70),('B','X',100)),g AS (SELECT d,p,SUM(a) AS total FROM t GROUP BY d,p) SELECT d,p,total,100.0*total/NULLIF(SUM(total) OVER(),0) AS overall_pct,100.0*total/NULLIF(SUM(total) OVER(PARTITION BY d),0) AS dept_pct FROM g ORDER BY d,p;
+
+</details>
+
+<details>
+<summary>114. Predict Percentage of total and within group fixture output.</summary>
+
+A X:15%,30%; A Y:35%,70%; B X:50%,100%.
+
+</details>
+
+<details>
+<summary>115. Explain HAVING multiple conditional requirements, including edge cases.</summary>
+
+Group at entity grain, then test conditions using independent conditional aggregates. WHERE before grouping may erase evidence needed by other conditions.
+
+</details>
+
+<details>
+<summary>116. Write the HAVING multiple conditional requirements practice query independently.</summary>
+
+WITH t(u,p) AS (VALUES(1,'A'),(1,'B'),(2,'A'),(3,'B'),(3,'C')) SELECT u FROM t GROUP BY u HAVING COUNT(*) FILTER(WHERE p='A')>0 AND COUNT(*) FILTER(WHERE p='B')>0 AND COUNT(*) FILTER(WHERE p='C')=0;
+
+</details>
+
+<details>
+<summary>117. Predict HAVING multiple conditional requirements fixture output.</summary>
+
+1.
+
+</details>
+
+<details>
+<summary>118. Explain Pivot and missing categories, including edge cases.</summary>
+
+Static pivot uses conditional aggregates; select SUM for additive amounts or MAX for single known value at validated unique grain. FILTER or omitted ELSE preserves missing category as NULL; zero fallback is a business choice. Distinguish missing row, NULL amount and actual zero with conditional counts.
+
+</details>
+
+<details>
+<summary>119. Write the Pivot and missing categories practice query independently.</summary>
+
+WITH t(u,p,a) AS (VALUES(1,'cash',100),(1,'online',NULL),(2,'cash',0)),g AS (SELECT u,SUM(a) FILTER(WHERE p='cash') AS cash,SUM(a) FILTER(WHERE p='online') AS online,COUNT(*) FILTER(WHERE p='online') AS online_rows,COUNT(a) FILTER(WHERE p='online') AS online_known FROM t GROUP BY u) SELECT * FROM g ORDER BY u;
+
+</details>
+
+<details>
+<summary>120. Predict Pivot and missing categories fixture output.</summary>
+
+1:100,NULL,1,0; 2:0,NULL,0,0.
+
+</details>
+
+<details>
+<summary>121. Explain Unpivot and dynamic categories, including edge cases.</summary>
+
+UNION ALL turns named columns into metric rows, preserves duplicates and NULLs. Filter NULL only by requirement. Static SQL cannot create arbitrary output columns from data values; generate validated/quoted SQL in application or use long-form/JSON output. Never concatenate untrusted identifiers into SQL.
+
+</details>
+
+<details>
+<summary>122. Write the Unpivot and dynamic categories practice query independently.</summary>
+
+WITH t(id,jan,feb) AS (VALUES(1,100,NULL),(2,0,200)) SELECT id,'Jan' AS month,jan AS amount FROM t UNION ALL SELECT id,'Feb',feb FROM t ORDER BY id,month;
+
+</details>
+
+<details>
+<summary>123. Predict Unpivot and dynamic categories fixture output.</summary>
+
+Four rows; id1 Feb NULL; id2 Jan zero.
+
+</details>
+
+<details>
+<summary>124. Explain Subtotals, ROLLUP and GROUPING SETS, including edge cases.</summary>
+
+SQLite core lacks ROLLUP, CUBE and GROUPING SETS. Emulate with UNION ALL and explicit level labels; actual NULL group keys must be distinguishable from subtotal placeholder NULL. ROLLUP hierarchical prefixes, CUBE all subsets, GROUPING SETS chosen subsets. Avoid summing detail and subtotal rows together.
+
+</details>
+
+<details>
+<summary>125. Write the Subtotals, ROLLUP and GROUPING SETS practice query independently.</summary>
+
+WITH t(d,p,a) AS (VALUES('A','X',30),('A','Y',70),('B','X',100),(NULL,'X',10)) SELECT 'detail' AS level,d,p,SUM(a) AS total FROM t GROUP BY d,p UNION ALL SELECT 'department',d,NULL,SUM(a) FROM t GROUP BY d UNION ALL SELECT 'grand',NULL,NULL,SUM(a) FROM t;
+
+</details>
+
+<details>
+<summary>126. Predict Subtotals, ROLLUP and GROUPING SETS fixture output.</summary>
+
+Four detail rows, three department subtotals, grand total 210.
+
+</details>
+
+<details>
+<summary>127. Explain Conditional window aggregation, including edge cases.</summary>
+
+Aggregate FILTER can precede OVER; conditional sums over ordered ROWS frames retain detail grain. Include stable tie-breaker; use COALESCE only if missing qualifying amounts should be zero. Window DISTINCT unsupported in SQLite.
+
+</details>
+
+<details>
+<summary>128. Write the Conditional window aggregation practice query independently.</summary>
+
+WITH t(id,s,a) AS (VALUES(1,'failed',50),(2,'paid',100),(3,'paid',20),(4,'failed',30)) SELECT id,SUM(a) FILTER(WHERE s='paid') OVER(ORDER BY id ROWS UNBOUNDED PRECEDING) AS running_paid FROM t ORDER BY id;
+
+</details>
+
+<details>
+<summary>129. Predict Conditional window aggregation fixture output.</summary>
+
+NULL,100,120,120.
+
+</details>
+
+<details>
+<summary>130. Explain Boolean sums and empty inputs, including edge cases.</summary>
+
+SQLite comparisons yield 1,0,NULL. SUM(predicate) can count true comparisons but returns NULL when all comparisons unknown or input empty. COUNT(*) FILTER returns zero. Explicit CASE improves portability. GROUP BY empty input gives no groups; use dimension spine for expected categories.
+
+</details>
+
+<details>
+<summary>131. Write the Boolean sums and empty inputs practice query independently.</summary>
+
+WITH t(x) AS (VALUES(NULL),(NULL)) SELECT SUM(x>0),COUNT(*) FILTER(WHERE x>0),SUM(CASE WHEN x>0 THEN 1 ELSE 0 END) FROM t;
+
+</details>
+
+<details>
+<summary>132. Predict Boolean sums and empty inputs fixture output.</summary>
+
+NULL,0,0.
+
+</details>
+
+<details>
+<summary>133. Explain Weighted conditional ratios, including edge cases.</summary>
+
+Divide sums at matching observation grain, not average of per-row ratios unless equal weighting intended. Include only eligible rows with known numerator and denominator; handle zero denominator explicitly.
+
+</details>
+
+<details>
+<summary>134. Write the Weighted conditional ratios practice query independently.</summary>
+
+WITH t(s,success,attempts) AS (VALUES('A',1,2),('A',9,10),('B',1,1)) SELECT 100.0*SUM(success) FILTER(WHERE s='A')/NULLIF(SUM(attempts) FILTER(WHERE s='A'),0) AS weighted_rate FROM t;
+
+</details>
+
+<details>
+<summary>135. Predict Weighted conditional ratios fixture output.</summary>
+
+83.333... percent; mean of row rates would be 70%.
+
+</details>
