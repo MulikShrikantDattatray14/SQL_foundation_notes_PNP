@@ -92,3 +92,52 @@ Mark only after explaining and solving independently.
 - [ ] Why does COUNT(*) OVER(ORDER BY key) differ from OVER()?
 - [ ] How to avoid exposing helper columns?
 - [ ] What is the overall ranking interview framework?
+
+
+## Supplement — Advanced ranking and deduplication
+
+- [ ] Explain Top-N tie policy and its edge cases.
+- [ ] Write the Top-N tie policy practice query.
+- [ ] Predict Top-N tie policy fixture output.
+- [ ] Explain Top N with boundary ties and its edge cases.
+- [ ] Write the Top N with boundary ties practice query.
+- [ ] Predict Top N with boundary ties fixture output.
+- [ ] Explain Top percentage and minimum group size and its edge cases.
+- [ ] Write the Top percentage and minimum group size practice query.
+- [ ] Predict Top percentage and minimum group size fixture output.
+- [ ] Explain Multiple ranking dimensions and its edge cases.
+- [ ] Write the Multiple ranking dimensions practice query.
+- [ ] Predict Multiple ranking dimensions fixture output.
+- [ ] Explain Rank aggregate metrics before filtering and its edge cases.
+- [ ] Write the Rank aggregate metrics before filtering practice query.
+- [ ] Predict Rank aggregate metrics before filtering fixture output.
+- [ ] Explain Duplicate classification and its edge cases.
+- [ ] Write the Duplicate classification practice query.
+- [ ] Predict Duplicate classification fixture output.
+- [ ] Explain Flag all duplicate records versus excess records and its edge cases.
+- [ ] Write the Flag all duplicate records versus excess records practice query.
+- [ ] Predict Flag all duplicate records versus excess records fixture output.
+- [ ] Explain Deterministic survivor selection and its edge cases.
+- [ ] Write the Deterministic survivor selection practice query.
+- [ ] Predict Deterministic survivor selection fixture output.
+- [ ] Explain Latest and earliest records and its edge cases.
+- [ ] Write the Latest and earliest records practice query.
+- [ ] Predict Latest and earliest records fixture output.
+- [ ] Explain Latest record versus latest qualifying record and its edge cases.
+- [ ] Write the Latest record versus latest qualifying record practice query.
+- [ ] Predict Latest record versus latest qualifying record fixture output.
+- [ ] Explain Retrieve first and last attributes together and its edge cases.
+- [ ] Write the Retrieve first and last attributes together practice query.
+- [ ] Predict Retrieve first and last attributes together fixture output.
+- [ ] Explain Safe duplicate deletion and its edge cases.
+- [ ] Write the Safe duplicate deletion practice query.
+- [ ] Predict Safe duplicate deletion fixture output.
+- [ ] Explain Prevent duplicate keys and its edge cases.
+- [ ] Write the Prevent duplicate keys practice query.
+- [ ] Predict Prevent duplicate keys fixture output.
+- [ ] Explain Rank gaps and adjacent distinct levels and its edge cases.
+- [ ] Write the Rank gaps and adjacent distinct levels practice query.
+- [ ] Predict Rank gaps and adjacent distinct levels fixture output.
+- [ ] Explain Deduplication versus reconciliation and its edge cases.
+- [ ] Write the Deduplication versus reconciliation practice query.
+- [ ] Predict Deduplication versus reconciliation fixture output.
