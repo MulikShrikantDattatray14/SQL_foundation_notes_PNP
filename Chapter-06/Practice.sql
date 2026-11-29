@@ -70,3 +70,50 @@ WITH RECURSIVE input(id,s) AS (VALUES(1,'Level'),(2,'hello'),(3,''),(4,NULL)),no
 WITH RECURSIVE input(side,s) AS (VALUES('A','listen'),('B','silent')),p(side,s,i) AS (SELECT side,LOWER(s),1 FROM input WHERE LENGTH(s)>0 UNION ALL SELECT side,s,i+1 FROM p WHERE i<LENGTH(s)),freq AS (SELECT side,SUBSTR(s,i,1) AS ch,COUNT(*) AS n FROM p GROUP BY side,ch),a AS (SELECT ch,n FROM freq WHERE side='A'),b AS (SELECT ch,n FROM freq WHERE side='B'),ab AS (SELECT * FROM a EXCEPT SELECT * FROM b),ba AS (SELECT * FROM b EXCEPT SELECT * FROM a) SELECT NOT EXISTS(SELECT 1 FROM ab) AND NOT EXISTS(SELECT 1 FROM ba) AS anagram;
 WITH t(id,email) AS (VALUES(1,'a@EXAMPLE.com'),(2,'b@example.com'),(3,'bad'),(4,'x@@z'),(5,NULL)) SELECT LOWER(SUBSTR(email,INSTR(email,'@')+1)) AS domain,COUNT(DISTINCT id) FROM t WHERE INSTR(email,'@')>1 AND INSTR(email,'@')<LENGTH(email) AND LENGTH(email)-LENGTH(REPLACE(email,'@',''))=1 GROUP BY domain;
 WITH t(s) AS (VALUES('1234567890'),('12'),(NULL)) SELECT CASE WHEN s IS NULL THEN NULL WHEN LENGTH(s)<=4 THEN '****' ELSE '****'||SUBSTR(s,-4) END AS masked FROM t;
+
+
+-- Supplement — JSON and semi-structured data
+-- JSON storage and versions: Version varies; validity 1.
+SELECT sqlite_version(),json_valid('{"a":1}');
+
+-- Paths and scalar extraction: 20; [1,2].
+SELECT json_extract('{"a":[10,20],"b":"Pune"}','$.a[#-1]'),json_extract('{"a":1,"b":2}','$.a','$.b');
+
+-- JSON operators and types: Text null; SQL NULL; text null; SQL NULL; integer.
+SELECT '{"a":null}'->'$.a', '{"a":null}'->>'$.a',json_type('{"a":null}','$.a'),json_type('{}','$.a'),typeof(json_extract('{"a":true}','$.a'));
+
+-- Validation and safe extraction: 1 object 10; 2 NULL NULL; 3 NULL NULL; 4 array NULL.
+WITH t(id,j) AS (VALUES(1,'{"a":10}'),(2,'bad'),(3,NULL),(4,'[]')) SELECT id,CASE WHEN json_valid(j) THEN json_type(j) END AS shape,CASE WHEN json_valid(j) THEN json_extract(j,'$.a') END AS a FROM t ORDER BY id;
+
+-- Numeric types and missingness: integer 10; text NULL; true NULL; null NULL; NULL NULL.
+WITH t(j) AS (VALUES('{"a":10}'),('{"a":"bad"}'),('{"a":true}'),('{"a":null}'),('{}')) SELECT json_type(j,'$.a'),CASE WHEN json_type(j,'$.a') IN ('integer','real') THEN json_extract(j,'$.a') END FROM t;
+
+-- Array lengths and membership: 1,3.
+WITH t(id,j) AS (VALUES(1,'["SQL","SQL","Python"]'),(2,'[]'),(3,'["Spark"]')) SELECT id,json_array_length(j) FROM t WHERE EXISTS(SELECT 1 FROM json_each(t.j) e WHERE e.type='text' AND e.value='SQL');
+
+-- JSON_EACH flattening: 101,0,Laptop,50000; 101,1,Mouse,1000.
+WITH t(id,j) AS (VALUES(101,'{"orders":[{"p":"Laptop","a":50000},{"p":"Mouse","a":1000}]}')) SELECT t.id,e.key,json_extract(e.value,'$.p'),json_extract(e.value,'$.a') FROM t CROSS JOIN json_each(t.j,'$.orders') e ORDER BY t.id,e.key;
+
+-- Preserve parents with empty arrays: 1:2; 2:0; 3:0. Invalid record should separately be flagged.
+WITH t(id,j) AS (VALUES(1,'[null,10]'),(2,'[]'),(3,'bad')) SELECT t.id,COUNT(e.key) FROM t LEFT JOIN json_each(CASE WHEN json_valid(j) THEN CASE WHEN json_type(j)='array' THEN j ELSE '[]' END ELSE '[]' END) e ON 1=1 GROUP BY t.id ORDER BY t.id;
+
+-- Nested arrays and fanout: 1,0,A,2; 1,1,B,1; 2,0,C,3.
+WITH t(j) AS (VALUES('{"orders":[{"id":1,"items":[{"p":"A","q":2},{"p":"B","q":1}]},{"id":2,"items":[{"p":"C","q":3}]}]}')) SELECT json_extract(o.value,'$.id'),i.key,json_extract(i.value,'$.p'),json_extract(i.value,'$.q') FROM t CROSS JOIN json_each(t.j,'$.orders') o CROSS JOIN json_each(o.value,'$.items') i ORDER BY o.key,i.key;
+
+-- JSON_TREE recursive traversal: $.a[0] integer 1; $.a[1] null NULL; $.b.c text x.
+SELECT fullkey,type,atom FROM json_tree('{"a":[1,null],"b":{"c":"x"}}') WHERE type NOT IN ('object','array') ORDER BY fullkey;
+
+-- JSON construction and quoting: {"a":"[1,2]"}; {"a":[1,2]}; [1,null,"x"].
+SELECT json_object('a','[1,2]'),json_object('a',json('[1,2]')),json_array(1,NULL,'x');
+
+-- JSON aggregation and round trip: 1 array of two objects (order unspecified); 2 [].
+WITH c(id) AS (VALUES(1),(2)),o(id,cid,p) AS (VALUES(10,1,'A'),(11,1,'B')) SELECT c.id,json_group_array(json_object('id',o.id,'p',o.p)) FILTER(WHERE o.id IS NOT NULL) FROM c LEFT JOIN o ON c.id=o.cid GROUP BY c.id ORDER BY c.id;
+
+-- JSON modification and merge patch: {"a":2,"b":3}; {"a":1}; {}; [10,30]; {"b":2}.
+SELECT json_set('{"a":1}','$.a',2,'$.b',3),json_insert('{"a":1}','$.a',2),json_replace('{}','$.a',2),json_remove('[10,20,30]','$[1]'),json_patch('{"a":1,"b":2}','{"a":null}');
+
+-- Practical event transformation: 1,250; invalid event 2 requires separate quarantine.
+WITH raw(id,j) AS (VALUES(1,'{"items":[{"sku":"A","qty":2,"price":100},{"sku":"B","qty":1,"price":50}]}'),(2,'invalid')),safe AS (SELECT id,CASE WHEN json_valid(j) THEN j ELSE '{}' END AS j FROM raw),items AS (SELECT id,e.key,CASE WHEN e.type='object' THEN e.value ELSE '{}' END AS item FROM safe CROSS JOIN json_each(CASE WHEN json_type(j,'$.items')='array' THEN json_extract(j,'$.items') ELSE '[]' END) e) SELECT id,SUM(json_extract(item,'$.qty')*json_extract(item,'$.price')) FROM items WHERE json_type(item,'$.qty')='integer' AND json_type(item,'$.price')='integer' GROUP BY id;
+
+-- Dialect portability and indexing: Plan depends on environment; inspect index usage.
+CREATE TEMP TABLE json06_index_demo(id INTEGER PRIMARY KEY,j TEXT NOT NULL CHECK(json_valid(j))); CREATE INDEX json06_customer_idx ON json06_index_demo(json_extract(j,'$.customer_id')); EXPLAIN QUERY PLAN SELECT id FROM json06_index_demo WHERE json_extract(j,'$.customer_id')=101; DROP TABLE json06_index_demo;
