@@ -533,3 +533,41 @@ Remember: FROM establishes source, WHERE filters rows, SELECT returns columns or
 SQLite-specific additions and corrections are explicitly distinguished from the SQL Server lecture. References: [SQLite shell](https://www.sqlite.org/cli.html), [expressions](https://www.sqlite.org/lang_expr.html), [core functions](https://www.sqlite.org/lang_corefunc.html), [aggregate functions](https://www.sqlite.org/lang_aggfunc.html).
 
 [Back to master index](../README.md)
+
+
+## Lecture 14 supplement — Counting, data grain and MIN/MAX beyond numbers
+
+### Granularity (data grain)
+Grain describes what one row represents, not the use of DISTINCT. The instructor contrasts one order worth 180 with its three line items (iPhone 100, Tablet 50, MacBook 30).
+
+| order_id | amount |
+|---|---:|
+| 1 | 180 |
+
+| order_id | item | amount |
+|---|---|---:|
+| 1 | iPhone | 100 |
+| 1 | Tablet | 50 |
+| 1 | MacBook | 30 |
+
+COUNT(order_id) returns 1 on the order-level table, 3 on the item-level table. COUNT(DISTINCT order_id) returns 1 on both. COUNT(*) counts all rows; COUNT(id) counts non-NULL occurrences; COUNT(DISTINCT id) counts distinct non-NULL values. Do not blindly use DISTINCT for metrics that require counting events or lines. The absence of a primary key does not by itself imply NULLs or duplicates. Verify keys and grain before aggregating or joining.
+
+```sql
+WITH items(order_id,item,amount) AS (VALUES
+ (1,'iPhone',100),(1,'Tablet',50),(1,'MacBook',30))
+SELECT COUNT(*) AS lines,COUNT(order_id) AS nonnull_ids,
+ COUNT(DISTINCT order_id) AS orders,SUM(amount) AS total FROM items;
+```
+Result: 3,3,1,180. Aggregate item data to order grain with GROUP BY order_id and SUM(amount) before comparing order totals; joining header totals to lines and summing them repeats the header amount.
+
+### MIN/MAX on text and dates
+MIN and MAX also compare text according to collation and consistently formatted ISO dates chronologically.
+```sql
+WITH cities(city) AS (VALUES ('Mumbai'),('Delhi'),('Pune'))
+SELECT MIN(city),MAX(city) FROM cities; -- Delhi, Pune
+WITH dates(d) AS (VALUES ('2026-01-10'),('2026-03-15'),('2026-02-20'))
+SELECT MIN(d),MAX(d) FROM dates; -- 2026-01-10, 2026-03-15
+```
+Mixed storage types or inconsistent date formats can produce misleading comparisons. Numeric strings may sort lexically rather than numerically. SUM and AVG support numerical decimals and real values, not just integers (correction to lecture).
+
+> Quick revision: Count the intended entity at the correct grain; MIN/MAX are not limited to numbers.
