@@ -1392,3 +1392,14 @@ CREATE TABLE table_name (
 References for SQLite-specific additions and clarifications: [Data types](https://www.sqlite.org/datatype3.html), [CREATE TABLE](https://www.sqlite.org/lang_createtable.html), [Foreign keys](https://www.sqlite.org/foreignkeys.html), [STRICT tables](https://www.sqlite.org/stricttables.html), [Date/time functions](https://www.sqlite.org/lang_datefunc.html).
 
 [Back to chapter index](../README.md)
+
+
+## Lecture 14 supplement — Text length and date arithmetic
+
+LENGTH is scalar: it measures each text value, unlike COUNT which counts rows or non-NULL values. SQLite LENGTH('Durgesh Yadav') = 13 and LENGTH('gesh ') = 5, including trailing spaces. SQL Server LEN excludes trailing spaces (LEN('gesh ') = 4); the substring itself has not lost its space. SQLite SUBSTR('Durgesh Yadav',4,5) returns 'gesh '. LENGTH(NULL) is NULL. For TEXT, LENGTH counts Unicode code points before the first NUL, not bytes.
+
+SQL Server DATEADD(day,-8,'2023-01-01') corresponds to SQLite DATE('2023-01-01','-8 days'), returning 2022-12-24. Positive modifiers add, negative subtract. DATE('2023-01-01','+1 month') returns 2023-02-01; DATETIME('2023-01-01','+2 hours') returns 2023-01-01 02:00:00. Month-end ambiguity needs an explicit business policy. SQLite date/time functions use supported time-value formats; CAST AS DATE is not a date parser. DATE(CURRENT_TIMESTAMP) extracts the UTC date. DATETIME('2023-01-01') supplies midnight (00:00:00), not the unknown actual event time. CURRENT_TIMESTAMP and UTC are already explained above.
+
+The instructor recommends VARCHAR identifiers and suggests memory savings; Chapter 2's existing identifier guidance remains authoritative: integer surrogate IDs can be appropriate, while text preserves leading zeros and alphanumeric external IDs. Storage depends on engine and value, not whether arithmetic is needed.
+
+> Quick revision: LENGTH measures text, DATE/DATETIME with modifiers perform date arithmetic, and a date alone cannot establish an actual event time.
