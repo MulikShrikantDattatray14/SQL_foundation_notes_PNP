@@ -458,3 +458,41 @@ Data types describe values; constraints enforce rules on stored data.
 </details>
 
 [Interactive version](Flashcards.html) (download and open in browser) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+<details>
+<summary>66. How do SQLite LENGTH and SQL Server LEN differ for trailing spaces?</summary>
+
+SQLite LENGTH includes trailing spaces; SQL Server LEN excludes them.
+
+</details>
+
+<details>
+<summary>67. Does LENGTH count table rows?</summary>
+
+No; it measures a text value per row.
+
+</details>
+
+<details>
+<summary>68. What is SQLite's equivalent of DATEADD(day,-8,'2023-01-01')?</summary>
+
+DATE('2023-01-01','-8 days'), yielding 2022-12-24.
+
+</details>
+
+<details>
+<summary>69. How do you convert an ISO date to datetime in SQLite?</summary>
+
+DATETIME(date), supplying midnight, not actual event time.
+
+</details>
+
+<details>
+<summary>70. How do you extract the UTC date from CURRENT_TIMESTAMP?</summary>
+
+DATE(CURRENT_TIMESTAMP).
+
+</details>
