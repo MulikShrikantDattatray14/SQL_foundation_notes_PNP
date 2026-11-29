@@ -11,6 +11,7 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 | 03 — Creating Tables and Inserting Records | [Notes](Chapter-03/Notes.md) | [SQL](Chapter-03/Practice.sql) | [Flashcards](Chapter-03/Flashcards.md) · [Interactive HTML](Chapter-03/Flashcards.html) | [Checklist](Chapter-03/Mastery-Checklist.md) |
 | 04 — Data Import, Filtering, Pattern Matching and Aggregate Functions | [Notes](Chapter-04/Notes.md) | [SQL](Chapter-04/Practice.sql) · [CSV](Chapter-04/customers.csv) | [Flashcards](Chapter-04/Flashcards.md) · [Interactive HTML](Chapter-04/Flashcards.html) | [Checklist](Chapter-04/Mastery-Checklist.md) |
 | 05 — SQL Functions, Data Cleaning and String Manipulation | [Notes](Chapter-05/Notes.md) | [SQL](Chapter-05/Practice.sql) · [CSV](Chapter-05/hackers.csv) | [Flashcards](Chapter-05/Flashcards.md) · [Interactive HTML](Chapter-05/Flashcards.html) | [Checklist](Chapter-05/Mastery-Checklist.md) |
+| 06 — Built-in Functions, String Extraction and GROUP BY | [Notes](Chapter-06/Notes.md) | [SQL](Chapter-06/Practice.sql) | [Flashcards](Chapter-06/Flashcards.md) · [Interactive HTML](Chapter-06/Flashcards.html) | [Checklist](Chapter-06/Mastery-Checklist.md) |
 
 ## Weekly target: 30 November – 6 December 2026
 
