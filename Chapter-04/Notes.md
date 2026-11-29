@@ -571,3 +571,42 @@ SELECT MIN(d),MAX(d) FROM dates; -- 2026-01-10, 2026-03-15
 Mixed storage types or inconsistent date formats can produce misleading comparisons. Numeric strings may sort lexically rather than numerically. SUM and AVG support numerical decimals and real values, not just integers (correction to lecture).
 
 > Quick revision: Count the intended entity at the correct grain; MIN/MAX are not limited to numbers.
+
+
+## Supplement — Mathematical and statistical functions
+
+### Mathematical operations
+FLOOR and % foundations are in Chapter 5; ROUND, precision and weighted averages in Chapter 2. ABS(-25)=25; ABS(NULL)=NULL; ABS of minimum signed 64-bit integer raises overflow. CEIL(4.2)=5, CEIL(-4.2)=-4; FLOOR(-4.2)=-5; CAST(-4.2 AS INTEGER)=-4. ROUND rounds to nearest with ordinary halfway cases away from zero; binary representation can affect decimal ties. SQLite negative ROUND precision is treated as zero. For pagination use CEIL(1.0*n/size) with real division BEFORE truncation, or n/size+(n%size<>0) for nonnegative integers and positive size. % coerces operands to integers; 5.5%2=1.0, MOD(5.5,2)=1.5. For nonnegative remainder with positive integer k use ((n%k)+k)%k (watch overflow for extreme k). SIGN gives -1,0,1 or NULL. POWER(2,3)=8; SQRT(81)=9; negative SQRT returns NULL. LN is natural log; SQLite LOG(x) and LOG10(x) are base 10; EXP(0)=1. Optional math functions require ENABLE_MATH_FUNCTIONS; check sqlite_compileoption_used('ENABLE_MATH_FUNCTIONS'). Domain errors return NULL for built-in math functions.
+
+### Mean, median and mode
+Mean is SUM/count of non-NULL values; sensitive to outliers. Median is middle sorted observation (average two middle observations for even N); mode is most frequent value, possibly multiple. Example [10,20,20,30,120]: mean 40, median 20, mode 20. NULL values excluded by explicit policy. Chapter 16 is primary worked SQL for median and mode; for grouped median, partition ROW_NUMBER and COUNT by group and group final AVG by group. Empty groups require a group dimension LEFT JOIN if they must appear. Weighted averages are in Chapter 2. 
+
+### Discrete and continuous percentiles
+For ascending non-NULL values x1..xN, nearest-rank percentile p in (0,1] is x[ceil(p*N)]. Chapter 14 uses MIN(value) where CUME_DIST()>=p; p=0 can be defined as minimum. Continuous percentile with linear interpolation uses zero-based position h=p*(N-1), lower index floor(h), upper index min(lower+1,N-1), fraction h-floor(h). Interpolate low+(high-low)*fraction. For [10,20,30,40], p=.75 gives discrete 30 and continuous 32.5. Quartiles Q1/Q2/Q3 are p=.25/.5/.75 under specified convention. Continuous median equals usual median. Percentile definitions differ across engines; PostgreSQL percentile_disc/cont use fraction 0..1. SQLite percentile_disc from its optional percentile extension uses a different lower-bracket convention than nearest rank; do not blindly equate. SQLite percentile extension availability depends on build/load; portable CTE solution:
+```sql
+WITH data(x) AS (VALUES(10),(20),(30),(40)),
+r AS (SELECT x,ROW_NUMBER() OVER(ORDER BY x) AS rn,COUNT(*) OVER() AS n FROM data WHERE x IS NOT NULL),
+h AS (SELECT *,.75*(n-1) AS pos FROM r),
+b AS (SELECT MAX(CASE WHEN rn=CAST(pos AS INTEGER)+1 THEN x END) AS lo,
+ MAX(CASE WHEN rn=MIN(CAST(pos AS INTEGER)+2,n) THEN x END) AS hi,
+ MAX(pos-CAST(pos AS INTEGER)) AS f FROM h)
+SELECT lo+(hi-lo)*f AS percentile_cont FROM b;
+```
+Result 32.5. For p in [0,1], nonnegative CAST truncation equals floor. Empty input returns NULL; single value returns itself. Keep ties as observations, not DISTINCT unless distinct-level distribution requested.
+
+### Variance and standard deviation
+Population variance = sum((x-mean)^2)/N. Sample variance = sum((x-mean)^2)/(N-1). Standard deviation is square root of corresponding variance. [2,4,6,8] mean 5, squared deviations 9,1,1,9; population variance 5, sample variance 20/3, population SD sqrt(5)≈2.2361, sample SD≈2.5820. Sample variance undefined for fewer than two observations; population variance is 0 for one, NULL for no observations. SQLite does not have standard built-in VAR_POP/VAR_SAMP/STDEV; compute with CTE:
+```sql
+WITH data(x) AS (VALUES(2),(4),(6),(8)),
+stats AS (SELECT AVG(x) AS mu FROM data),
+dev AS (SELECT (x-mu)*(x-mu) AS sq FROM data CROSS JOIN stats WHERE x IS NOT NULL)
+SELECT AVG(sq) AS var_pop,SUM(sq)/NULLIF(COUNT(*)-1,0) AS var_samp,
+ SQRT(AVG(sq)) AS sd_pop,SQRT(SUM(sq)/NULLIF(COUNT(*)-1,0)) AS sd_samp FROM dev;
+```
+SQRT optional. Prefer centered deviations over AVG(x*x)-AVG(x)^2 to reduce cancellation. Avoid integer multiplication overflow or loss of precision; use suitable numerical types.
+
+### Z-score and IQR outlier detection
+z=(x-mean)/population_sd (or sample SD if specified). Zero variance makes z undefined; NULLIF(sd,0). Absolute z>=3 is a heuristic, not proof of error or normality. IQR=Q3-Q1; Tukey fences Q1-1.5*IQR and Q3+1.5*IQR. For [10,12,13,14,100], continuous Q1=12,Q3=14,IQR=2,fences 9 and17; 100 flagged. Choose quartile convention, threshold and NULL policy; small or skewed samples can mislead.
+
+### Interview checklist
+Define observation grain, retain duplicates unless business says otherwise, exclude invalid values, select population/sample and percentile convention, guard empty groups and zero denominators, round only output. Practice.sql includes synthetic fixtures and optional math examples.
