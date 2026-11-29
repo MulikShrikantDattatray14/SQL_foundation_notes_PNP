@@ -209,3 +209,120 @@ Run [Practice.sql](Practice.sql) in a fresh SQLite database. Practice vowel flag
 | Convert categories into columns | Conditional aggregation |
 
 [Back to master index](../README.md)
+
+
+## Supplement — Advanced conditional aggregation
+
+Supplementary interview material with synthetic data; original lecture notes preserved. Chapter 16 remains primary for ordered funnels and advanced business patterns.
+
+### Advanced CASE and priority
+Simple CASE uses equality matching; searched CASE handles predicates. First true branch wins. Explicitly handle missing and invalid inputs. SQLite CASE uses lazy branch evaluation; don't generalize to all expression evaluation in other engines.
+
+```sql
+WITH t(a) AS (VALUES(12000),(5000),(1000),(0),(NULL),(-1)) SELECT a,CASE WHEN a IS NULL OR a<0 THEN 'Unknown' WHEN a>=10000 THEN 'Platinum' WHEN a>=5000 THEN 'Gold' WHEN a>=1000 THEN 'Silver' ELSE 'Basic' END FROM t;
+```
+Expected: Platinum, Gold, Silver, Basic, Unknown, Unknown.
+
+### ORDER BY CASE
+Map business priority to numeric keys; specify ELSE and stable unique tie-breaker. Conditional secondary ordering can use separate CASE expressions with ASC/DESC.
+
+```sql
+WITH t(id,p) AS (VALUES(101,'Medium'),(102,'Low'),(103,'Critical'),(104,'High'),(105,'Critical')) SELECT id,p FROM t ORDER BY CASE p WHEN 'Critical' THEN 1 WHEN 'High' THEN 2 WHEN 'Medium' THEN 3 WHEN 'Low' THEN 4 ELSE 5 END,id;
+```
+Expected: 103,105,104,101,102.
+
+### Conditional secondary sorting
+Order groups first, then sort each group's dates in its required direction using separate CASE expressions. ISO dates assumed; explicitly handle NULL dates if relevant.
+
+```sql
+WITH t(id,s,d) AS (VALUES(1,'Pending','2026-01-03'),(2,'Pending','2026-01-01'),(3,'Completed','2026-01-01'),(4,'Completed','2026-01-04')) SELECT id FROM t ORDER BY CASE s WHEN 'Pending' THEN 1 WHEN 'Completed' THEN 2 ELSE 3 END,CASE WHEN s='Pending' THEN d END ASC,CASE WHEN s='Completed' THEN d END DESC,id;
+```
+Expected: 2,1,4,3.
+
+### Aggregate FILTER
+SQLite 3.30+ supports aggregate FILTER (WHERE predicate). It restricts only that aggregate, unlike query WHERE. COUNT(*) FILTER equals COUNT(CASE WHEN predicate THEN 1 END). SUM(x) FILTER equals SUM(CASE WHEN predicate THEN x END); ELSE 0 changes missingness. AVG likewise omits nonmatching rows. FILTER works with aggregate window functions, not built-in ranking functions.
+
+```sql
+WITH t(s,a) AS (VALUES('paid',100),('failed',50),('paid',NULL),('pending',20)) SELECT COUNT(*) AS n,COUNT(*) FILTER(WHERE s='paid') AS paid,COUNT(a) FILTER(WHERE s='paid') AS known_paid,SUM(a) FILTER(WHERE s='paid') AS paid_amount,AVG(a) FILTER(WHERE s='paid') AS paid_avg FROM t;
+```
+Expected: 4,2,1,100,100.
+
+### Conditional distinct counts and denominator grain
+COUNT(DISTINCT CASE WHEN predicate THEN user_id END) counts qualifying distinct known users. User-level conversion denominator must use users, not events. Distinct categories may overlap, so their counts or shares need not add to total. Explicit NULL identifier policy.
+
+```sql
+WITH t(u,s) AS (VALUES(1,'view'),(1,'buy'),(1,'buy'),(2,'view'),(3,'view')) SELECT COUNT(DISTINCT u),COUNT(DISTINCT u) FILTER(WHERE s='buy'),100.0*COUNT(DISTINCT u) FILTER(WHERE s='buy')/NULLIF(COUNT(DISTINCT u),0) FROM t;
+```
+Expected: 3,1,33.333... percent.
+
+### Multiple conditions and metric eligibility
+Count qualifying numerator and eligible denominator independently. Failed attempts among finalised attempts excludes pending and unknown statuses. Avoid denominator mismatch; conditional COUNT counts zero too when ELSE 0 used.
+
+```sql
+WITH t(s) AS (VALUES('success'),('success'),('failed'),('pending'),(NULL)) SELECT COUNT(*) FILTER(WHERE s='failed') AS failures,COUNT(*) FILTER(WHERE s IN ('success','failed')) AS eligible,100.0*COUNT(*) FILTER(WHERE s='failed')/NULLIF(COUNT(*) FILTER(WHERE s IN ('success','failed')),0) AS failure_pct FROM t;
+```
+Expected: 1,3,33.333... percent.
+
+### Percentage of total and within group
+Aggregate to category grain then use SUM(total) OVER() for overall denominator or PARTITION BY parent for group denominator. Calculate unrounded share, round only presentation. Zero total gives NULL; negative values may make share interpretation unsuitable.
+
+```sql
+WITH t(d,p,a) AS (VALUES('A','X',30),('A','Y',70),('B','X',100)),g AS (SELECT d,p,SUM(a) AS total FROM t GROUP BY d,p) SELECT d,p,total,100.0*total/NULLIF(SUM(total) OVER(),0) AS overall_pct,100.0*total/NULLIF(SUM(total) OVER(PARTITION BY d),0) AS dept_pct FROM g ORDER BY d,p;
+```
+Expected: A X:15%,30%; A Y:35%,70%; B X:50%,100%.
+
+### HAVING multiple conditional requirements
+Group at entity grain, then test conditions using independent conditional aggregates. WHERE before grouping may erase evidence needed by other conditions.
+
+```sql
+WITH t(u,p) AS (VALUES(1,'A'),(1,'B'),(2,'A'),(3,'B'),(3,'C')) SELECT u FROM t GROUP BY u HAVING COUNT(*) FILTER(WHERE p='A')>0 AND COUNT(*) FILTER(WHERE p='B')>0 AND COUNT(*) FILTER(WHERE p='C')=0;
+```
+Expected: 1.
+
+### Pivot and missing categories
+Static pivot uses conditional aggregates; select SUM for additive amounts or MAX for single known value at validated unique grain. FILTER or omitted ELSE preserves missing category as NULL; zero fallback is a business choice. Distinguish missing row, NULL amount and actual zero with conditional counts.
+
+```sql
+WITH t(u,p,a) AS (VALUES(1,'cash',100),(1,'online',NULL),(2,'cash',0)),g AS (SELECT u,SUM(a) FILTER(WHERE p='cash') AS cash,SUM(a) FILTER(WHERE p='online') AS online,COUNT(*) FILTER(WHERE p='online') AS online_rows,COUNT(a) FILTER(WHERE p='online') AS online_known FROM t GROUP BY u) SELECT * FROM g ORDER BY u;
+```
+Expected: 1:100,NULL,1,0; 2:0,NULL,0,0.
+
+### Unpivot and dynamic categories
+UNION ALL turns named columns into metric rows, preserves duplicates and NULLs. Filter NULL only by requirement. Static SQL cannot create arbitrary output columns from data values; generate validated/quoted SQL in application or use long-form/JSON output. Never concatenate untrusted identifiers into SQL.
+
+```sql
+WITH t(id,jan,feb) AS (VALUES(1,100,NULL),(2,0,200)) SELECT id,'Jan' AS month,jan AS amount FROM t UNION ALL SELECT id,'Feb',feb FROM t ORDER BY id,month;
+```
+Expected: Four rows; id1 Feb NULL; id2 Jan zero.
+
+### Subtotals, ROLLUP and GROUPING SETS
+SQLite core lacks ROLLUP, CUBE and GROUPING SETS. Emulate with UNION ALL and explicit level labels; actual NULL group keys must be distinguishable from subtotal placeholder NULL. ROLLUP hierarchical prefixes, CUBE all subsets, GROUPING SETS chosen subsets. Avoid summing detail and subtotal rows together.
+
+```sql
+WITH t(d,p,a) AS (VALUES('A','X',30),('A','Y',70),('B','X',100),(NULL,'X',10)) SELECT 'detail' AS level,d,p,SUM(a) AS total FROM t GROUP BY d,p UNION ALL SELECT 'department',d,NULL,SUM(a) FROM t GROUP BY d UNION ALL SELECT 'grand',NULL,NULL,SUM(a) FROM t;
+```
+Expected: Four detail rows, three department subtotals, grand total 210.
+
+### Conditional window aggregation
+Aggregate FILTER can precede OVER; conditional sums over ordered ROWS frames retain detail grain. Include stable tie-breaker; use COALESCE only if missing qualifying amounts should be zero. Window DISTINCT unsupported in SQLite.
+
+```sql
+WITH t(id,s,a) AS (VALUES(1,'failed',50),(2,'paid',100),(3,'paid',20),(4,'failed',30)) SELECT id,SUM(a) FILTER(WHERE s='paid') OVER(ORDER BY id ROWS UNBOUNDED PRECEDING) AS running_paid FROM t ORDER BY id;
+```
+Expected: NULL,100,120,120.
+
+### Boolean sums and empty inputs
+SQLite comparisons yield 1,0,NULL. SUM(predicate) can count true comparisons but returns NULL when all comparisons unknown or input empty. COUNT(*) FILTER returns zero. Explicit CASE improves portability. GROUP BY empty input gives no groups; use dimension spine for expected categories.
+
+```sql
+WITH t(x) AS (VALUES(NULL),(NULL)) SELECT SUM(x>0),COUNT(*) FILTER(WHERE x>0),SUM(CASE WHEN x>0 THEN 1 ELSE 0 END) FROM t;
+```
+Expected: NULL,0,0.
+
+### Weighted conditional ratios
+Divide sums at matching observation grain, not average of per-row ratios unless equal weighting intended. Include only eligible rows with known numerator and denominator; handle zero denominator explicitly.
+
+```sql
+WITH t(s,success,attempts) AS (VALUES('A',1,2),('A',9,10),('B',1,1)) SELECT 100.0*SUM(success) FILTER(WHERE s='A')/NULLIF(SUM(attempts) FILTER(WHERE s='A'),0) AS weighted_rate FROM t;
+```
+Expected: 83.333... percent; mean of row rates would be 70%.
