@@ -276,3 +276,120 @@ Run [Practice.sql](Practice.sql) on a fresh SQLite database. Includes all classr
 SQLite references: [WITH](https://www.sqlite.org/lang_with.html), [SELECT](https://www.sqlite.org/lang_select.html), [query planner](https://www.sqlite.org/queryplanner.html).
 
 [Back to master index](../README.md)
+
+
+## Supplement — Advanced subqueries and recursive CTEs
+
+Supplementary interview material; synthetic data, not additional lecture transcript. Prior chapters remain primary for NULLs, joins, date spines and string splitting.
+
+### Scalar and row-value subqueries
+Scalar context expects one column; SQLite returns first row or NULL for zero rows, unlike engines that reject multiple rows. Use deterministic ORDER BY and LIMIT or aggregate. Row-value IN compares complete tuples; NULL can cause UNKNOWN. SQLite supports row values from 3.15.
+
+```sql
+WITH e(id,d,s) AS (VALUES(1,'IT',90),(2,'IT',60),(3,'IT',75),(4,'HR',50),(5,'HR',70)) SELECT id,d,s,(SELECT AVG(s) FROM e) AS company_avg FROM e WHERE (d,s) IN (SELECT d,MAX(s) FROM e GROUP BY d) ORDER BY id;
+```
+Expected: IDs 1,5; company average 69.
+
+### Uncorrelated versus correlated
+Uncorrelated query does not refer to outer columns. Correlated query depends on outer row through qualified alias; logically evaluated for needed outer rows, optimizer may transform it. Avoid unqualified names that accidentally bind inner or outer scope.
+
+```sql
+WITH e(id,d,s) AS (VALUES(1,'IT',90),(2,'IT',60),(3,'IT',75),(4,'HR',50),(5,'HR',70)) SELECT a.id,a.s FROM e a WHERE a.s>(SELECT AVG(b.s) FROM e b WHERE b.d=a.d) ORDER BY a.id;
+```
+Expected: IDs 1,5.
+
+### Rewrite correlated aggregate
+Preaggregate by matching key and join, or use AVG OVER(PARTITION BY). Match NULL policy and population of rows; filtering before window changes denominator. No universal performance winner.
+
+```sql
+WITH e(id,d,s) AS (VALUES(1,'IT',90),(2,'IT',60),(3,'IT',75),(4,'HR',50),(5,'HR',70)),g AS (SELECT d,AVG(s) AS av FROM e GROUP BY d) SELECT e.id FROM e JOIN g ON e.d=g.d WHERE e.s>g.av ORDER BY e.id;
+```
+Expected: IDs 1,5.
+
+### EXISTS and correlated anti-joins
+EXISTS tests row presence and avoids right-side fanout, NOT EXISTS tests absence. SELECT 1 conventional; projected NULL still counts as a row. Chapter 5 covers 3VL and Chapter 7 semi/anti joins. Correlation must use all key components.
+
+```sql
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid) AS (VALUES(1),(1),(NULL)) SELECT id FROM c WHERE NOT EXISTS(SELECT 1 FROM o WHERE o.cid=c.id) ORDER BY id;
+```
+Expected: 2,3.
+
+### ANY/SOME and ALL with three-valued logic
+SQLite lacks quantified comparison syntax x > ANY(subquery) and x > ALL(subquery). ANY true if any TRUE, false if empty or all FALSE, UNKNOWN otherwise. ALL false if any FALSE, true if empty or all TRUE, UNKNOWN otherwise. In WHERE, ANY can be EXISTS(WHERE x>v). ALL can be NOT EXISTS(WHERE (x>v) IS NOT TRUE), which excludes UNKNOWN too. Full expression equivalence needs CASE; MIN/MAX shortcuts need nonempty, non-NULL values or explicit guards.
+
+```sql
+WITH t(v) AS (VALUES(10),(NULL)),x(n) AS (VALUES(5),(20),(NULL)) SELECT n,CASE WHEN EXISTS(SELECT 1 FROM t WHERE n>v) THEN 1 WHEN EXISTS(SELECT 1 FROM t WHERE (n>v) IS NULL) THEN NULL ELSE 0 END AS gt_any,CASE WHEN EXISTS(SELECT 1 FROM t WHERE (n>v) IS FALSE) THEN 0 WHEN EXISTS(SELECT 1 FROM t WHERE (n>v) IS NULL) THEN NULL ELSE 1 END AS gt_all FROM x;
+```
+Expected: 5: NULL,0; 20:1,NULL; NULL:NULL,NULL.
+
+### Nth distinct value using correlation
+Count distinct values strictly above current value. Filter NULL current values. This can return every tied employee at nth distinct level; DENSE_RANK usually clearer. For per-group rank correlate department as well.
+
+```sql
+WITH e(id,s) AS (VALUES(1,100),(2,100),(3,90),(4,80),(5,NULL)) SELECT a.id,a.s FROM e a WHERE a.s IS NOT NULL AND (SELECT COUNT(DISTINCT b.s) FROM e b WHERE b.s>a.s)=1;
+```
+Expected: ID 3,90.
+
+### Recursive CTE fundamentals
+WITH RECURSIVE uses anchor, UNION ALL recursive member and termination. SQLite conceptual queue processes generated rows; not a guarantee of final presentation order. Recursive member cannot use aggregate or window functions and must reference recursive table once in top-level FROM per recursive SELECT. UNION removes duplicate complete rows, UNION ALL preserves. Guard bounds and use outer ORDER BY.
+
+```sql
+WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<5) SELECT n FROM seq ORDER BY n;
+```
+Expected: 1,2,3,4,5.
+
+### Parameterized number series
+Anchor guard handles inverted bounds. Positive step must be nonzero; ensure next value remains within bound, not just current value. Use explicit maximum sensible size and avoid overflow in real workloads.
+
+```sql
+WITH RECURSIVE bounds(lo,hi,step) AS (VALUES(2,9,3)),seq(n) AS (SELECT lo FROM bounds WHERE step>0 AND lo<=hi UNION ALL SELECT n+step FROM seq CROSS JOIN bounds WHERE n+step<=hi) SELECT n FROM seq ORDER BY n;
+```
+Expected: 2,5,8.
+
+### Hierarchy depth and ancestor paths
+Chapter 16 covers root-to-child traversal. To find ancestors start at employee, repeatedly match manager ID, guard visited path and depth. Integer IDs delimit with slash to avoid partial matches. Orphans and cycles need explicit detection; depth guard can truncate.
+
+```sql
+WITH RECURSIVE e(id,manager) AS (VALUES(1,NULL),(2,1),(3,2)),a(id,manager,depth,path) AS (SELECT id,manager,0,PRINTF('/%d/',id) FROM e WHERE id=3 UNION ALL SELECT e.id,e.manager,a.depth+1,a.path||e.id||'/' FROM a JOIN e ON e.id=a.manager WHERE INSTR(a.path,PRINTF('/%d/',e.id))=0 AND a.depth<100) SELECT id,depth FROM a ORDER BY depth;
+```
+Expected: 3:0,2:1,1:2.
+
+### Graph reachability and cycle handling
+UNION over node-only recursive state deduplicates visited nodes and terminates finite cyclic graph traversal. Adding depth/path makes rows distinct and can defeat this guard; use explicit path guard/bound for enumerating paths. Different paths to same node are distinct when path enumeration requested.
+
+```sql
+WITH RECURSIVE edges(a,b) AS (VALUES(1,2),(2,3),(3,1),(2,4)),reach(node) AS (SELECT 1 UNION SELECT e.b FROM reach r JOIN edges e ON e.a=r.node) SELECT node FROM reach ORDER BY node;
+```
+Expected: 1,2,3,4.
+
+### Recursive state calculations
+Carry computed state to next row, e.g. factorial; guard integer range (20! fits signed 64-bit, 21! does not). Prefer built-in aggregates for ordinary sums; recursion useful for genuine state dependencies. Date spine and string splitting are in Chapters 15 and 6.
+
+```sql
+WITH RECURSIVE f(n,fact) AS (SELECT 0,1 UNION ALL SELECT n+1,fact*(n+1) FROM f WHERE n<5) SELECT * FROM f ORDER BY n;
+```
+Expected: 0:1,1:1,2:2,3:6,4:24,5:120.
+
+### Logical SQL execution order
+Conceptual order FROM/JOIN ON and outer extension, WHERE, GROUP BY/aggregates, HAVING, window evaluation on surviving grouped or detail rows, SELECT projection, DISTINCT, ORDER BY, LIMIT/OFFSET. Physical optimizer order may differ. SQLite permits some aliases in WHERE/ON as nonstandard extension; avoid and use CTE. Window functions only SELECT/ORDER BY; filter in outer query. GROUP BY aliases dialect-specific. Aggregate FILTER applies to aggregate inputs, not entire WHERE.
+
+```sql
+WITH e(d,s) AS (VALUES('IT',90),('IT',60),('HR',50),('HR',70),('HR',NULL)),g AS (SELECT d,SUM(s) AS total FROM e WHERE s IS NOT NULL GROUP BY d HAVING SUM(s)>100),r AS (SELECT *,DENSE_RANK() OVER(ORDER BY total DESC) AS rn FROM g) SELECT d,total FROM r WHERE rn=1;
+```
+Expected: IT,150.
+
+### Subquery in SELECT versus JOIN
+Scalar correlated aggregate preserves outer rows; COUNT returns zero on no matches while SUM returns NULL. LEFT JOIN preaggregated COUNT needs COALESCE to preserve equivalence. Scalar subquery can choose latest record with stable order; as-of matching Chapter 16.
+
+```sql
+WITH c(id) AS (VALUES(1),(2)),o(cid,amount) AS (VALUES(1,10),(1,20)) SELECT id,(SELECT COUNT(*) FROM o WHERE cid=c.id) AS n,(SELECT SUM(amount) FROM o WHERE cid=c.id) AS total FROM c ORDER BY id;
+```
+Expected: 1:2,30; 2:0,NULL.
+
+### Relational division and nested correlation
+Double NOT EXISTS expresses every required match. Empty requirements qualify all entities unless policy excludes them. See Chapter 16 for full worked example; qualify aliases at each scope.
+
+```sql
+WITH c(id) AS (VALUES(1),(2)),req(p) AS (VALUES('A'),('B')),buy(id,p) AS (VALUES(1,'A'),(1,'B'),(2,'A')) SELECT c.id FROM c WHERE NOT EXISTS(SELECT 1 FROM req r WHERE NOT EXISTS(SELECT 1 FROM buy b WHERE b.id=c.id AND b.p=r.p));
+```
+Expected: 1.
