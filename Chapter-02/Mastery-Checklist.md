@@ -91,3 +91,27 @@ Mark mastery only when you can explain concepts, write SQLite syntax independent
 - [ ] What is SQLite's equivalent of DATEADD(day,-8,'2023-01-01')?
 - [ ] How do you convert an ISO date to datetime in SQLite?
 - [ ] How do you extract the UTC date from CURRENT_TIMESTAMP?
+
+
+## Numerical precision supplement
+
+- [ ] What is 5/2 in SQLite?
+- [ ] What is -5/2?
+- [ ] What is 5.0/2?
+- [ ] Why cast before dividing?
+- [ ] How do you calculate percentage safely?
+- [ ] What does SQLite division by zero return?
+- [ ] What does 'abc'+3 return in SQLite?
+- [ ] Is CAST a validation function?
+- [ ] What is CAST('12abc' AS INTEGER)?
+- [ ] What is CAST('123e+5' AS INTEGER)?
+- [ ] What is 10='10' for standalone literals?
+- [ ] What is '100'&lt;'20'?
+- [ ] Can column affinity affect comparisons?
+- [ ] Does SQLite DECIMAL(10,2) enforce scale?
+- [ ] What happens when ordinary integer arithmetic overflows?
+- [ ] Can SUM of integers overflow?
+- [ ] How do SUM and TOTAL differ on empty input?
+- [ ] Does ROUND enforce fixed decimal storage?
+- [ ] Why avoid averaging averages?
+- [ ] How do you calculate weighted average unit price?
