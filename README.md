@@ -15,6 +15,7 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 | 07 — JOINs and Interview Problem-Solving | [Notes](Chapter-07/Notes.md) | [SQL](Chapter-07/Practice.sql) | [Flashcards](Chapter-07/Flashcards.md) · [Interactive HTML](Chapter-07/Flashcards.html) | [Checklist](Chapter-07/Mastery-Checklist.md) |
 | 08 — JOIN Fundamentals, Cardinality and Interview Questions | [Notes](Chapter-08/Notes.md) | [SQL](Chapter-08/Practice.sql) | [Flashcards](Chapter-08/Flashcards.md) · [Interactive HTML](Chapter-08/Flashcards.html) | [Checklist](Chapter-08/Mastery-Checklist.md) |
 | 09 — Subqueries and Common Table Expressions | [Notes](Chapter-09/Notes.md) | [SQL](Chapter-09/Practice.sql) | [Flashcards](Chapter-09/Flashcards.md) · [Interactive HTML](Chapter-09/Flashcards.html) | [Checklist](Chapter-09/Mastery-Checklist.md) |
+| 10 — CASE WHEN and Conditional Aggregation | [Notes](Chapter-10/Notes.md) | [SQL](Chapter-10/Practice.sql) | [Flashcards](Chapter-10/Flashcards.md) · [Interactive HTML](Chapter-10/Flashcards.html) | [Checklist](Chapter-10/Mastery-Checklist.md) |
 
 ## Weekly target: 30 November – 6 December 2026
 
