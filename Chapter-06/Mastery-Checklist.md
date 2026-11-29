@@ -60,3 +60,12 @@ Mark mastery only after explaining and practising independently.
 - [ ] Solve grouping questions independently
 
 [Interactive checklist](Flashcards.html#mastery) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+- [ ] What does CONCAT_WS mean?
+- [ ] What is the first CONCAT_WS argument?
+- [ ] What is CONCAT_WS('@','A','B','C')?
+- [ ] How does SQLite CONCAT_WS handle NULL values after the separator?
+- [ ] What SQLite version introduced CONCAT_WS?
