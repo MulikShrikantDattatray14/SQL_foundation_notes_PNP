@@ -69,3 +69,29 @@ SELECT * FROM orderdetails LIMIT 2;
 SELECT C.first_name,C.last_name,O.order_date,OD.product_id,OD.quantity FROM customers C
 JOIN orders O ON C.customer_id=O.customer_id JOIN orderdetails OD ON O.order_id=OD.order_id;
 SELECT C.* FROM customers C LEFT JOIN orders O ON C.customer_id=O.customer_id WHERE O.customer_id IS NULL; -- Rahul
+
+
+-- Supplement — Advanced JOIN cardinality and fanout prevention
+-- CROSS JOIN and zero-filled combinations: A day1 30, remaining three 0; assumes absence means zero.
+WITH stores(s) AS (VALUES('A'),('B')),days(d) AS (VALUES('2026-01-01'),('2026-01-02')),sales(s,d,amount) AS (VALUES('A','2026-01-01',10),('A','2026-01-01',20)),f AS (SELECT s,d,SUM(amount) AS total FROM sales GROUP BY s,d) SELECT stores.s,days.d,COALESCE(f.total,0) FROM stores CROSS JOIN days LEFT JOIN f ON f.s=stores.s AND f.d=days.d ORDER BY stores.s,days.d;
+
+-- Composite join keys: A 1 10; B 1 20. Joining id alone yields four rows.
+WITH o(tenant,id) AS (VALUES('A',1),('B',1)),d(tenant,id,amount) AS (VALUES('A',1,10),('B',1,20)) SELECT o.tenant,o.id,d.amount FROM o JOIN d ON o.tenant=d.tenant AND o.id=d.id ORDER BY o.tenant;
+
+-- Multiple fact tables and fanout: 1: 200,60; 2: 0,0. Raw join gives 600,120.
+WITH c(id) AS (VALUES(1),(2)),o(cid,amount) AS (VALUES(1,100),(1,100)),p(cid,amount) AS (VALUES(1,10),(1,20),(1,30)),oa AS (SELECT cid,SUM(amount) AS orders FROM o GROUP BY cid),pa AS (SELECT cid,SUM(amount) AS payments FROM p GROUP BY cid) SELECT c.id,COALESCE(oa.orders,0),COALESCE(pa.payments,0) FROM c LEFT JOIN oa ON c.id=oa.cid LEFT JOIN pa ON c.id=pa.cid ORDER BY c.id;
+
+-- Join grain and cardinality audit: 1:2, 2:1, 3:0.
+WITH a(id,k) AS (VALUES(1,10),(2,20),(3,30)),b(id,k) AS (VALUES(11,10),(12,10),(13,20)) SELECT a.id,COUNT(b.id) AS matches FROM a LEFT JOIN b ON a.k=b.k GROUP BY a.id ORDER BY a.id;
+
+-- Bridge tables and allocation: X 250, Y 50.
+WITH sales(id,amount) AS (VALUES(1,100),(2,200)),bridge(id,tag,w) AS (VALUES(1,'X',0.5),(1,'Y',0.5),(2,'X',1.0)) SELECT tag,SUM(amount*w) AS allocated FROM sales JOIN bridge USING(id) GROUP BY tag ORDER BY tag;
+
+-- USING, NATURAL and join predicates: 1,a,b; NATURAL JOIN would return no rows here.
+WITH a(k,v) AS (VALUES(1,'a')),b(k,v) AS (VALUES(1,'b')) SELECT a.k,a.v,b.v FROM a JOIN b USING(k);
+
+-- Full reconciliation and NULL-safe matching: same,changed,deleted,inserted.
+WITH a(id,v) AS (VALUES(1,'x'),(2,NULL),(3,'z')),b(id,v) AS (VALUES(1,'x'),(2,'y'),(4,'w')),k AS (SELECT id FROM a UNION SELECT id FROM b) SELECT k.id,CASE WHEN a.id IS NULL THEN 'inserted' WHEN b.id IS NULL THEN 'deleted' WHEN a.v IS NOT b.v THEN 'changed' ELSE 'same' END AS status FROM k LEFT JOIN a USING(id) LEFT JOIN b USING(id) ORDER BY k.id;
+
+-- Join performance and correctness: Plan varies by version; inspect scans/searches.
+EXPLAIN QUERY PLAN WITH a(k) AS (VALUES(1),(2)),b(k) AS (VALUES(1),(3)) SELECT * FROM a JOIN b ON a.k=b.k;
