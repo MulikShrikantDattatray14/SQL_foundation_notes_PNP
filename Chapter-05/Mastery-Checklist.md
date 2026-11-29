@@ -76,3 +76,47 @@ Mark concepts only after explaining and practising independently.
 - [ ] How do you concatenate 1 and 2 then return an integer in SQLite?
 - [ ] Does SQLite have a standard built-in REVERSE?
 - [ ] What is REVERSE('Durgesh') in SQL Server?
+
+
+## Advanced NULL handling supplement
+
+- [ ] What does UNKNOWN represent in SQLite predicates?
+- [ ] TRUE AND UNKNOWN?
+- [ ] FALSE AND UNKNOWN?
+- [ ] TRUE OR UNKNOWN?
+- [ ] FALSE OR UNKNOWN?
+- [ ] NOT UNKNOWN?
+- [ ] Which predicate results survive WHERE or HAVING?
+- [ ] Does CHECK(x>0) alone reject NULL in SQLite?
+- [ ] How do you test missingness?
+- [ ] What is NULL=NULL?
+- [ ] What is NULL IS NULL?
+- [ ] How do you compare nullable attributes for changes in SQLite?
+- [ ] Standard NULL-safe equality operator?
+- [ ] What is 10+NULL?
+- [ ] What is 'a'||NULL?
+- [ ] Scalar MAX(10,NULL) versus aggregate MAX?
+- [ ] Does CASE x WHEN NULL match missing x?
+- [ ] What is 2 IN (1,NULL)?
+- [ ] What is 1 IN (1,NULL)?
+- [ ] What is 2 NOT IN (1,NULL)?
+- [ ] Why use NOT EXISTS for nullable anti-join inputs?
+- [ ] Does NOT EXISTS with equality automatically exclude NULL left keys?
+- [ ] What does EXISTS(SELECT NULL) return?
+- [ ] What is NULL NOT IN () in SQLite?
+- [ ] Do ordinary equality joins match NULL keys?
+- [ ] Risk of null-safe joins with multiple NULL keys?
+- [ ] Which right column should a LEFT JOIN anti-join test?
+- [ ] Does GROUP BY group NULL values together?
+- [ ] Does DISTINCT eliminate repeated NULL values?
+- [ ] Does SQLite UNIQUE ordinarily allow multiple NULLs?
+- [ ] Default SQLite NULL order ASC?
+- [ ] How count missing values?
+- [ ] AVG(value) versus AVG(COALESCE(value,0))?
+- [ ] SUM(COALESCE(x,0)) on empty input?
+- [ ] COALESCE(SUM(x),0) on empty input?
+- [ ] Why can SUM(a+b) differ from SUM(a)+SUM(b)?
+- [ ] How calculate missing-value percentage?
+- [ ] How avoid divide-by-zero in ratios?
+- [ ] How choose first nonblank contact?
+- [ ] Why not MAX(value) for forward fill?
