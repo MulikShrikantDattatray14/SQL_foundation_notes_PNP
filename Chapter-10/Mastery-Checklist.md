@@ -73,3 +73,49 @@ Mark mastery only after explaining and solving independently.
 - [ ] Solve both interview questions independently
 
 [Interactive checklist](Flashcards.html#mastery) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Supplement — Advanced conditional aggregation
+
+- [ ] Explain Advanced CASE and priority, including edge cases.
+- [ ] Write the Advanced CASE and priority practice query independently.
+- [ ] Predict Advanced CASE and priority fixture output.
+- [ ] Explain ORDER BY CASE, including edge cases.
+- [ ] Write the ORDER BY CASE practice query independently.
+- [ ] Predict ORDER BY CASE fixture output.
+- [ ] Explain Conditional secondary sorting, including edge cases.
+- [ ] Write the Conditional secondary sorting practice query independently.
+- [ ] Predict Conditional secondary sorting fixture output.
+- [ ] Explain Aggregate FILTER, including edge cases.
+- [ ] Write the Aggregate FILTER practice query independently.
+- [ ] Predict Aggregate FILTER fixture output.
+- [ ] Explain Conditional distinct counts and denominator grain, including edge cases.
+- [ ] Write the Conditional distinct counts and denominator grain practice query independently.
+- [ ] Predict Conditional distinct counts and denominator grain fixture output.
+- [ ] Explain Multiple conditions and metric eligibility, including edge cases.
+- [ ] Write the Multiple conditions and metric eligibility practice query independently.
+- [ ] Predict Multiple conditions and metric eligibility fixture output.
+- [ ] Explain Percentage of total and within group, including edge cases.
+- [ ] Write the Percentage of total and within group practice query independently.
+- [ ] Predict Percentage of total and within group fixture output.
+- [ ] Explain HAVING multiple conditional requirements, including edge cases.
+- [ ] Write the HAVING multiple conditional requirements practice query independently.
+- [ ] Predict HAVING multiple conditional requirements fixture output.
+- [ ] Explain Pivot and missing categories, including edge cases.
+- [ ] Write the Pivot and missing categories practice query independently.
+- [ ] Predict Pivot and missing categories fixture output.
+- [ ] Explain Unpivot and dynamic categories, including edge cases.
+- [ ] Write the Unpivot and dynamic categories practice query independently.
+- [ ] Predict Unpivot and dynamic categories fixture output.
+- [ ] Explain Subtotals, ROLLUP and GROUPING SETS, including edge cases.
+- [ ] Write the Subtotals, ROLLUP and GROUPING SETS practice query independently.
+- [ ] Predict Subtotals, ROLLUP and GROUPING SETS fixture output.
+- [ ] Explain Conditional window aggregation, including edge cases.
+- [ ] Write the Conditional window aggregation practice query independently.
+- [ ] Predict Conditional window aggregation fixture output.
+- [ ] Explain Boolean sums and empty inputs, including edge cases.
+- [ ] Write the Boolean sums and empty inputs practice query independently.
+- [ ] Predict Boolean sums and empty inputs fixture output.
+- [ ] Explain Weighted conditional ratios, including edge cases.
+- [ ] Write the Weighted conditional ratios practice query independently.
+- [ ] Predict Weighted conditional ratios fixture output.
