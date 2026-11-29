@@ -856,3 +856,320 @@ Delimiter, empty token, NULL, escape and ordering policies.
 When source is a valid JSON array and JSON support is available.
 
 </details>
+
+## Supplement — JSON and semi-structured data
+
+<details>
+<summary>122. Explain JSON storage and versions and edge cases.</summary>
+
+SQLite JSON text uses TEXT; JSON functions default built-in since 3.38, JSONB BLOB since 3.45, unlike PostgreSQL JSONB. JSON5 input since 3.42; one-argument JSON_VALID tests strict JSON. Check installed features.
+
+</details>
+
+<details>
+<summary>123. Write the JSON storage and versions practice query.</summary>
+
+SELECT sqlite_version(),json_valid('{"a":1}');
+
+</details>
+
+<details>
+<summary>124. Predict JSON storage and versions fixture output.</summary>
+
+Version varies; validity 1.
+
+</details>
+
+<details>
+<summary>125. Explain Paths and scalar extraction and edge cases.</summary>
+
+Paths start $, object keys via dot, arrays zero-based, [#-1] last element. Single JSON_EXTRACT scalar yields SQL value, containers yield JSON text; multiple paths yield JSON array. Missing path yields SQL NULL.
+
+</details>
+
+<details>
+<summary>126. Write the Paths and scalar extraction practice query.</summary>
+
+SELECT json_extract('{"a":[10,20],"b":"Pune"}','$.a[#-1]'),json_extract('{"a":1,"b":2}','$.a','$.b');
+
+</details>
+
+<details>
+<summary>127. Predict Paths and scalar extraction fixture output.</summary>
+
+20; [1,2].
+
+</details>
+
+<details>
+<summary>128. Explain JSON operators and types and edge cases.</summary>
+
+-> yields JSON representation as text; ->> yields SQL scalar or text representation for container. JSON_TYPE distinguishes JSON null ('null') from absent path (SQL NULL), and booleans from integers. TYPEOF reports SQL storage class. Operators introduced 3.38.
+
+</details>
+
+<details>
+<summary>129. Write the JSON operators and types practice query.</summary>
+
+SELECT '{"a":null}'->'$.a', '{"a":null}'->>'$.a',json_type('{"a":null}','$.a'),json_type('{}','$.a'),typeof(json_extract('{"a":true}','$.a'));
+
+</details>
+
+<details>
+<summary>130. Predict JSON operators and types fixture output.</summary>
+
+Text null; SQL NULL; text null; SQL NULL; integer.
+
+</details>
+
+<details>
+<summary>131. Explain Validation and safe extraction and edge cases.</summary>
+
+JSON_VALID returns 1 for well-formed strict JSON, 0 for invalid non-NULL input, NULL for SQL NULL. Valid JSON may be scalar or wrong shape. Use lazy CASE guard before parsing malformed payload; validate required types, fields and domain rules. CHECK with NULL may pass unless NOT NULL enforced.
+
+</details>
+
+<details>
+<summary>132. Write the Validation and safe extraction practice query.</summary>
+
+WITH t(id,j) AS (VALUES(1,'{"a":10}'),(2,'bad'),(3,NULL),(4,'[]')) SELECT id,CASE WHEN json_valid(j) THEN json_type(j) END AS shape,CASE WHEN json_valid(j) THEN json_extract(j,'$.a') END AS a FROM t ORDER BY id;
+
+</details>
+
+<details>
+<summary>133. Predict Validation and safe extraction fixture output.</summary>
+
+1 object 10; 2 NULL NULL; 3 NULL NULL; 4 array NULL.
+
+</details>
+
+<details>
+<summary>134. Explain Numeric types and missingness and edge cases.</summary>
+
+Do not blindly CAST arbitrary strings: SQLite may convert invalid text to zero. Validate JSON_TYPE integer/real before accepting numeric fields; define policy for numeric strings, booleans, missing and null. Avoid conflating absent amount and zero.
+
+</details>
+
+<details>
+<summary>135. Write the Numeric types and missingness practice query.</summary>
+
+WITH t(j) AS (VALUES('{"a":10}'),('{"a":"bad"}'),('{"a":true}'),('{"a":null}'),('{}')) SELECT json_type(j,'$.a'),CASE WHEN json_type(j,'$.a') IN ('integer','real') THEN json_extract(j,'$.a') END FROM t;
+
+</details>
+
+<details>
+<summary>136. Predict Numeric types and missingness fixture output.</summary>
+
+integer 10; text NULL; true NULL; null NULL; NULL NULL.
+
+</details>
+
+<details>
+<summary>137. Explain Array lengths and membership and edge cases.</summary>
+
+JSON_ARRAY_LENGTH returns array size, 0 for existing nonarray, NULL for absent path. JSON_EACH expands immediate children or a primitive itself. Require array shape when intended. EXISTS avoids multiplication when checking membership.
+
+</details>
+
+<details>
+<summary>138. Write the Array lengths and membership practice query.</summary>
+
+WITH t(id,j) AS (VALUES(1,'["SQL","SQL","Python"]'),(2,'[]'),(3,'["Spark"]')) SELECT id,json_array_length(j) FROM t WHERE EXISTS(SELECT 1 FROM json_each(t.j) e WHERE e.type='text' AND e.value='SQL');
+
+</details>
+
+<details>
+<summary>139. Predict Array lengths and membership fixture output.</summary>
+
+1,3.
+
+</details>
+
+<details>
+<summary>140. Explain JSON_EACH flattening and edge cases.</summary>
+
+Table-valued JSON_EACH emits immediate object fields or array elements. key is array index or object key, value is element, type reports JSON type, atom is SQL primitive or NULL for containers. Use correlated CROSS JOIN or JOIN; array order by integer key.
+
+</details>
+
+<details>
+<summary>141. Write the JSON_EACH flattening practice query.</summary>
+
+WITH t(id,j) AS (VALUES(101,'{"orders":[{"p":"Laptop","a":50000},{"p":"Mouse","a":1000}]}')) SELECT t.id,e.key,json_extract(e.value,'$.p'),json_extract(e.value,'$.a') FROM t CROSS JOIN json_each(t.j,'$.orders') e ORDER BY t.id,e.key;
+
+</details>
+
+<details>
+<summary>142. Predict JSON_EACH flattening fixture output.</summary>
+
+101,0,Laptop,50000; 101,1,Mouse,1000.
+
+</details>
+
+<details>
+<summary>143. Explain Preserve parents with empty arrays and edge cases.</summary>
+
+CROSS JOIN removes parents with no children. LEFT JOIN JSON_EACH ON true preserves them; count e.key for array members, not COUNT(*) or COUNT(value) (JSON null array element still exists). Guard invalid/wrong-shaped documents and child types.
+
+</details>
+
+<details>
+<summary>144. Write the Preserve parents with empty arrays practice query.</summary>
+
+WITH t(id,j) AS (VALUES(1,'[null,10]'),(2,'[]'),(3,'bad')) SELECT t.id,COUNT(e.key) FROM t LEFT JOIN json_each(CASE WHEN json_valid(j) THEN CASE WHEN json_type(j)='array' THEN j ELSE '[]' END ELSE '[]' END) e ON 1=1 GROUP BY t.id ORDER BY t.id;
+
+</details>
+
+<details>
+<summary>145. Predict Preserve parents with empty arrays fixture output.</summary>
+
+1:2; 2:0; 3:0. Invalid record should separately be flagged.
+
+</details>
+
+<details>
+<summary>146. Explain Nested arrays and fanout and edge cases.</summary>
+
+Chain expansion for parent-child arrays, keeping parent ID and both indexes. For heterogeneous elements guard JSON extraction using CASE and element type. Independent sibling arrays create Cartesian fanout; aggregate separately unless combinations intended.
+
+</details>
+
+<details>
+<summary>147. Write the Nested arrays and fanout practice query.</summary>
+
+WITH t(j) AS (VALUES('{"orders":[{"id":1,"items":[{"p":"A","q":2},{"p":"B","q":1}]},{"id":2,"items":[{"p":"C","q":3}]}]}')) SELECT json_extract(o.value,'$.id'),i.key,json_extract(i.value,'$.p'),json_extract(i.value,'$.q') FROM t CROSS JOIN json_each(t.j,'$.orders') o CROSS JOIN json_each(o.value,'$.items') i ORDER BY o.key,i.key;
+
+</details>
+
+<details>
+<summary>148. Predict Nested arrays and fanout fixture output.</summary>
+
+1,0,A,2; 1,1,B,1; 2,0,C,3.
+
+</details>
+
+<details>
+<summary>149. Explain JSON_TREE recursive traversal and edge cases.</summary>
+
+JSON_TREE traverses full nested structure including root. fullkey gives location, path parent location, id/parent traversal bookkeeping not durable identifiers. Filter type NOT IN ('object','array') to retain leaves including explicit null; atom IS NOT NULL drops nulls.
+
+</details>
+
+<details>
+<summary>150. Write the JSON_TREE recursive traversal practice query.</summary>
+
+SELECT fullkey,type,atom FROM json_tree('{"a":[1,null],"b":{"c":"x"}}') WHERE type NOT IN ('object','array') ORDER BY fullkey;
+
+</details>
+
+<details>
+<summary>151. Predict JSON_TREE recursive traversal fixture output.</summary>
+
+$.a[0] integer 1; $.a[1] null NULL; $.b.c text x.
+
+</details>
+
+<details>
+<summary>152. Explain JSON construction and quoting and edge cases.</summary>
+
+JSON_OBJECT and JSON_ARRAY construct JSON; JSON_QUOTE encodes SQL value; JSON() parses/normalizes valid JSON. SQL text that looks like JSON is normally quoted as a string in value arguments unless explicitly marked JSON (or directly produced by JSON function / ->). Reapply JSON() across query boundaries as necessary.
+
+</details>
+
+<details>
+<summary>153. Write the JSON construction and quoting practice query.</summary>
+
+SELECT json_object('a','[1,2]'),json_object('a',json('[1,2]')),json_array(1,NULL,'x');
+
+</details>
+
+<details>
+<summary>154. Predict JSON construction and quoting fixture output.</summary>
+
+{"a":"[1,2]"}; {"a":[1,2]}; [1,null,"x"].
+
+</details>
+
+<details>
+<summary>155. Explain JSON aggregation and round trip and edge cases.</summary>
+
+JSON_GROUP_ARRAY and JSON_GROUP_OBJECT aggregate rows. Explicit ordering required for stable array order; aggregate ORDER BY syntax since 3.44, use modern build (3.45+ recommended for ordered JSON object aggregation). Filter placeholder rows after LEFT JOIN using child ID; empty JSON array result. Validate object keys unique and non-NULL.
+
+</details>
+
+<details>
+<summary>156. Write the JSON aggregation and round trip practice query.</summary>
+
+WITH c(id) AS (VALUES(1),(2)),o(id,cid,p) AS (VALUES(10,1,'A'),(11,1,'B')) SELECT c.id,json_group_array(json_object('id',o.id,'p',o.p)) FILTER(WHERE o.id IS NOT NULL) FROM c LEFT JOIN o ON c.id=o.cid GROUP BY c.id ORDER BY c.id;
+
+</details>
+
+<details>
+<summary>157. Predict JSON aggregation and round trip fixture output.</summary>
+
+1 array of two objects (order unspecified); 2 [].
+
+</details>
+
+<details>
+<summary>158. Explain JSON modification and merge patch and edge cases.</summary>
+
+JSON_SET creates or replaces, JSON_INSERT creates only, JSON_REPLACE replaces only, JSON_REMOVE removes paths, JSON_PATCH applies merge patch (arrays replaced as units, object null removes key). Array removals apply left-to-right; deleting indexes changes subsequent positions. Functions return modified value; UPDATE persists it.
+
+</details>
+
+<details>
+<summary>159. Write the JSON modification and merge patch practice query.</summary>
+
+SELECT json_set('{"a":1}','$.a',2,'$.b',3),json_insert('{"a":1}','$.a',2),json_replace('{}','$.a',2),json_remove('[10,20,30]','$[1]'),json_patch('{"a":1,"b":2}','{"a":null}');
+
+</details>
+
+<details>
+<summary>160. Predict JSON modification and merge patch fixture output.</summary>
+
+{"a":2,"b":3}; {"a":1}; {}; [10,30]; {"b":2}.
+
+</details>
+
+<details>
+<summary>161. Explain Practical event transformation and edge cases.</summary>
+
+Validate before parse, enforce object/array shape, preserve raw event ID and ordinal, check child schema and calculate at item grain. Reject/quarantine invalid data rather than silently treating it as zero. For money use integer minor units and enforce sensible ranges.
+
+</details>
+
+<details>
+<summary>162. Write the Practical event transformation practice query.</summary>
+
+WITH raw(id,j) AS (VALUES(1,'{"items":[{"sku":"A","qty":2,"price":100},{"sku":"B","qty":1,"price":50}]}'),(2,'invalid')),safe AS (SELECT id,CASE WHEN json_valid(j) THEN j ELSE '{}' END AS j FROM raw),items AS (SELECT id,e.key,CASE WHEN e.type='object' THEN e.value ELSE '{}' END AS item FROM safe CROSS JOIN json_each(CASE WHEN json_type(j,'$.items')='array' THEN json_extract(j,'$.items') ELSE '[]' END) e) SELECT id,SUM(json_extract(item,'$.qty')*json_extract(item,'$.price')) FROM items WHERE json_type(item,'$.qty')='integer' AND json_type(item,'$.price')='integer' GROUP BY id;
+
+</details>
+
+<details>
+<summary>163. Predict Practical event transformation fixture output.</summary>
+
+1,250; invalid event 2 requires separate quarantine.
+
+</details>
+
+<details>
+<summary>164. Explain Dialect portability and indexing and edge cases.</summary>
+
+SQLite JSON_EACH/TREE; PostgreSQL jsonb_array_elements; BigQuery UNNEST and JSON_VALUE; Snowflake FLATTEN and path expressions; SQL Server OPENJSON. These are conceptual mappings, not interchangeable syntax. Frequently queried paths can use expression indexes or generated columns with validated JSON and matching predicates. Chapter 08 covers plans.
+
+</details>
+
+<details>
+<summary>165. Write the Dialect portability and indexing practice query.</summary>
+
+CREATE TEMP TABLE json06_index_demo(id INTEGER PRIMARY KEY,j TEXT NOT NULL CHECK(json_valid(j))); CREATE INDEX json06_customer_idx ON json06_index_demo(json_extract(j,'$.customer_id')); EXPLAIN QUERY PLAN SELECT id FROM json06_index_demo WHERE json_extract(j,'$.customer_id')=101; DROP TABLE json06_index_demo;
+
+</details>
+
+<details>
+<summary>166. Predict Dialect portability and indexing fixture output.</summary>
+
+Plan depends on environment; inspect index usage.
+
+</details>
