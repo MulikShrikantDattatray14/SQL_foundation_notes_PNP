@@ -373,3 +373,49 @@ SELECT CONCAT_WS('-', 'A', NULL, 'B'); -- A-B
 SQLite CONCAT_WS returns NULL for a NULL separator and skips NULL values after it; empty strings are not skipped. On older SQLite versions, use || for known non-NULL values, e.g. 'A'||'@'||'B'||'@'||'C'. For nullable arguments, explicitly handle separators rather than assuming || behaves like CONCAT_WS. CONCAT joins values without automatically adding separators. The nested CAST example is in [Chapter 5](../Chapter-05/Notes.md); date arithmetic in [Chapter 2](../Chapter-02/Notes.md); grain and counting in [Chapter 4](../Chapter-04/Notes.md).
 
 SUBSTR/INSTR and both email extraction tasks are already covered in sections 4–10; no duplicated examples are needed.
+
+
+## Supplement — Advanced string manipulation for coding rounds
+
+### Replacement and occurrence counting
+REPLACE(s,old,new) replaces all nonoverlapping literal occurrences, case-sensitive; empty old leaves s unchanged, NULL argument yields NULL. Nested REPLACE removes known formatting characters; keep phone numbers and identifiers as TEXT. LENGTH(s)-LENGTH(REPLACE(s,t,'')) divided by NULLIF(LENGTH(t),0) counts nonoverlapping occurrences. banana/ana gives 1, overlapping scanning gives 2. TRIM's second argument is a character set, not a literal prefix/suffix. SQLite LENGTH(TEXT) counts Unicode code points before embedded NUL, LENGTH(BLOB) counts bytes, not grapheme clusters. Default LOWER/UPPER and LIKE case folding are ASCII-oriented; full Unicode normalization requires suitable application/extension.
+
+### String aggregation
+GROUP_CONCAT(value,separator) combines non-NULL values within a group. Default separator comma; empty strings are retained; no non-NULL inputs returns NULL. Duplicates retained unless DISTINCT. SQLite 3.44+ supports GROUP_CONCAT(value, ' | ' ORDER BY value, id) and STRING_AGG(value,separator ORDER BY ...), an alias. Earlier builds may use an ordered aggregate window with explicit full frame and select one row per group, or an ordered subquery (avoid assuming arbitrary outer ORDER BY controls aggregate inputs). GROUP_CONCAT(DISTINCT value) works with default separator; DISTINCT with custom separator requires deduplicating first. Do not REPLACE commas in concatenated output because values themselves can contain commas. For machine-readable arrays prefer JSON_GROUP_ARRAY when JSON support is available; JSON nulls and escaping differ from GROUP_CONCAT. Example products A: Pen, Pen, Book; B: Laptop,NULL; unique sorted lists A Book | Pen, B Laptop. Aggregate at correct grain; outer ORDER BY sorts result groups, not elements.
+
+### Splitting delimited strings into rows
+SQLite has no core STRING_SPLIT or SPLIT_PART. Recursive CTE with a sentinel delimiter:
+```sql
+WITH RECURSIVE input(id,s) AS (VALUES(1,'red,blue,,green,'),(2,''),(3,NULL)),
+split(id,pos,token,rest) AS (
+ SELECT id,0,NULL,s||',' FROM input WHERE s IS NOT NULL
+ UNION ALL
+ SELECT id,pos+1,SUBSTR(rest,1,INSTR(rest,',')-1),
+ SUBSTR(rest,INSTR(rest,',')+1) FROM split WHERE rest<>''
+)
+SELECT id,pos,token FROM split WHERE pos>0 ORDER BY id,pos;
+```
+Preserves empty tokens, trailing delimiter and order; empty input string yields one empty token, NULL yields no rows by defined policy. Fixed nonempty delimiter required; for multi-character delimiter advance LENGTH(delimiter) instead of 1. Not a CSV parser: quoted or escaped delimiters require proper parser. JSON_EACH on actual JSON arrays is another option when available; do not fabricate JSON by naïvely replacing delimiters with quotes.
+
+### Dynamic extraction and nth occurrence
+For first delimiter use INSTR and SUBSTR with explicit missing-delimiter guard (already in Chapter 6 email extraction). To retrieve nth token, use split CTE and filter pos=n. To find last token, rank positions descending or select token at maximum pos. Last delimiter position = LENGTH(s)-LENGTH(last_token), when delimiter exists and single character; for multi-character delimiter subtract delimiter length minus one. For suffix extraction preserve trailing empty token if required. For file extension define whether dotfiles and trailing dots count; strip directory path before extension. SQLite SUBSTR negative start counts from right; zero/negative lengths have SQLite-specific semantics, avoid portability assumptions.
+
+### Advanced character scanning and pattern matching
+Recursive positions: anchor 1 only for nonempty non-NULL text; increment until LENGTH(s). SUBSTR(s,pos,1) retrieves character. GLOB '[0-9]' checks ASCII digit; GLOB '*[0-9]*' means contains a digit; GLOB '*[^0-9]*' means contains a nondigit. LIKE supports % and _, GLOB supports *, ?, bracket sets and is case sensitive. LIKE literal wildcard escape: LIKE '%!%%' ESCAPE '!' finds literal percent. REGEXP operator requires registered regexp function; no universal built-in regex engine in core SQLite. For overlapping matches scan each start position and compare SUBSTR(s,pos,LENGTH(t))=t, guarding empty/null t. For extracting digits, scan chars then ordered GROUP_CONCAT(ch,'') or accumulate recursively. Validation of unsigned digit strings: nonempty AND NOT GLOB '*[^0-9]*'; range validation separate. SQLite ASCII default case conversion is not full Unicode case folding.
+
+### Interview patterns
+1. Product list per customer: deduplicate customer-product values before ordered GROUP_CONCAT.
+2. Explode tags into one row per token; trim, exclude blanks and deduplicate only when required. Count distinct entities after explosion; do not inflate counts.
+3. Extract nth/last token using positions from split CTE. Missing nth token is absent; LEFT JOIN to input if a NULL result per original row is required.
+4. Extract all digits while preserving order and leading zeros using recursive accumulation (Practice.sql). NULL input returns NULL if projected explicitly; empty or no-digit input returns empty text.
+5. Count overlapping substrings using position scan; banana/ana gives 2. Empty search term is undefined by chosen policy.
+6. Palindrome: normalize case and remove agreed punctuation, compare characters at symmetric positions; empty string is palindrome under common convention, NULL unknown. SQLite lacks built-in REVERSE (Chapter 5).
+7. Anagrams: normalize using defined character policy, count frequency per character and compare both multisets (not just DISTINCT characters or length). Repeated characters matter.
+8. Email domain grouping: basic exactly-one-@ and nonempty parts guard; LOWER(domain) for ASCII case, aggregate COUNT(DISTINCT customer_id). Not full email validation; see Chapter 6 original extraction.
+9. Mask identifiers using SUBSTR and fixed mask, guard short values and NULLs; masking is not anonymization or encryption.
+10. Format with PRINTF('%05d',42) -> '00042'; formatting creates text, not numerical rounding policy or validation. HEX/UNICODE/CHAR useful for inspecting characters; Unicode grapheme handling may need application support.
+
+### Dialect guide
+SQLite GROUP_CONCAT/STRING_AGG (3.44+ alias), PostgreSQL STRING_AGG, SQL Server STRING_AGG (WITHIN GROUP for ordering), MySQL GROUP_CONCAT. PostgreSQL SPLIT_PART / STRING_TO_ARRAY, SQL Server STRING_SPLIT (ordinal support version-dependent), BigQuery SPLIT + UNNEST. Regex function names and semantics vary. SQLite recursive CTE examples work without regex extension. Consult version documentation for production dialect.
+
+> Quick revision: define delimiter, ordering, empty-token policy, case sensitivity, character encoding, NULL policy and output grain. See Practice.sql for self-contained synthetic examples.
