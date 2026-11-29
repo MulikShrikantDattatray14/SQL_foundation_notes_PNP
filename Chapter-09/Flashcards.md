@@ -626,3 +626,300 @@ No; the instructor announced them for the next class.
 </details>
 
 [Interactive version](Flashcards.html) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Supplement — Advanced subqueries and recursive CTEs
+
+<details>
+<summary>90. Explain Scalar and row-value subqueries, including edge cases.</summary>
+
+Scalar context expects one column; SQLite returns first row or NULL for zero rows, unlike engines that reject multiple rows. Use deterministic ORDER BY and LIMIT or aggregate. Row-value IN compares complete tuples; NULL can cause UNKNOWN. SQLite supports row values from 3.15.
+
+</details>
+
+<details>
+<summary>91. Write the Scalar and row-value subqueries fixture query.</summary>
+
+WITH e(id,d,s) AS (VALUES(1,'IT',90),(2,'IT',60),(3,'IT',75),(4,'HR',50),(5,'HR',70)) SELECT id,d,s,(SELECT AVG(s) FROM e) AS company_avg FROM e WHERE (d,s) IN (SELECT d,MAX(s) FROM e GROUP BY d) ORDER BY id;
+
+</details>
+
+<details>
+<summary>92. Predict Scalar and row-value subqueries fixture output.</summary>
+
+IDs 1,5; company average 69.
+
+</details>
+
+<details>
+<summary>93. Explain Uncorrelated versus correlated, including edge cases.</summary>
+
+Uncorrelated query does not refer to outer columns. Correlated query depends on outer row through qualified alias; logically evaluated for needed outer rows, optimizer may transform it. Avoid unqualified names that accidentally bind inner or outer scope.
+
+</details>
+
+<details>
+<summary>94. Write the Uncorrelated versus correlated fixture query.</summary>
+
+WITH e(id,d,s) AS (VALUES(1,'IT',90),(2,'IT',60),(3,'IT',75),(4,'HR',50),(5,'HR',70)) SELECT a.id,a.s FROM e a WHERE a.s>(SELECT AVG(b.s) FROM e b WHERE b.d=a.d) ORDER BY a.id;
+
+</details>
+
+<details>
+<summary>95. Predict Uncorrelated versus correlated fixture output.</summary>
+
+IDs 1,5.
+
+</details>
+
+<details>
+<summary>96. Explain Rewrite correlated aggregate, including edge cases.</summary>
+
+Preaggregate by matching key and join, or use AVG OVER(PARTITION BY). Match NULL policy and population of rows; filtering before window changes denominator. No universal performance winner.
+
+</details>
+
+<details>
+<summary>97. Write the Rewrite correlated aggregate fixture query.</summary>
+
+WITH e(id,d,s) AS (VALUES(1,'IT',90),(2,'IT',60),(3,'IT',75),(4,'HR',50),(5,'HR',70)),g AS (SELECT d,AVG(s) AS av FROM e GROUP BY d) SELECT e.id FROM e JOIN g ON e.d=g.d WHERE e.s>g.av ORDER BY e.id;
+
+</details>
+
+<details>
+<summary>98. Predict Rewrite correlated aggregate fixture output.</summary>
+
+IDs 1,5.
+
+</details>
+
+<details>
+<summary>99. Explain EXISTS and correlated anti-joins, including edge cases.</summary>
+
+EXISTS tests row presence and avoids right-side fanout, NOT EXISTS tests absence. SELECT 1 conventional; projected NULL still counts as a row. Chapter 5 covers 3VL and Chapter 7 semi/anti joins. Correlation must use all key components.
+
+</details>
+
+<details>
+<summary>100. Write the EXISTS and correlated anti-joins fixture query.</summary>
+
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid) AS (VALUES(1),(1),(NULL)) SELECT id FROM c WHERE NOT EXISTS(SELECT 1 FROM o WHERE o.cid=c.id) ORDER BY id;
+
+</details>
+
+<details>
+<summary>101. Predict EXISTS and correlated anti-joins fixture output.</summary>
+
+2,3.
+
+</details>
+
+<details>
+<summary>102. Explain ANY/SOME and ALL with three-valued logic, including edge cases.</summary>
+
+SQLite lacks quantified comparison syntax x > ANY(subquery) and x > ALL(subquery). ANY true if any TRUE, false if empty or all FALSE, UNKNOWN otherwise. ALL false if any FALSE, true if empty or all TRUE, UNKNOWN otherwise. In WHERE, ANY can be EXISTS(WHERE x>v). ALL can be NOT EXISTS(WHERE (x>v) IS NOT TRUE), which excludes UNKNOWN too. Full expression equivalence needs CASE; MIN/MAX shortcuts need nonempty, non-NULL values or explicit guards.
+
+</details>
+
+<details>
+<summary>103. Write the ANY/SOME and ALL with three-valued logic fixture query.</summary>
+
+WITH t(v) AS (VALUES(10),(NULL)),x(n) AS (VALUES(5),(20),(NULL)) SELECT n,CASE WHEN EXISTS(SELECT 1 FROM t WHERE n>v) THEN 1 WHEN EXISTS(SELECT 1 FROM t WHERE (n>v) IS NULL) THEN NULL ELSE 0 END AS gt_any,CASE WHEN EXISTS(SELECT 1 FROM t WHERE (n>v) IS FALSE) THEN 0 WHEN EXISTS(SELECT 1 FROM t WHERE (n>v) IS NULL) THEN NULL ELSE 1 END AS gt_all FROM x;
+
+</details>
+
+<details>
+<summary>104. Predict ANY/SOME and ALL with three-valued logic fixture output.</summary>
+
+5: NULL,0; 20:1,NULL; NULL:NULL,NULL.
+
+</details>
+
+<details>
+<summary>105. Explain Nth distinct value using correlation, including edge cases.</summary>
+
+Count distinct values strictly above current value. Filter NULL current values. This can return every tied employee at nth distinct level; DENSE_RANK usually clearer. For per-group rank correlate department as well.
+
+</details>
+
+<details>
+<summary>106. Write the Nth distinct value using correlation fixture query.</summary>
+
+WITH e(id,s) AS (VALUES(1,100),(2,100),(3,90),(4,80),(5,NULL)) SELECT a.id,a.s FROM e a WHERE a.s IS NOT NULL AND (SELECT COUNT(DISTINCT b.s) FROM e b WHERE b.s>a.s)=1;
+
+</details>
+
+<details>
+<summary>107. Predict Nth distinct value using correlation fixture output.</summary>
+
+ID 3,90.
+
+</details>
+
+<details>
+<summary>108. Explain Recursive CTE fundamentals, including edge cases.</summary>
+
+WITH RECURSIVE uses anchor, UNION ALL recursive member and termination. SQLite conceptual queue processes generated rows; not a guarantee of final presentation order. Recursive member cannot use aggregate or window functions and must reference recursive table once in top-level FROM per recursive SELECT. UNION removes duplicate complete rows, UNION ALL preserves. Guard bounds and use outer ORDER BY.
+
+</details>
+
+<details>
+<summary>109. Write the Recursive CTE fundamentals fixture query.</summary>
+
+WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n&lt;5) SELECT n FROM seq ORDER BY n;
+
+</details>
+
+<details>
+<summary>110. Predict Recursive CTE fundamentals fixture output.</summary>
+
+1,2,3,4,5.
+
+</details>
+
+<details>
+<summary>111. Explain Parameterized number series, including edge cases.</summary>
+
+Anchor guard handles inverted bounds. Positive step must be nonzero; ensure next value remains within bound, not just current value. Use explicit maximum sensible size and avoid overflow in real workloads.
+
+</details>
+
+<details>
+<summary>112. Write the Parameterized number series fixture query.</summary>
+
+WITH RECURSIVE bounds(lo,hi,step) AS (VALUES(2,9,3)),seq(n) AS (SELECT lo FROM bounds WHERE step>0 AND lo&lt;=hi UNION ALL SELECT n+step FROM seq CROSS JOIN bounds WHERE n+step&lt;=hi) SELECT n FROM seq ORDER BY n;
+
+</details>
+
+<details>
+<summary>113. Predict Parameterized number series fixture output.</summary>
+
+2,5,8.
+
+</details>
+
+<details>
+<summary>114. Explain Hierarchy depth and ancestor paths, including edge cases.</summary>
+
+Chapter 16 covers root-to-child traversal. To find ancestors start at employee, repeatedly match manager ID, guard visited path and depth. Integer IDs delimit with slash to avoid partial matches. Orphans and cycles need explicit detection; depth guard can truncate.
+
+</details>
+
+<details>
+<summary>115. Write the Hierarchy depth and ancestor paths fixture query.</summary>
+
+WITH RECURSIVE e(id,manager) AS (VALUES(1,NULL),(2,1),(3,2)),a(id,manager,depth,path) AS (SELECT id,manager,0,PRINTF('/%d/',id) FROM e WHERE id=3 UNION ALL SELECT e.id,e.manager,a.depth+1,a.path||e.id||'/' FROM a JOIN e ON e.id=a.manager WHERE INSTR(a.path,PRINTF('/%d/',e.id))=0 AND a.depth&lt;100) SELECT id,depth FROM a ORDER BY depth;
+
+</details>
+
+<details>
+<summary>116. Predict Hierarchy depth and ancestor paths fixture output.</summary>
+
+3:0,2:1,1:2.
+
+</details>
+
+<details>
+<summary>117. Explain Graph reachability and cycle handling, including edge cases.</summary>
+
+UNION over node-only recursive state deduplicates visited nodes and terminates finite cyclic graph traversal. Adding depth/path makes rows distinct and can defeat this guard; use explicit path guard/bound for enumerating paths. Different paths to same node are distinct when path enumeration requested.
+
+</details>
+
+<details>
+<summary>118. Write the Graph reachability and cycle handling fixture query.</summary>
+
+WITH RECURSIVE edges(a,b) AS (VALUES(1,2),(2,3),(3,1),(2,4)),reach(node) AS (SELECT 1 UNION SELECT e.b FROM reach r JOIN edges e ON e.a=r.node) SELECT node FROM reach ORDER BY node;
+
+</details>
+
+<details>
+<summary>119. Predict Graph reachability and cycle handling fixture output.</summary>
+
+1,2,3,4.
+
+</details>
+
+<details>
+<summary>120. Explain Recursive state calculations, including edge cases.</summary>
+
+Carry computed state to next row, e.g. factorial; guard integer range (20! fits signed 64-bit, 21! does not). Prefer built-in aggregates for ordinary sums; recursion useful for genuine state dependencies. Date spine and string splitting are in Chapters 15 and 6.
+
+</details>
+
+<details>
+<summary>121. Write the Recursive state calculations fixture query.</summary>
+
+WITH RECURSIVE f(n,fact) AS (SELECT 0,1 UNION ALL SELECT n+1,fact*(n+1) FROM f WHERE n&lt;5) SELECT * FROM f ORDER BY n;
+
+</details>
+
+<details>
+<summary>122. Predict Recursive state calculations fixture output.</summary>
+
+0:1,1:1,2:2,3:6,4:24,5:120.
+
+</details>
+
+<details>
+<summary>123. Explain Logical SQL execution order, including edge cases.</summary>
+
+Conceptual order FROM/JOIN ON and outer extension, WHERE, GROUP BY/aggregates, HAVING, window evaluation on surviving grouped or detail rows, SELECT projection, DISTINCT, ORDER BY, LIMIT/OFFSET. Physical optimizer order may differ. SQLite permits some aliases in WHERE/ON as nonstandard extension; avoid and use CTE. Window functions only SELECT/ORDER BY; filter in outer query. GROUP BY aliases dialect-specific. Aggregate FILTER applies to aggregate inputs, not entire WHERE.
+
+</details>
+
+<details>
+<summary>124. Write the Logical SQL execution order fixture query.</summary>
+
+WITH e(d,s) AS (VALUES('IT',90),('IT',60),('HR',50),('HR',70),('HR',NULL)),g AS (SELECT d,SUM(s) AS total FROM e WHERE s IS NOT NULL GROUP BY d HAVING SUM(s)>100),r AS (SELECT *,DENSE_RANK() OVER(ORDER BY total DESC) AS rn FROM g) SELECT d,total FROM r WHERE rn=1;
+
+</details>
+
+<details>
+<summary>125. Predict Logical SQL execution order fixture output.</summary>
+
+IT,150.
+
+</details>
+
+<details>
+<summary>126. Explain Subquery in SELECT versus JOIN, including edge cases.</summary>
+
+Scalar correlated aggregate preserves outer rows; COUNT returns zero on no matches while SUM returns NULL. LEFT JOIN preaggregated COUNT needs COALESCE to preserve equivalence. Scalar subquery can choose latest record with stable order; as-of matching Chapter 16.
+
+</details>
+
+<details>
+<summary>127. Write the Subquery in SELECT versus JOIN fixture query.</summary>
+
+WITH c(id) AS (VALUES(1),(2)),o(cid,amount) AS (VALUES(1,10),(1,20)) SELECT id,(SELECT COUNT(*) FROM o WHERE cid=c.id) AS n,(SELECT SUM(amount) FROM o WHERE cid=c.id) AS total FROM c ORDER BY id;
+
+</details>
+
+<details>
+<summary>128. Predict Subquery in SELECT versus JOIN fixture output.</summary>
+
+1:2,30; 2:0,NULL.
+
+</details>
+
+<details>
+<summary>129. Explain Relational division and nested correlation, including edge cases.</summary>
+
+Double NOT EXISTS expresses every required match. Empty requirements qualify all entities unless policy excludes them. See Chapter 16 for full worked example; qualify aliases at each scope.
+
+</details>
+
+<details>
+<summary>130. Write the Relational division and nested correlation fixture query.</summary>
+
+WITH c(id) AS (VALUES(1),(2)),req(p) AS (VALUES('A'),('B')),buy(id,p) AS (VALUES(1,'A'),(1,'B'),(2,'A')) SELECT c.id FROM c WHERE NOT EXISTS(SELECT 1 FROM req r WHERE NOT EXISTS(SELECT 1 FROM buy b WHERE b.id=c.id AND b.p=r.p));
+
+</details>
+
+<details>
+<summary>131. Predict Relational division and nested correlation fixture output.</summary>
+
+1.
+
+</details>
