@@ -82,3 +82,12 @@ Mark mastery only when you can explain concepts, write SQLite syntax independent
 - [ ] Inspecting schema and foreign keys
 
 [Interactive checklist](Flashcards.html#mastery) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+- [ ] How do SQLite LENGTH and SQL Server LEN differ for trailing spaces?
+- [ ] Does LENGTH count table rows?
+- [ ] What is SQLite's equivalent of DATEADD(day,-8,'2023-01-01')?
+- [ ] How do you convert an ISO date to datetime in SQLite?
+- [ ] How do you extract the UTC date from CURRENT_TIMESTAMP?
