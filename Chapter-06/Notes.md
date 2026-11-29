@@ -202,7 +202,7 @@ GROUP BY customer_id;
 | 3 | 40000 |
 | 4 | 50040 |
 
-There are four distinct customer IDs and four result rows. GROUP BY changes the result grain from one row per order to one row per customer. SUM without GROUP BY would return 480090 for the whole dataset. Output order is not guaranteed unless ORDER BY is used.
+There are four distinct customer IDs and four result rows. GROUP BY changes the result grain from one row per order to one row per customer. SUM without GROUP BY would return 490090 for the whole dataset. Output order is not guaranteed unless ORDER BY is used.
 
 ## 13. Product-wise total sales
 
@@ -227,7 +227,7 @@ The lecture describes GROUP BY as used for aggregation. It is commonly used with
 
 ## 15. Payment-wise counts
 
-The instructor asks for a count of people per payment ID but demonstrates COUNT(order_id). That counts orders, not necessarily people. The real classroom orders table is unavailable; we extend the seven-order story with synthetic dates and payment IDs.
+The instructor asks for a count of people per payment ID but demonstrates COUNT(order_id). That counts orders, not necessarily people. The real classroom orders table is unavailable; we extend the seven-order story with synthetic dates and payment IDs. The lecture reports example counts of 1000, 649 and 50 for payment IDs 3, 6 and 1 respectively; these cannot be reproduced without that dataset.
 
 ```sql
 SELECT payment_id, COUNT(order_id) AS total_count
