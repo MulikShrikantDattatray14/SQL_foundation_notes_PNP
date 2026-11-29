@@ -32,3 +32,8 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 Read notes → execute SQLite examples → recall without looking → practise independently → mark mastery.
 
 For interactive flashcards, download the HTML file and open it in a browser; GitHub's file preview does not execute JavaScript.
+
+
+## Lecture 14 coverage
+
+Lecture 14 (Built-in Functions) consolidated into [Chapter 2](Chapter-02/Notes.md), [Chapter 4](Chapter-04/Notes.md), [Chapter 5](Chapter-05/Notes.md) and [Chapter 6](Chapter-06/Notes.md). Existing topics were not duplicated; additions include grain-aware counting, text/date MIN/MAX, LENGTH versus LEN, date arithmetic, nested CAST, REVERSE and CONCAT_WS. No separate Chapter 14 folder.
