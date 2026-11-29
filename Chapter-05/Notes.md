@@ -417,3 +417,42 @@ SELECT result FROM rev WHERE rest='';
 Result: hsegruD. This is a SQLite workaround, not the instructor's original syntax. It does not preserve complex Unicode grapheme clusters.
 
 > Quick revision: Nested CAST can convert a concatenated text result back to numeric; REVERSE is dialect-specific.
+
+
+## Supplement — Advanced NULL handling and three-valued logic
+
+### Three-valued logic (3VL)
+NULL is missing/unknown, not zero, empty text, or the string 'NULL'. Ordinary comparisons with NULL return UNKNOWN (SQLite NULL). WHERE, HAVING, aggregate FILTER and JOIN ON accept only TRUE; CASE WHEN chooses only TRUE. AND: FALSE dominates, TRUE AND UNKNOWN is UNKNOWN; OR: TRUE dominates, FALSE OR UNKNOWN is UNKNOWN; NOT UNKNOWN is UNKNOWN. Truth tables:
+| A | B | AND | OR |
+|---|---|---|---|
+| T | T | T | T |
+| T | F | F | T |
+| T | U | U | T |
+| F | T | F | T |
+| F | F | F | F |
+| F | U | F | U |
+| U | T | U | T |
+| U | F | F | U |
+| U | U | U | U |
+CHECK differs: SQLite rejects zero/false but permits NULL, so CHECK(amount>0) alone permits missing amounts; add NOT NULL when required (Chapter 2). Do not assume predicate evaluation order or short circuit for arbitrary AND/OR expressions.
+
+### NULL-safe comparisons and propagation
+Use IS NULL / IS NOT NULL, never = NULL or <> NULL. SQLite IS and IS NOT are NULL-safe equality/inequality for ordinary column operands. NULL IS NULL=1, NULL IS NOT NULL=0, 10 IS NULL=0. Standard IS NOT DISTINCT FROM / IS DISTINCT FROM aliases supported since SQLite 3.39.0. SQL Server/PostgreSQL dialect support varies; MySQL uses <=>. Special SQLite IS TRUE/FALSE syntax tests truthiness, not ordinary numeric equality. Arithmetic, ||, most scalar functions propagate NULL; exceptions include COALESCE, IFNULL, TYPEOF(NULL)='null', CONCAT (newer SQLite skips NULL), and logical operations above. Scalar MAX(10,NULL) is NULL whereas aggregate MAX ignores NULL. NULLIF(a,b) returns NULL if equal else a; NULLIF(0,0) protects ratios. CASE x WHEN NULL never matches; CASE WHEN x IS NULL does.
+
+### IN, NOT IN, EXISTS
+Chapter 4 covers basic membership. IN is equivalent to OR of equalities for nonempty scalar lists; NOT IN negates that result. 2 IN (1,NULL) is UNKNOWN; 1 IN (1,NULL) is TRUE; 2 NOT IN (1,NULL) is UNKNOWN. Thus a nullable right-side subquery can suppress all unmatched rows. NOT EXISTS correlated on matching key is generally preferred for anti-join; explicitly decide whether NULL left keys should qualify. Filtering NULL from NOT IN right side still leaves NULL left keys UNKNOWN for nonempty right side. SQLite accepts empty list IN () and NOT IN (), returning FALSE and TRUE respectively even for NULL left operand; portable empty subquery works too. EXISTS tests presence of rows, not projected values; EXISTS(SELECT NULL) is TRUE. NOT EXISTS with equality does not match NULL to NULL; use IS for null-safe key matching only if intended.
+
+### JOIN, grouping, sorting and set semantics
+Ordinary equality joins do not match NULL keys. Null-safe joins can multiply rows when multiple missing keys exist; do not equate unknown entities casually. LEFT JOIN anti-join should test a guaranteed non-NULL matched-side identifier, not a nullable attribute. Keep right-side match restrictions in ON if preserving unmatched left rows; WHERE may remove them. COUNT(*) after LEFT JOIN counts unmatched placeholders; COUNT(right.id) counts matches. GROUP BY groups NULL keys together; DISTINCT and set operators treat NULLs as duplicates for row comparison; UNIQUE constraints in SQLite ordinarily allow multiple NULLs. ASC sorts NULL first, DESC last by default; explicit NULLS FIRST/LAST since 3.30.0. Ordering of tied rows needs stable tie-breaker.
+
+### Missingness and aggregation
+COUNT(*)-COUNT(value) counts missing observations. COUNT(DISTINCT value) excludes NULL. AVG(value) excludes NULL; AVG(COALESCE(value,0)) imputes zero and includes those rows. SUM(a+b) excludes rows with either operand NULL; SUM(a)+SUM(b) separately aggregates known components but is NULL if either component has no known observations. SUM(COALESCE(a,0)+COALESCE(b,0)) imputes zeros explicitly. SUM over no rows is NULL; COALESCE(SUM(value),0) produces zero even for empty input, whereas SUM(COALESCE(value,0)) remains NULL on empty input. Conditional AVG without ELSE excludes nonqualifiers. Missing percentage = 100.0*(COUNT(*)-COUNT(value))/NULLIF(COUNT(*),0). Preserve unknown versus zero unless business policy authorizes imputation.
+
+### Interview applications
+1. Customers with no completed orders: NOT EXISTS with correlated customer key and status='Completed'. NULL source identifiers excluded explicitly if invalid; NULL order customer keys do not poison NOT EXISTS.
+2. Detect changed attributes: old.value IS NOT new.value catches known-to-NULL and NULL-to-known transitions, unlike <>. Match on stable non-NULL business key first. 
+3. Reconcile optional attributes: join on stable key and compare nullable attributes with IS / IS NOT; distinguish absent rows from present NULL attributes using row identifier.
+4. Last known value and forward fill: Chapter 14 provides previous non-NULL sequence-key window technique; include current row for forward fill. Do not use MAX(value) to represent latest value. Partition by entity and use unique chronological ordering.
+5. Fallback contact: COALESCE(NULLIF(TRIM(email),''),NULLIF(TRIM(phone),''),'Unavailable'); returns first nonblank known contact, not necessarily valid email/phone. Basic COALESCE/IFNULL/NULLIF already in sections 10–11.
+
+> Revision: Establish NULL policy before filtering, joining, grouping or imputing. Test missing left keys, nullable right keys, empty sets, all-NULL groups and zero denominators.
