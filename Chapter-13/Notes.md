@@ -132,7 +132,7 @@ Descending number 1 is last original row. Reversing the selected positions resto
 ## 20. Common errors
 - ROW_NUMBER without meaningful ordering cannot guarantee original order.
 - Filtering rn directly in WHERE at same query level is invalid.
-- RANK<=N may return fewer or more than N records when ties exist.
+- RANK<=N returns at least N records if N input rows exist, and may return more with boundary ties. RANK=N may be absent due to gaps.
 - DENSE_RANK<=N counts distinct levels rather than rows.
 - COUNT(*) OVER(ORDER BY key) is generally cumulative, not total row count.
 - Final ORDER BY must restore desired sequence.
@@ -143,3 +143,128 @@ Define grain → decide partition → decide ordering direction → decide tie p
 
 ## 22. Practice and revision
 [Practice SQL](Practice.sql) · [Flashcards](Flashcards.md) · [Interactive HTML](Flashcards.html) · [Mastery checklist](Mastery-Checklist.md) · [Index](../README.md)
+
+
+## Supplement — Advanced ranking and deduplication
+
+Synthetic supplementary interview material. Chapter 16 remains primary for business-pattern deduplication, streaks and reconciliation.
+
+### Top-N tie policy
+ROW_NUMBER<=N returns min(N,partition size) rows; RANK<=N returns at least N if available and may include boundary ties; DENSE_RANK<=N returns top N distinct ordering levels. RANK=N can be absent. Keep unique tie-breakers out of business rank when ties must survive.
+
+```sql
+WITH t(id,s) AS (VALUES(1,100),(2,100),(3,90),(4,80),(5,80),(6,70)) SELECT id,ROW_NUMBER() OVER(ORDER BY s DESC,id),RANK() OVER(ORDER BY s DESC),DENSE_RANK() OVER(ORDER BY s DESC) FROM t ORDER BY id;
+```
+Expected: RN 1,2,3,4,5,6; rank 1,1,3,4,4,6; dense 1,1,2,3,3,4.
+
+### Top N with boundary ties
+Rank by business metric alone, filter rank<=N and apply deterministic final ORDER BY. Unlike DENSE_RANK, RANK matches top N row positions with ties. Exclude NULL metrics if ineligible.
+
+```sql
+WITH t(id,s) AS (VALUES(1,100),(2,90),(3,90),(4,80),(5,NULL)),r AS (SELECT *,RANK() OVER(ORDER BY s DESC) AS rk FROM t WHERE s IS NOT NULL) SELECT id,s FROM r WHERE rk<=2 ORDER BY rk,id;
+```
+Expected: IDs 1,2,3.
+
+### Top percentage and minimum group size
+For exactly ceil(p*n) records use ROW_NUMBER and COUNT OVER partition; SQLite integer arithmetic (n+9)/10 for top 10%. Ties require explicit policy. NTILE distributes rows, not distinct levels; PERCENT_RANK/CUME_DIST have different meanings.
+
+```sql
+WITH t(id,d,s) AS (VALUES(1,'A',100),(2,'A',90),(3,'A',80),(4,'B',50)),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY d ORDER BY s DESC,id) AS rn,COUNT(*) OVER(PARTITION BY d) AS n FROM t) SELECT id FROM r WHERE rn<=(n+9)/10 ORDER BY id;
+```
+Expected: 1,4.
+
+### Multiple ranking dimensions
+Compute independent windows for global and regional ranking. A multi-column ORDER BY defines lexicographic priority, not separate rank dimensions; partition by all keys for independent subgroup ranking.
+
+```sql
+WITH t(id,d,s) AS (VALUES(1,'A',100),(2,'A',80),(3,'B',90),(4,'B',80)) SELECT id,RANK() OVER(ORDER BY s DESC) AS global_rank,RANK() OVER(PARTITION BY d ORDER BY s DESC) AS dept_rank FROM t ORDER BY id;
+```
+Expected: (1,1,1),(2,3,2),(3,2,1),(4,3,2).
+
+### Rank aggregate metrics before filtering
+First aggregate to required entity-period grain, then rank, then filter. WHERE before aggregation changes population; filter ranked output in outer query. Include inactive dimension rows via spine only if business requires.
+
+```sql
+WITH t(d,p,a) AS (VALUES('A','X',40),('A','X',40),('A','Y',70),('B','X',10),('B','Y',20)),g AS (SELECT d,p,SUM(a) AS total FROM t GROUP BY d,p),r AS (SELECT *,DENSE_RANK() OVER(PARTITION BY d ORDER BY total DESC) AS rk FROM g) SELECT d,p,total FROM r WHERE rk=1 ORDER BY d;
+```
+Expected: A X 80; B Y 20.
+
+### Duplicate classification
+Exact duplicate projected rows differ from duplicate business keys and conflicting versions. GROUP BY full relevant key HAVING COUNT(*)>1 locates duplicated keys. COUNT(*) counts NULL keys together; decide whether unknown keys are valid. DISTINCT does not choose a preferred version.
+
+```sql
+WITH t(id,k,v) AS (VALUES(1,'A','x'),(2,'A','x'),(3,'A','y'),(4,'B','z')) SELECT k,COUNT(*) AS n,COUNT(DISTINCT v) AS known_versions FROM t GROUP BY k HAVING COUNT(*)>1;
+```
+Expected: A,3,2.
+
+### Flag all duplicate records versus excess records
+COUNT(*) OVER(PARTITION BY key)>1 flags every member of duplicated key groups. ROW_NUMBER>1 flags rows beyond a selected survivor. Sum excess counts = sum(group_size-1). NULL key policy explicit.
+
+```sql
+WITH t(id,k) AS (VALUES(1,'A'),(2,'A'),(3,'A'),(4,'B')),r AS (SELECT *,COUNT(*) OVER(PARTITION BY k) AS n,ROW_NUMBER() OVER(PARTITION BY k ORDER BY id) AS rn FROM t) SELECT id,n,rn FROM r WHERE n>1 ORDER BY id;
+```
+Expected: 1:3,1; 2:3,2; 3:3,3. Excess IDs 2,3.
+
+### Deterministic survivor selection
+Rank rows per business key by explicit quality, source priority, updated time and unique stable ID. Selection policy is a business decision. Avoid deduplicating unrelated NULL keys; preserve or quarantine them. A selected row is not necessarily the most complete across all attributes.
+
+```sql
+WITH t(id,k,quality,ts) AS (VALUES(1,'A',1,'2026-01-02'),(2,'A',2,'2026-01-01'),(3,'A',2,'2026-01-01'),(4,'B',1,'2026-01-03')),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY k ORDER BY quality DESC,ts DESC,id DESC) AS rn FROM t) SELECT id,k FROM r WHERE rn=1 ORDER BY k;
+```
+Expected: 3 A; 4 B.
+
+### Latest and earliest records
+Use ROW_NUMBER ordered by timestamp DESC or ASC plus stable unique ID. NULL timestamps explicitly sort last or exclude. MAX(timestamp) alone does not retrieve associated attributes; joining back can retain multiple ties. Use RANK=1 when all tied versions required.
+
+```sql
+WITH t(id,k,ts,v) AS (VALUES(1,'A','2026-01-01','old'),(2,'A','2026-01-02','new'),(3,'A','2026-01-02','corrected'),(4,'B',NULL,'unknown')),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY k ORDER BY ts DESC NULLS LAST,id DESC) AS rn FROM t) SELECT id,k,v FROM r WHERE rn=1 ORDER BY k;
+```
+Expected: 3 A corrected; 4 B unknown (fallback policy).
+
+### Latest record versus latest qualifying record
+Rank all history then filter status to identify entities whose latest state qualifies. Filtering status before rank finds latest qualifying historical event, not current state. Timestamp ties must resolve using meaningful sequence.
+
+```sql
+WITH t(id,k,ts,s) AS (VALUES(1,'A',1,'active'),(2,'A',2,'closed'),(3,'B',1,'active')),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY k ORDER BY ts DESC,id DESC) AS rn FROM t) SELECT k FROM r WHERE rn=1 AND s='active';
+```
+Expected: B only.
+
+### Retrieve first and last attributes together
+Rank ascending and descending separately, then conditional aggregate selected rows. Do not use MIN/MAX on unrelated attributes. Decide if one observation can be both first and last.
+
+```sql
+WITH t(id,k,ts,v) AS (VALUES(1,'A',1,'z'),(2,'A',2,'a'),(3,'B',1,'m')),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY k ORDER BY ts,id) AS first_rn,ROW_NUMBER() OVER(PARTITION BY k ORDER BY ts DESC,id DESC) AS last_rn FROM t) SELECT k,MAX(CASE WHEN first_rn=1 THEN v END),MAX(CASE WHEN last_rn=1 THEN v END) FROM r GROUP BY k ORDER BY k;
+```
+Expected: A z,a; B m,m.
+
+### Safe duplicate deletion
+Use a unique non-NULL physical record identifier. Preview candidate IDs and survivors, backup and transaction, verify counts and constraints before commit. SQL below uses isolated TEMP table and ROLLBACK; never run against production blindly. No assumption that rowid exists for WITHOUT ROWID tables.
+
+```sql
+CREATE TEMP TABLE IF NOT EXISTS dedup_demo13(id INTEGER PRIMARY KEY,k TEXT NOT NULL,ts INTEGER NOT NULL); DELETE FROM dedup_demo13; INSERT INTO dedup_demo13 VALUES(1,'A',1),(2,'A',2),(3,'B',1); SAVEPOINT dedup_demo13_sp; WITH r AS (SELECT id,ROW_NUMBER() OVER(PARTITION BY k ORDER BY ts DESC,id DESC) AS rn FROM dedup_demo13) DELETE FROM dedup_demo13 WHERE id IN (SELECT id FROM r WHERE rn>1); SELECT * FROM dedup_demo13 ORDER BY id; ROLLBACK TO dedup_demo13_sp; RELEASE dedup_demo13_sp; DROP TABLE dedup_demo13;
+```
+Expected: After deletion IDs 2,3; rollback restores fixture before cleanup.
+
+### Prevent duplicate keys
+After cleaning, enforce intended UNIQUE business key and NOT NULL where appropriate. SQLite UNIQUE permits multiple NULLs. For event ingestion use a genuine idempotency key and ON CONFLICT policy. Do not overwrite newer state with stale incoming record.
+
+```sql
+CREATE TEMP TABLE IF NOT EXISTS upsert_demo13(k TEXT NOT NULL UNIQUE,version INTEGER NOT NULL,v TEXT); DELETE FROM upsert_demo13; INSERT INTO upsert_demo13 VALUES('A',2,'new'); INSERT INTO upsert_demo13 VALUES('A',1,'stale') ON CONFLICT(k) DO UPDATE SET version=excluded.version,v=excluded.v WHERE excluded.version>upsert_demo13.version; SELECT * FROM upsert_demo13; DROP TABLE upsert_demo13;
+```
+Expected: A,2,new.
+
+### Rank gaps and adjacent distinct levels
+RANK gaps reflect preceding peer counts. DENSE_RANK supports adjacent distinct level comparisons; aggregate by metric level first then LAG to avoid zero differences among tied observations. Exclude missing metrics if appropriate.
+
+```sql
+WITH t(s) AS (VALUES(100),(100),(90),(80),(80)),d AS (SELECT DISTINCT s FROM t),r AS (SELECT s,DENSE_RANK() OVER(ORDER BY s DESC) AS rk,LAG(s) OVER(ORDER BY s DESC) AS prev FROM d) SELECT s,rk,prev-s AS gap FROM r ORDER BY rk;
+```
+Expected: 100,1,NULL; 90,2,10; 80,3,10.
+
+### Deduplication versus reconciliation
+Deduplicate only if repeated records are not legitimate observations. For multiset reconciliation compare counts per full tuple (Chapter 16). For duplicate event IDs with conflicting payloads, quarantine or resolve by explicit priority. Do not use arbitrary GROUP BY bare columns, MAX of each attribute, or constant ORDER BY to invent a survivor.
+
+```sql
+WITH t(id,k,v) AS (VALUES(1,'A','x'),(2,'A','y'),(3,'B','z')),g AS (SELECT k,COUNT(*) AS n FROM t GROUP BY k) SELECT t.* FROM t JOIN g USING(k) WHERE g.n>1 ORDER BY id;
+```
+Expected: IDs 1,2 for review.
