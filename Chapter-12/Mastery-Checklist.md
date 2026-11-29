@@ -95,3 +95,52 @@ Mark only after explaining and solving independently.
 - [ ] What was the lecture's scope?
 - [ ] What topics were deferred?
 - [ ] What is the interview workflow?
+
+
+## Supplement — Advanced window frames
+
+- [ ] Explain Partition, order and frame and its edge cases.
+- [ ] Write the Partition, order and frame practice query.
+- [ ] Predict Partition, order and frame fixture output.
+- [ ] Explain Default frame and peers and its edge cases.
+- [ ] Write the Default frame and peers practice query.
+- [ ] Predict Default frame and peers fixture output.
+- [ ] Explain ROWS versus RANGE versus GROUPS and its edge cases.
+- [ ] Write the ROWS versus RANGE versus GROUPS practice query.
+- [ ] Predict ROWS versus RANGE versus GROUPS fixture output.
+- [ ] Explain Frame boundaries and its edge cases.
+- [ ] Write the Frame boundaries practice query.
+- [ ] Predict Frame boundaries fixture output.
+- [ ] Explain Moving average and complete frames and its edge cases.
+- [ ] Write the Moving average and complete frames practice query.
+- [ ] Predict Moving average and complete frames fixture output.
+- [ ] Explain Calendar-time rolling windows and its edge cases.
+- [ ] Write the Calendar-time rolling windows practice query.
+- [ ] Predict Calendar-time rolling windows fixture output.
+- [ ] Explain Centered and forward-looking windows and its edge cases.
+- [ ] Write the Centered and forward-looking windows practice query.
+- [ ] Predict Centered and forward-looking windows fixture output.
+- [ ] Explain EXCLUDE clause and its edge cases.
+- [ ] Write the EXCLUDE clause practice query.
+- [ ] Predict EXCLUDE clause fixture output.
+- [ ] Explain Leave-one-out statistics and its edge cases.
+- [ ] Write the Leave-one-out statistics practice query.
+- [ ] Predict Leave-one-out statistics fixture output.
+- [ ] Explain Named windows and chaining and its edge cases.
+- [ ] Write the Named windows and chaining practice query.
+- [ ] Predict Named windows and chaining fixture output.
+- [ ] Explain Frame-sensitive versus frame-insensitive functions and its edge cases.
+- [ ] Write the Frame-sensitive versus frame-insensitive functions practice query.
+- [ ] Predict Frame-sensitive versus frame-insensitive functions fixture output.
+- [ ] Explain Conditional rolling aggregates and its edge cases.
+- [ ] Write the Conditional rolling aggregates practice query.
+- [ ] Predict Conditional rolling aggregates fixture output.
+- [ ] Explain Rolling distinct counts and its edge cases.
+- [ ] Write the Rolling distinct counts practice query.
+- [ ] Predict Rolling distinct counts fixture output.
+- [ ] Explain Running balance and prior cumulative value and its edge cases.
+- [ ] Write the Running balance and prior cumulative value practice query.
+- [ ] Predict Running balance and prior cumulative value fixture output.
+- [ ] Explain Filtering and reporting boundaries and its edge cases.
+- [ ] Write the Filtering and reporting boundaries practice query.
+- [ ] Predict Filtering and reporting boundaries fixture output.
