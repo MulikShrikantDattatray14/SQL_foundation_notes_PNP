@@ -496,3 +496,146 @@ DATETIME(date), supplying midnight, not actual event time.
 DATE(CURRENT_TIMESTAMP).
 
 </details>
+
+
+## Numerical precision supplement
+
+<details>
+<summary>71. What is 5/2 in SQLite?</summary>
+
+2 (integer).
+
+</details>
+
+<details>
+<summary>72. What is -5/2?</summary>
+
+-2; integer division truncates toward zero.
+
+</details>
+
+<details>
+<summary>73. What is 5.0/2?</summary>
+
+2.5 (REAL).
+
+</details>
+
+<details>
+<summary>74. Why cast before dividing?</summary>
+
+Casting afterward cannot recover discarded fractions.
+
+</details>
+
+<details>
+<summary>75. How do you calculate percentage safely?</summary>
+
+100.0*n/NULLIF(d,0).
+
+</details>
+
+<details>
+<summary>76. What does SQLite division by zero return?</summary>
+
+NULL.
+
+</details>
+
+<details>
+<summary>77. What does 'abc'+3 return in SQLite?</summary>
+
+3; arithmetic coerces invalid numeric text to zero.
+
+</details>
+
+<details>
+<summary>78. Is CAST a validation function?</summary>
+
+No; malformed text may produce zero or a numeric prefix.
+
+</details>
+
+<details>
+<summary>79. What is CAST('12abc' AS INTEGER)?</summary>
+
+12.
+
+</details>
+
+<details>
+<summary>80. What is CAST('123e+5' AS INTEGER)?</summary>
+
+123; integer CAST reads integer prefix.
+
+</details>
+
+<details>
+<summary>81. What is 10='10' for standalone literals?</summary>
+
+0; integer and text storage classes differ.
+
+</details>
+
+<details>
+<summary>82. What is '100'&lt;'20'?</summary>
+
+True; lexical comparison.
+
+</details>
+
+<details>
+<summary>83. Can column affinity affect comparisons?</summary>
+
+Yes; it can convert the opposite operand.
+
+</details>
+
+<details>
+<summary>84. Does SQLite DECIMAL(10,2) enforce scale?</summary>
+
+No; NUMERIC affinity.
+
+</details>
+
+<details>
+<summary>85. What happens when ordinary integer arithmetic overflows?</summary>
+
+SQLite promotes to approximate REAL.
+
+</details>
+
+<details>
+<summary>86. Can SUM of integers overflow?</summary>
+
+Yes; integer overflow raises an error.
+
+</details>
+
+<details>
+<summary>87. How do SUM and TOTAL differ on empty input?</summary>
+
+SUM returns NULL; TOTAL returns 0.0 REAL.
+
+</details>
+
+<details>
+<summary>88. Does ROUND enforce fixed decimal storage?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>89. Why avoid averaging averages?</summary>
+
+Groups may have unequal sizes; weight by their counts.
+
+</details>
+
+<details>
+<summary>90. How do you calculate weighted average unit price?</summary>
+
+SUM(price*quantity)*1.0/NULLIF(SUM(quantity),0).
+
+</details>
