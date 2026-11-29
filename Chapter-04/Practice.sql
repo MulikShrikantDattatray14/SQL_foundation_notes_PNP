@@ -68,3 +68,12 @@ MIN(total_amount) AS minimum_amount, MAX(total_amount) AS maximum_amount
 FROM orders;
 SELECT COUNT(*), SUM(total_amount) FROM orders WHERE total_amount > 200;
 SELECT COUNT(*), SUM(total_amount), AVG(total_amount), MIN(total_amount), MAX(total_amount) FROM orders WHERE 0;
+
+
+-- Lecture 14 supplement
+WITH items(order_id,item,amount) AS (VALUES (1,'iPhone',100),(1,'Tablet',50),(1,'MacBook',30))
+SELECT COUNT(*),COUNT(order_id),COUNT(DISTINCT order_id),SUM(amount) FROM items;
+WITH ids(id) AS (VALUES (1),(1),(2),(NULL)) SELECT COUNT(*),COUNT(id),COUNT(DISTINCT id) FROM ids;
+WITH cities(city) AS (VALUES ('Mumbai'),('Delhi'),('Pune')) SELECT MIN(city),MAX(city) FROM cities;
+WITH dates(d) AS (VALUES ('2026-01-10'),('2026-03-15'),('2026-02-20')) SELECT MIN(d),MAX(d) FROM dates;
+WITH amounts(x) AS (VALUES (1.5),(2.5)) SELECT SUM(x),AVG(x) FROM amounts;
