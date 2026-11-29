@@ -545,3 +545,314 @@ It skips them; empty strings are not skipped.
 3.44.0.
 
 </details>
+
+
+## Advanced string manipulation supplement
+
+<details>
+<summary>78. What does REPLACE do?</summary>
+
+Replaces all nonoverlapping literal matches.
+
+</details>
+
+<details>
+<summary>79. Does REPLACE use regex?</summary>
+
+No; case-sensitive literal matching.
+
+</details>
+
+<details>
+<summary>80. What if REPLACE search string is empty?</summary>
+
+Original string is returned.
+
+</details>
+
+<details>
+<summary>81. Why keep phone numbers as TEXT?</summary>
+
+Preserve leading zeros and identifier semantics.
+
+</details>
+
+<details>
+<summary>82. How count nonoverlapping substring occurrences?</summary>
+
+(LENGTH(s)-LENGTH(REPLACE(s,t,'')))/NULLIF(LENGTH(t),0).
+
+</details>
+
+<details>
+<summary>83. How many overlapping ana matches in banana?</summary>
+
+2; nonoverlapping count is 1.
+
+</details>
+
+<details>
+<summary>84. How count overlapping matches?</summary>
+
+Scan each character start position and compare SUBSTR to target.
+
+</details>
+
+<details>
+<summary>85. What does LENGTH(TEXT) count?</summary>
+
+Unicode code points before embedded NUL, not grapheme clusters.
+
+</details>
+
+<details>
+<summary>86. What does LENGTH(BLOB) count?</summary>
+
+Bytes.
+
+</details>
+
+<details>
+<summary>87. Does default SQLite LOWER handle full Unicode case folding?</summary>
+
+No; ASCII-oriented.
+
+</details>
+
+<details>
+<summary>88. What does GROUP_CONCAT do?</summary>
+
+Aggregates non-NULL strings per group.
+
+</details>
+
+<details>
+<summary>89. Default GROUP_CONCAT separator?</summary>
+
+Comma.
+
+</details>
+
+<details>
+<summary>90. Does GROUP_CONCAT retain duplicates?</summary>
+
+Yes, unless explicitly deduplicated.
+
+</details>
+
+<details>
+<summary>91. Does GROUP_CONCAT skip empty strings?</summary>
+
+No; skips NULL only.
+
+</details>
+
+<details>
+<summary>92. GROUP_CONCAT of all NULLs?</summary>
+
+NULL.
+
+</details>
+
+<details>
+<summary>93. Does outer ORDER BY order concatenated elements?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>94. SQLite ordered aggregate argument support version?</summary>
+
+3.44.0+.
+
+</details>
+
+<details>
+<summary>95. SQLite STRING_AGG equivalent?</summary>
+
+Alias of GROUP_CONCAT with separator, since 3.44.0.
+
+</details>
+
+<details>
+<summary>96. How combine DISTINCT and custom separator?</summary>
+
+Deduplicate in CTE/subquery before aggregation.
+
+</details>
+
+<details>
+<summary>97. Why not replace commas after GROUP_CONCAT DISTINCT?</summary>
+
+Values may contain commas.
+
+</details>
+
+<details>
+<summary>98. How guarantee order on earlier window-capable SQLite?</summary>
+
+Ordered GROUP_CONCAT window with explicit full frame and select one row per group.
+
+</details>
+
+<details>
+<summary>99. Does SQLite have core STRING_SPLIT?</summary>
+
+No; recursive CTE or JSON_EACH for actual JSON arrays.
+
+</details>
+
+<details>
+<summary>100. Why append sentinel delimiter?</summary>
+
+Ensures every token, including final and empty tokens, is processed.
+
+</details>
+
+<details>
+<summary>101. How preserve token order?</summary>
+
+Carry position counter and final ORDER BY.
+
+</details>
+
+<details>
+<summary>102. How extract nth token?</summary>
+
+Split into rows then filter pos=n.
+
+</details>
+
+<details>
+<summary>103. How extract last token?</summary>
+
+Rank token positions descending and select first.
+
+</details>
+
+<details>
+<summary>104. Does recursive delimiter splitting parse quoted CSV?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>105. How handle multi-character delimiter?</summary>
+
+Advance by LENGTH(delimiter), not one.
+
+</details>
+
+<details>
+<summary>106. How test ASCII digit character?</summary>
+
+ch GLOB '[0-9]'.
+
+</details>
+
+<details>
+<summary>107. How test contains digit?</summary>
+
+s GLOB '*[0-9]*'.
+
+</details>
+
+<details>
+<summary>108. How validate unsigned digit string?</summary>
+
+Nonempty and NOT GLOB '*[^0-9]*'; check range separately.
+
+</details>
+
+<details>
+<summary>109. LIKE literal percent pattern?</summary>
+
+LIKE '%!%%' ESCAPE '!'.
+
+</details>
+
+<details>
+<summary>110. Does core SQLite provide regex engine?</summary>
+
+No; REGEXP requires registered function.
+
+</details>
+
+<details>
+<summary>111. How extract all digits while preserving zeros?</summary>
+
+Scan or recursively accumulate digit characters as text.
+
+</details>
+
+<details>
+<summary>112. How check palindrome without REVERSE?</summary>
+
+Compare symmetric character positions after defined normalization.
+
+</details>
+
+<details>
+<summary>113. How check anagrams reliably?</summary>
+
+Compare character frequencies in both directions.
+
+</details>
+
+<details>
+<summary>114. Why not compare DISTINCT characters for anagrams?</summary>
+
+Character multiplicities matter.
+
+</details>
+
+<details>
+<summary>115. How count users after tag explosion?</summary>
+
+COUNT(DISTINCT user_id) at required grain.
+
+</details>
+
+<details>
+<summary>116. How preserve original row if nth token absent?</summary>
+
+LEFT JOIN token result to source.
+
+</details>
+
+<details>
+<summary>117. What does PRINTF('%05d',42) return?</summary>
+
+Text '00042'.
+
+</details>
+
+<details>
+<summary>118. Is masking encryption?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>119. Is basic email separator validation complete validation?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>120. What must be defined before splitting?</summary>
+
+Delimiter, empty token, NULL, escape and ordering policies.
+
+</details>
+
+<details>
+<summary>121. When use JSON_EACH?</summary>
+
+When source is a valid JSON array and JSON support is available.
+
+</details>
