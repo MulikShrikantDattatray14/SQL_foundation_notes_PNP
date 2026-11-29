@@ -1345,7 +1345,7 @@ Try answering independently before revealing the answer.
 
 Mark a concept only when you can explain it in your own words, write SQLite syntax independently and understand common edge cases.
 
-- [Grouped 54-point mastery checklist](Mastery-Checklist.md)
+- [Grouped 55-point mastery checklist](Mastery-Checklist.md)
 - [Interactive checklist](Flashcards.html#mastery)
 
 # Chapter 2 — Final revision sheet
