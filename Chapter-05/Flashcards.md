@@ -587,3 +587,286 @@ No; use an extension, application function or recursive CTE.
 hsegruD.
 
 </details>
+
+
+## Advanced NULL handling supplement
+
+<details>
+<summary>84. What does UNKNOWN represent in SQLite predicates?</summary>
+
+NULL.
+
+</details>
+
+<details>
+<summary>85. TRUE AND UNKNOWN?</summary>
+
+UNKNOWN.
+
+</details>
+
+<details>
+<summary>86. FALSE AND UNKNOWN?</summary>
+
+FALSE.
+
+</details>
+
+<details>
+<summary>87. TRUE OR UNKNOWN?</summary>
+
+TRUE.
+
+</details>
+
+<details>
+<summary>88. FALSE OR UNKNOWN?</summary>
+
+UNKNOWN.
+
+</details>
+
+<details>
+<summary>89. NOT UNKNOWN?</summary>
+
+UNKNOWN.
+
+</details>
+
+<details>
+<summary>90. Which predicate results survive WHERE or HAVING?</summary>
+
+Only TRUE.
+
+</details>
+
+<details>
+<summary>91. Does CHECK(x>0) alone reject NULL in SQLite?</summary>
+
+No; add NOT NULL if required.
+
+</details>
+
+<details>
+<summary>92. How do you test missingness?</summary>
+
+IS NULL or IS NOT NULL.
+
+</details>
+
+<details>
+<summary>93. What is NULL=NULL?</summary>
+
+UNKNOWN.
+
+</details>
+
+<details>
+<summary>94. What is NULL IS NULL?</summary>
+
+TRUE.
+
+</details>
+
+<details>
+<summary>95. How do you compare nullable attributes for changes in SQLite?</summary>
+
+old_value IS NOT new_value.
+
+</details>
+
+<details>
+<summary>96. Standard NULL-safe equality operator?</summary>
+
+IS NOT DISTINCT FROM.
+
+</details>
+
+<details>
+<summary>97. What is 10+NULL?</summary>
+
+NULL.
+
+</details>
+
+<details>
+<summary>98. What is 'a'||NULL?</summary>
+
+NULL.
+
+</details>
+
+<details>
+<summary>99. Scalar MAX(10,NULL) versus aggregate MAX?</summary>
+
+Scalar returns NULL; aggregate ignores NULL.
+
+</details>
+
+<details>
+<summary>100. Does CASE x WHEN NULL match missing x?</summary>
+
+No; use CASE WHEN x IS NULL.
+
+</details>
+
+<details>
+<summary>101. What is 2 IN (1,NULL)?</summary>
+
+UNKNOWN.
+
+</details>
+
+<details>
+<summary>102. What is 1 IN (1,NULL)?</summary>
+
+TRUE.
+
+</details>
+
+<details>
+<summary>103. What is 2 NOT IN (1,NULL)?</summary>
+
+UNKNOWN.
+
+</details>
+
+<details>
+<summary>104. Why use NOT EXISTS for nullable anti-join inputs?</summary>
+
+Unmatched NULL right keys do not poison the predicate.
+
+</details>
+
+<details>
+<summary>105. Does NOT EXISTS with equality automatically exclude NULL left keys?</summary>
+
+No; filter them explicitly if invalid.
+
+</details>
+
+<details>
+<summary>106. What does EXISTS(SELECT NULL) return?</summary>
+
+TRUE; EXISTS tests row presence.
+
+</details>
+
+<details>
+<summary>107. What is NULL NOT IN () in SQLite?</summary>
+
+TRUE; empty list has no matches.
+
+</details>
+
+<details>
+<summary>108. Do ordinary equality joins match NULL keys?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>109. Risk of null-safe joins with multiple NULL keys?</summary>
+
+Many-to-many matches between unknown entities.
+
+</details>
+
+<details>
+<summary>110. Which right column should a LEFT JOIN anti-join test?</summary>
+
+A guaranteed non-NULL matched-side identifier.
+
+</details>
+
+<details>
+<summary>111. Does GROUP BY group NULL values together?</summary>
+
+Yes.
+
+</details>
+
+<details>
+<summary>112. Does DISTINCT eliminate repeated NULL values?</summary>
+
+Yes.
+
+</details>
+
+<details>
+<summary>113. Does SQLite UNIQUE ordinarily allow multiple NULLs?</summary>
+
+Yes.
+
+</details>
+
+<details>
+<summary>114. Default SQLite NULL order ASC?</summary>
+
+First; DESC puts NULL last.
+
+</details>
+
+<details>
+<summary>115. How count missing values?</summary>
+
+COUNT(*)-COUNT(value).
+
+</details>
+
+<details>
+<summary>116. AVG(value) versus AVG(COALESCE(value,0))?</summary>
+
+First excludes NULL; second imputes zero and includes those rows.
+
+</details>
+
+<details>
+<summary>117. SUM(COALESCE(x,0)) on empty input?</summary>
+
+NULL.
+
+</details>
+
+<details>
+<summary>118. COALESCE(SUM(x),0) on empty input?</summary>
+
+0.
+
+</details>
+
+<details>
+<summary>119. Why can SUM(a+b) differ from SUM(a)+SUM(b)?</summary>
+
+The first skips rows with either missing component; the second aggregates known components independently.
+
+</details>
+
+<details>
+<summary>120. How calculate missing-value percentage?</summary>
+
+100.0*(COUNT(*)-COUNT(x))/NULLIF(COUNT(*),0).
+
+</details>
+
+<details>
+<summary>121. How avoid divide-by-zero in ratios?</summary>
+
+Use NULLIF(denominator,0).
+
+</details>
+
+<details>
+<summary>122. How choose first nonblank contact?</summary>
+
+COALESCE(NULLIF(TRIM(email),''),NULLIF(TRIM(phone),''),fallback).
+
+</details>
+
+<details>
+<summary>123. Why not MAX(value) for forward fill?</summary>
+
+Largest value is not necessarily latest; track chronological sequence key.
+
+</details>
