@@ -117,3 +117,52 @@ Mark mastery only after explaining and practising independently.
 - [ ] Is basic email separator validation complete validation?
 - [ ] What must be defined before splitting?
 - [ ] When use JSON_EACH?
+
+
+## Supplement — JSON and semi-structured data
+
+- [ ] Explain JSON storage and versions and edge cases.
+- [ ] Write the JSON storage and versions practice query.
+- [ ] Predict JSON storage and versions fixture output.
+- [ ] Explain Paths and scalar extraction and edge cases.
+- [ ] Write the Paths and scalar extraction practice query.
+- [ ] Predict Paths and scalar extraction fixture output.
+- [ ] Explain JSON operators and types and edge cases.
+- [ ] Write the JSON operators and types practice query.
+- [ ] Predict JSON operators and types fixture output.
+- [ ] Explain Validation and safe extraction and edge cases.
+- [ ] Write the Validation and safe extraction practice query.
+- [ ] Predict Validation and safe extraction fixture output.
+- [ ] Explain Numeric types and missingness and edge cases.
+- [ ] Write the Numeric types and missingness practice query.
+- [ ] Predict Numeric types and missingness fixture output.
+- [ ] Explain Array lengths and membership and edge cases.
+- [ ] Write the Array lengths and membership practice query.
+- [ ] Predict Array lengths and membership fixture output.
+- [ ] Explain JSON_EACH flattening and edge cases.
+- [ ] Write the JSON_EACH flattening practice query.
+- [ ] Predict JSON_EACH flattening fixture output.
+- [ ] Explain Preserve parents with empty arrays and edge cases.
+- [ ] Write the Preserve parents with empty arrays practice query.
+- [ ] Predict Preserve parents with empty arrays fixture output.
+- [ ] Explain Nested arrays and fanout and edge cases.
+- [ ] Write the Nested arrays and fanout practice query.
+- [ ] Predict Nested arrays and fanout fixture output.
+- [ ] Explain JSON_TREE recursive traversal and edge cases.
+- [ ] Write the JSON_TREE recursive traversal practice query.
+- [ ] Predict JSON_TREE recursive traversal fixture output.
+- [ ] Explain JSON construction and quoting and edge cases.
+- [ ] Write the JSON construction and quoting practice query.
+- [ ] Predict JSON construction and quoting fixture output.
+- [ ] Explain JSON aggregation and round trip and edge cases.
+- [ ] Write the JSON aggregation and round trip practice query.
+- [ ] Predict JSON aggregation and round trip fixture output.
+- [ ] Explain JSON modification and merge patch and edge cases.
+- [ ] Write the JSON modification and merge patch practice query.
+- [ ] Predict JSON modification and merge patch fixture output.
+- [ ] Explain Practical event transformation and edge cases.
+- [ ] Write the Practical event transformation practice query.
+- [ ] Predict Practical event transformation fixture output.
+- [ ] Explain Dialect portability and indexing and edge cases.
+- [ ] Write the Dialect portability and indexing practice query.
+- [ ] Predict Dialect portability and indexing fixture output.
