@@ -84,3 +84,41 @@ Mark each concept only when you can explain it and solve the related SQLite ques
 - [ ] Can MIN and MAX operate on text?
 - [ ] When do ISO date strings sort chronologically?
 - [ ] Are SUM and AVG restricted to integers?
+
+
+## Mathematical and statistical supplement
+
+- [ ] What does ABS measure?
+- [ ] ABS of minimum signed integer?
+- [ ] CEIL(-4.2)?
+- [ ] FLOOR(-4.2)?
+- [ ] How does CAST(-4.2 AS INTEGER) differ?
+- [ ] How to calculate pages for n records?
+- [ ] Why does 5.5%2 differ from MOD(5.5,2)?
+- [ ] Nonnegative remainder for positive integer k?
+- [ ] SIGN of negative, zero, positive?
+- [ ] POWER(2,3)?
+- [ ] SQRT(-1) in SQLite math build?
+- [ ] SQLite LOG base?
+- [ ] How check optional math functions?
+- [ ] Mean vs median under extreme outliers?
+- [ ] How calculate median per group?
+- [ ] What is mode?
+- [ ] Nearest-rank percentile position?
+- [ ] Continuous percentile position?
+- [ ] p75 nearest rank of 10,20,30,40?
+- [ ] p75 continuous of 10,20,30,40?
+- [ ] Are percentile_disc conventions identical across dialects?
+- [ ] Continuous quartile probabilities?
+- [ ] Population variance formula?
+- [ ] Sample variance formula?
+- [ ] Standard deviation formula?
+- [ ] Population variance for one observation?
+- [ ] Sample variance for one observation?
+- [ ] Why prefer centered variance?
+- [ ] Z-score formula?
+- [ ] What if standard deviation is zero?
+- [ ] IQR formula?
+- [ ] Tukey fences?
+- [ ] Does an outlier flag prove bad data?
+- [ ] Should duplicates be removed before percentiles?
