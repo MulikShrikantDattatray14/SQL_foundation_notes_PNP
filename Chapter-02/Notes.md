@@ -1403,3 +1403,24 @@ SQL Server DATEADD(day,-8,'2023-01-01') corresponds to SQLite DATE('2023-01-01',
 The instructor recommends VARCHAR identifiers and suggests memory savings; Chapter 2's existing identifier guidance remains authoritative: integer surrogate IDs can be appropriate, while text preserves leading zeros and alphanumeric external IDs. Storage depends on engine and value, not whether arithmetic is needed.
 
 > Quick revision: LENGTH measures text, DATE/DATETIME with modifiers perform date arithmetic, and a date alone cannot establish an actual event time.
+
+
+## Supplement — Numerical precision and conversion for coding rounds
+
+### Integer division and arithmetic order
+SQLite integer/integer division truncates toward zero: 5/2=2, -5/2=-2. If either operand is REAL, 5.0/2=2.5. CAST(5/2 AS REAL)=2.0 cannot recover lost fractions; CAST(5 AS REAL)/2=2.5. For ratios use 100.0*n/NULLIF(d,0), not (n/d)*100. Zero denominator returns NULL in SQLite; NULLIF makes policy explicit and portable. NULL numerator also produces NULL.
+
+### Explicit versus implicit conversion
+SQLite arithmetic coerces numeric-looking text: '12'+3=15; 'abc'+3=3 because invalid numeric text becomes zero. Concatenation uses ||, not +. CAST('12abc' AS INTEGER)=12; CAST('abc' AS INTEGER)=0; CAST('12.9' AS INTEGER)=12; CAST('123e+5' AS INTEGER)=123 because integer CAST reads integer prefix, whereas CAST('123e+5' AS REAL)=12300000.0. CAST(NULL AS INTEGER) returns NULL. Casting is not validation; reject malformed inputs using a defined format and range before conversion. Chapter 5 covers data-cleaning CAST basics.
+
+### Storage class versus comparison affinity
+SELECT 10='10' returns 0: standalone integer and text literals have different storage classes and neither has column affinity. In a NUMERIC-affinity column, inserted '10' is stored as integer 10 and comparison to '10' can convert the literal. TEXT-affinity columns compare text lexically: '100' < '20' is true. For numeric comparison validate and cast explicitly. For identifiers preserve leading zeros. Expressions such as +column may remove affinity; do not assume column and expression comparisons behave identically.
+
+### Precision, scale and overflow
+Chapter 2 already explains REAL approximation and integer minor units for exact money. SQLite DECIMAL(p,s) is NUMERIC affinity, not fixed-point enforcement; e.g. DECIMAL(10,2) can store 3.14159 and 3.0 as INTEGER 3. In fixed-point engines DECIMAL(10,2) allows eight integer digits and two fractional digits; rounding/overflow policy varies. SQLite ordinary integer arithmetic promotes to REAL on overflow; SUM of all-integer inputs raises integer overflow if intermediate sum exceeds range. TOTAL always returns REAL and 0.0 on empty/all-NULL input; SUM returns NULL on empty/all-NULL. TOTAL avoids integer overflow but sacrifices exactness. Keep exact amounts in bounded integer minor units; do not assume an overflowing integer calculation remains exact.
+
+### Rounding and weighted averages
+ROUND(x,2) rounds a numerical result for reporting; it does not enforce stored scale or guarantee exact decimal representation. ROUND(1.234,2)=1.23. Round the final metric unless the business requires line-level rounding. AVG of group averages is not generally overall AVG: a group of 2 scores averaging 100 and a group of 8 averaging 50 have overall average (2*100+8*50)/10=60, not 75. Use SUM(amount)*1.0/NULLIF(SUM(quantity),0) for average price per unit when amount is total line revenue; if price is per unit use SUM(price*quantity)*1.0/NULLIF(SUM(quantity),0).
+
+### Interview checks
+Predict types with TYPEOF, inspect integer division, validate numeric strings, protect zero denominators, choose exact versus approximate arithmetic, and round at the correct grain. Date/time conversions are expanded in Chapter 15; NULL logic in Chapter 5; mathematical/statistical functions in Chapter 4.
