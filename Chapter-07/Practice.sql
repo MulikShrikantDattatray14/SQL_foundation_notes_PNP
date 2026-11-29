@@ -85,3 +85,26 @@ FROM customers C JOIN orders O ON C.customer_id=O.customer_id CROSS JOIN bounds 
 WHERE O.order_date >= DATE(B.end_date,'-6 months','+1 day') AND O.order_date < DATE(B.end_date,'+1 day')
 GROUP BY C.customer_id HAVING COUNT(O.order_id)=1;
 PRAGMA foreign_key_check;
+
+
+-- Supplement — Advanced JOIN interview patterns
+-- Self joins: Karan, Rahul.
+WITH e(id,name,manager,salary) AS (VALUES(1,'Amit',NULL,150000),(2,'Rahul',1,90000),(3,'Priya',1,100000),(4,'Neha',2,60000),(5,'Karan',2,95000)) SELECT a.name,b.name FROM e a JOIN e b ON a.manager=b.id WHERE a.salary>b.salary;
+
+-- Unique pairs and market basket: A B 2; A C 1; B C 1.
+WITH lines(o,p) AS (VALUES(1,'A'),(1,'A'),(1,'B'),(2,'A'),(2,'B'),(2,'C')),d AS (SELECT DISTINCT o,p FROM lines) SELECT a.p,b.p,COUNT(*) FROM d a JOIN d b ON a.o=b.o AND a.p<b.p GROUP BY a.p,b.p ORDER BY a.p,b.p;
+
+-- Semi join: 1,3.
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid) AS (VALUES(1),(1),(3),(NULL)) SELECT id FROM c WHERE EXISTS(SELECT 1 FROM o WHERE cid=c.id) ORDER BY id;
+
+-- Anti join: 2,3.
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid,status) AS (VALUES(1,'paid'),(2,'pending'),(NULL,'paid')) SELECT id FROM c WHERE NOT EXISTS(SELECT 1 FROM o WHERE cid=c.id AND status='paid') ORDER BY id;
+
+-- Non-equi range join: low,mid,high,NULL.
+WITH p(id,price) AS (VALUES(1,99),(2,100),(3,500),(4,NULL)),b(label,lo,hi) AS (VALUES('low',0,100),('mid',100,500),('high',500,NULL)) SELECT p.id,b.label FROM p LEFT JOIN b ON p.price>=b.lo AND (p.price<b.hi OR b.hi IS NULL) ORDER BY p.id;
+
+-- Temporal joins: old,new,NULL.
+WITH e(id,k,ts) AS (VALUES(1,'A','2026-01-01'),(2,'A','2026-02-01'),(3,'B','2026-02-01')),h(k,v,start,end) AS (VALUES('A','old','2026-01-01','2026-02-01'),('A','new','2026-02-01',NULL)) SELECT e.id,h.v FROM e LEFT JOIN h ON e.k=h.k AND e.ts>=h.start AND (e.ts<h.end OR h.end IS NULL) ORDER BY e.id;
+
+-- Nearest match: (1,1),(2,3).
+WITH a(id,x) AS (VALUES(1,10),(2,20)),b(id,x) AS (VALUES(1,8),(2,12),(3,21)),r AS (SELECT a.id AS aid,b.id AS bid,ROW_NUMBER() OVER(PARTITION BY a.id ORDER BY ABS(a.x-b.x),b.id) AS rn FROM a LEFT JOIN b ON ABS(a.x-b.x)<=3) SELECT aid,bid FROM r WHERE rn=1 ORDER BY aid;
