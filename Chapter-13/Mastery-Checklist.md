@@ -141,3 +141,55 @@ Mark only after explaining and solving independently.
 - [ ] Explain Deduplication versus reconciliation and its edge cases.
 - [ ] Write the Deduplication versus reconciliation practice query.
 - [ ] Predict Deduplication versus reconciliation fixture output.
+
+
+## Supplement — Pagination and sampling
+
+- [ ] Explain LIMIT and OFFSET and edge cases.
+- [ ] Write the LIMIT and OFFSET practice query.
+- [ ] Predict LIMIT and OFFSET fixture output.
+- [ ] Explain Deep offset and page counts and edge cases.
+- [ ] Write the Deep offset and page counts practice query.
+- [ ] Predict Deep offset and page counts fixture output.
+- [ ] Explain ROW_NUMBER pagination and edge cases.
+- [ ] Write the ROW_NUMBER pagination practice query.
+- [ ] Predict ROW_NUMBER pagination fixture output.
+- [ ] Explain Keyset pagination and edge cases.
+- [ ] Write the Keyset pagination practice query.
+- [ ] Predict Keyset pagination fixture output.
+- [ ] Explain Composite cursor and ties and edge cases.
+- [ ] Write the Composite cursor and ties practice query.
+- [ ] Predict Composite cursor and ties fixture output.
+- [ ] Explain Mixed direction and nullable keys and edge cases.
+- [ ] Write the Mixed direction and nullable keys practice query.
+- [ ] Predict Mixed direction and nullable keys fixture output.
+- [ ] Explain Previous page and has_more and edge cases.
+- [ ] Write the Previous page and has_more practice query.
+- [ ] Predict Previous page and has_more fixture output.
+- [ ] Explain Concurrent changes and cursor contract and edge cases.
+- [ ] Write the Concurrent changes and cursor contract practice query.
+- [ ] Predict Concurrent changes and cursor contract fixture output.
+- [ ] Explain Batch processing and checkpoints and edge cases.
+- [ ] Write the Batch processing and checkpoints practice query.
+- [ ] Predict Batch processing and checkpoints fixture output.
+- [ ] Explain Random fixed-size sample and edge cases.
+- [ ] Write the Random fixed-size sample practice query.
+- [ ] Predict Random fixed-size sample fixture output.
+- [ ] Explain Approximate Bernoulli sample and edge cases.
+- [ ] Write the Approximate Bernoulli sample practice query.
+- [ ] Predict Approximate Bernoulli sample fixture output.
+- [ ] Explain Deterministic sampling and buckets and edge cases.
+- [ ] Write the Deterministic sampling and buckets practice query.
+- [ ] Predict Deterministic sampling and buckets fixture output.
+- [ ] Explain Stratified fixed-count sampling and edge cases.
+- [ ] Write the Stratified fixed-count sampling practice query.
+- [ ] Predict Stratified fixed-count sampling fixture output.
+- [ ] Explain Weighted sampling concept and edge cases.
+- [ ] Write the Weighted sampling concept practice query.
+- [ ] Predict Weighted sampling concept fixture output.
+- [ ] Explain Sampling bias and validation and edge cases.
+- [ ] Write the Sampling bias and validation practice query.
+- [ ] Predict Sampling bias and validation fixture output.
+- [ ] Explain Index and pagination plan and edge cases.
+- [ ] Write the Index and pagination plan practice query.
+- [ ] Predict Index and pagination plan fixture output.
