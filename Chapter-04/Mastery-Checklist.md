@@ -72,3 +72,15 @@ Mark each concept only when you can explain it and solve the related SQLite ques
 - [ ] Write queries independently
 
 [Interactive checklist](Flashcards.html#mastery) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+- [ ] What is data granularity?
+- [ ] One order has three item rows. What does COUNT(order_id) return?
+- [ ] How do you count unique orders in an item-level table?
+- [ ] Does COUNT(DISTINCT id) count NULL?
+- [ ] Should DISTINCT always be used when counting?
+- [ ] Can MIN and MAX operate on text?
+- [ ] When do ISO date strings sort chronologically?
+- [ ] Are SUM and AVG restricted to integers?
