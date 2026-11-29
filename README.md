@@ -8,6 +8,7 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 |---|---|---|---|---|
 | 01 — Introduction to Databases & SQL | [Notes](Chapter-01/Notes.md) | [SQL](Chapter-01/Practice.sql) | [Flashcards](Chapter-01/Flashcards.md) · [Interactive HTML](Chapter-01/Flashcards.html) | [Checklist](Chapter-01/Mastery-Checklist.md) |
 | 02 — Data Types and Constraints | [Notes](Chapter-02/Notes.md) | [SQL](Chapter-02/Practice.sql) | [Flashcards](Chapter-02/Flashcards.md) · [Interactive HTML](Chapter-02/Flashcards.html) | [Checklist](Chapter-02/Mastery-Checklist.md) |
+| 03 — Creating Tables and Inserting Records | [Notes](Chapter-03/Notes.md) | [SQL](Chapter-03/Practice.sql) | [Flashcards](Chapter-03/Flashcards.md) · [Interactive HTML](Chapter-03/Flashcards.html) | [Checklist](Chapter-03/Mastery-Checklist.md) |
 
 ## Weekly target: 30 November – 6 December 2026
 
