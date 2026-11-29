@@ -1,0 +1,389 @@
+# SQL Mastery — Chapter 5: SQL Functions, Data Cleaning and String Manipulation
+
+**Level:** Beginner to strong fundamentals  
+**Dialect:** SQLite  
+**Source:** PNP Lecture 5 transcript  
+**Objective:** Clean text, convert types, handle missing values, and solve string extraction and filtering problems.
+
+## 1. Dataset import revision
+
+The instructor asks students to download the customers ZIP from the course drive (datasets folder), extract all seven CSV files and import them as separate tables in one e-commerce database. The drive also contains a pet dataset. The demonstration uses hackers.csv. SQL Server workflow: create database, refresh, right-click database → Tasks → Import Flat File → Next → Browse → choose table name → preview → review inferred types (e.g. TINYINT to INT), primary key and nullable columns → Next → Finish → SELECT * FROM hackers. The instructor repeats this workflow and demonstrates that import can create the table without manual CREATE TABLE.
+
+SQLite equivalent:
+```bash
+sqlite3 ecom_database.db
+```
+```text
+.mode csv
+.import hackers.csv hackers
+```
+For an existing table with a header-bearing CSV use .import --skip 1 hackers.csv hackers in CSV mode. These are shell commands. DB Browser: File → Import → Table from CSV file. Review schema and count:
+```sql
+PRAGMA table_info(hackers);
+SELECT COUNT(*) FROM hackers;
+SELECT * FROM hackers;
+```
+Allowing every column to be nullable is not a guarantee against missing rows; constraints, malformed records and duplicate IDs can still cause failures. Blank fields may be empty strings. Review staging data and enforce business rules.
+
+## 2. Sample hackers dataset
+
+The transcript identifies id, rank, name, score, time, currency and country. The original files were not supplied; [hackers.csv](hackers.csv) is synthetic. The seven classroom table names are not specified.
+
+| id | rank | name | score | country |
+|---:|---:|---|---:|---|
+| 1 | 1 | Anita Rao1008 | 980 | India |
+| 2 | 2 | Abhishek12 | 950 | India |
+| 3 | 3 | Tarun Maya11 | 920 | India |
+| 4 | 4 | Aasha987 | 900 | India |
+| 5 | 5 | Gabriel23 | 880 | USA |
+| 6 | 6 | Aaron56 | 850 | USA |
+| 7 | 7 | Neha | 830 | India |
+| 8 | 8 | Saara42 | 810 | UK |
+
+> **Quick revision:** Import all related CSVs into one database, review types and constraints, and verify counts. Synthetic examples are not original lecture data.
+
+# PART B — STRING CLEANING
+
+## 3. TRIM
+
+TRIM removes ordinary spaces from both ends by default in SQLite. Internal spaces stay unchanged.
+
+```sql
+SELECT TRIM('   Durgesh    '); -- Durgesh
+SELECT TRIM('   Durgesh Yadav   '); -- Durgesh Yadav
+SELECT '  Durgesh  ' = 'Durgesh'; -- 0
+SELECT TRIM('  Durgesh  ') = 'Durgesh'; -- 1
+```
+
+For a hypothetical table containing name values, WHERE name = 'Durgesh' does not match a value with extra surrounding spaces in ordinary SQLite comparison; WHERE TRIM(name) = 'Durgesh' does. SQL Server comparisons can differ for trailing spaces. LTRIM and RTRIM remove characters from left and right respectively. SQLite also accepts a second argument specifying a set of characters to remove; tabs are not automatically removed by default. SELECT transformations do not permanently modify data.
+
+## 4. UPPER and LOWER
+
+```sql
+SELECT UPPER('Abhimanyu'); -- ABHIMANYU
+SELECT LOWER('Abhimanyu'); -- abhimanyu
+SELECT LOWER(TRIM('   INDIA   ')); -- india
+SELECT * FROM hackers WHERE LOWER(country) = 'india';
+```
+
+Useful for consistent case and filtering. Inner TRIM supplies the outer LOWER input. SQLite built-ins perform ASCII case conversion by default, not full Unicode folding.
+
+## 5. Aliases
+
+An alias is a temporary name for an expression, column or table in a query. AS is optional for these examples; using it improves readability.
+```sql
+SELECT LOWER('Abhimanyu') AS small_case;
+SELECT LOWER('Abhimanyu') small_case;
+SELECT name AS original_name, UPPER(name) AS capital_name,
+       LOWER(name) AS small_case FROM hackers;
+```
+The original column is not renamed.
+
+> **Quick revision:** TRIM cleans boundaries; UPPER/LOWER standardise case; AS labels query output. Nested functions transform values step by step.
+
+# PART C — NUMERICAL FUNCTIONS AND CONVERSION
+
+## 6. FLOOR
+
+FLOOR returns the greatest integer value less than or equal to input. The lecture's description of removing the decimal part is valid only for positive numbers.
+```sql
+SELECT FLOOR(105.87), FLOOR(105.99); -- 105, 105
+SELECT FLOOR(-105.87); -- -106
+SELECT FLOOR(-10.87), CAST(-10.87 AS INTEGER), ROUND(-10.87); -- -11, -10, -11
+```
+| Input | FLOOR | CAST AS INTEGER | ROUND |
+|---:|---:|---:|---:|
+| 10.87 | 10 | 10 | 11 |
+| 10.21 | 10 | 10 | 10 |
+| -10.87 | -11 | -10 | -11 |
+| -10.21 | -11 | -10 | -10 |
+FLOOR may require SQLite math-function build support.
+
+## 7. Random numbers
+
+SQL Server RAND() returns a pseudo-random real in [0,1). SQLite RANDOM() returns a signed pseudo-random integer.
+```sql
+SELECT RANDOM();
+SELECT ABS(RANDOM()) % 2 AS random_bit;
+SELECT ABS(RANDOM()) % 10 + 1 AS random_1_to_10;
+SELECT * FROM hackers ORDER BY RANDOM() LIMIT 1;
+```
+Modulo constrains the range. These are basic simulation examples, not secure or perfectly uniform sampling. Random sorting can be costly on large tables. The precise RAND expression shown in the lecture is not available in the spoken transcript.
+
+## 8. CAST
+
+CAST(expression AS type) explicitly converts an expression. The lecture contrasts numeric 123 with text '123', and two tables with class IDs represented as numbers and strings. Standardising types may help comparisons and joins; SQLite can also apply automatic affinity conversions.
+```sql
+SELECT TYPEOF(123), TYPEOF('123'); -- integer, text
+SELECT CAST('123' AS INTEGER); -- 123
+SELECT CAST(149.456 AS INTEGER) AS casted_integer; -- 149
+SELECT CAST(149 AS REAL); -- 149.0
+SELECT CAST(149.456 AS TEXT); -- '149.456'
+SELECT TYPEOF(CAST(149.456 AS TEXT)); -- text
+```
+CAST in SELECT does not permanently change a column type. SQL Server VARCHAR conversion corresponds to TEXT in SQLite.
+
+## 9. Invalid CAST conversions
+
+SQL Server normally rejects CAST('Abhishek' AS INT), whereas SQLite produces zero. Validate before converting.
+| Expression | SQLite result |
+|---|---|
+| CAST('123' AS INTEGER) | 123 |
+| CAST('123abc' AS INTEGER) | 123 |
+| CAST('abc123' AS INTEGER) | 0 |
+| CAST('Abhishek' AS INTEGER) | 0 |
+| CAST('149.456' AS INTEGER) | 149 |
+| CAST(-149.456 AS INTEGER) | -149 |
+| CAST(NULL AS INTEGER) | NULL |
+
+For hypothetical class_two, validate nonempty ASCII digits before casting (check range separately):
+```sql
+SELECT CAST(TRIM(class_id) AS INTEGER)
+FROM class_two
+WHERE TRIM(class_id) <> ''
+  AND TRIM(class_id) NOT GLOB '*[^0-9]*';
+```
+
+> **Quick revision:** FLOOR rounds down, CAST truncates toward zero, RANDOM differs from RAND. SQLite invalid casts may silently yield zero.
+
+# PART D — NULL HANDLING
+
+## 10. COALESCE
+
+Returns first non-NULL argument, left to right (at least two arguments in SQLite).
+```sql
+SELECT COALESCE('Abhishek', NULL, 123); -- Abhishek
+SELECT COALESCE(NULL, 123, 'Abhishek'); -- 123
+SELECT COALESCE(NULL, NULL, 'Unknown'); -- Unknown
+SELECT COALESCE(NULL, NULL, NULL); -- NULL
+SELECT COALESCE(NULL, 0, 100); -- 0
+SELECT COALESCE(NULL, '', 'Unknown'); -- empty string
+```
+```mermaid
+flowchart LR
+ A[NULL] --> B[NULL] --> C["Rahul: return first non-NULL"] 
+ C -. "later arguments not needed" .-> D[Amit]
+```
+Real-world contact fallback:
+```sql
+SELECT customer_id,
+ COALESCE(primary_phone, alternate_phone, 'Not Available') AS contact_number
+FROM customer_contacts;
+```
+COALESCE operates within a row, not across duplicate ID rows; deduplication needs separate logic. Zero and empty string are not NULL.
+
+## 11. ISNULL vs IFNULL
+
+SQL Server: ISNULL(name, 'Promise'). SQLite equivalent:
+```sql
+SELECT IFNULL(name, 'Promise') FROM hackers;
+SELECT IFNULL(NULL, 'Unknown'); -- Unknown
+SELECT IFNULL('Rahul', 'Unknown'); -- Rahul
+```
+| Feature | COALESCE | IFNULL |
+|---|---|---|
+| Argument count | 2 or more | Exactly 2 |
+| Purpose | First non-NULL | Fallback if NULL |
+| Portability | Standard SQL | Dialect dependent |
+
+SQLite ISNULL is a postfix test, not the SQL Server two-argument function. IS NULL tests missingness; IFNULL supplies a value. Additional cleaning technique:
+```sql
+SELECT COALESCE(NULLIF(TRIM('   '), ''), 'Unknown'); -- Unknown
+```
+NULLIF returns NULL when two expressions compare equal.
+
+> **Quick revision:** COALESCE/IFNULL handle NULL; neither skips zero or empty text automatically. NULLIF can convert empty strings to NULL.
+
+# PART E — STRING EXTRACTION AND INTERVIEW PROBLEMS
+
+## 12. Modulo operator
+
+Modulo (%) returns the remainder of integer division in SQLite.
+```sql
+SELECT 7 % 2; -- 1
+SELECT 30 % 4; -- 2 (correcting spoken example)
+SELECT 8 % 2; -- 0
+```
+For positive integer IDs, id % 2 = 0 identifies even IDs. Negative odd integers may have remainder -1; checking zero is still correct for evenness.
+
+## 13. Lecture exercise — substring and even ID
+
+Retrieve hackers whose names contain the substring aa and whose IDs are divisible by two.
+```sql
+SELECT * FROM hackers
+WHERE name LIKE '%aa%' AND id % 2 = 0;
+```
+Sample matches IDs 4, 6 and 8 (Aasha987, Aaron56, Saara42). The transcript renders the substring as “a a”; this is interpreted as aa. Default ASCII-insensitive LIKE matches uppercase A too. Both conditions must hold in the same row.
+
+## 14. SUBSTRING / SUBSTR
+
+SQL Server SUBSTRING(string,start,length) extracts a portion of a string. SQLite SUBSTR is equivalent for the positive positions demonstrated, and SUBSTRING is an alias in SQLite 3.34+.
+```sql
+SELECT SUBSTR('Durgesh123',1,7); -- Durgesh
+SELECT SUBSTR('Durgesh123',8,1); -- 1
+SELECT SUBSTR('Durgesh123',-3); -- 123
+```
+SQLite uses one-based positive positions; negative starts count from the end. Omitted length extracts to the end. Three arguments are used in the lecture.
+
+## 15. PATINDEX — SQL Server pattern search
+
+PATINDEX returns the one-based position of the first occurrence of a pattern (zero if no match). SQL Server example:
+```sql
+SELECT name, PATINDEX('%[0-9]%', name) AS first_digit_position
+FROM hackers;
+```
+[0-9] is a character range, matching any single ASCII digit. For Durgesh123, the first digit occurs at position 8. This is a position, not the digit itself, count or string length.
+```sql
+-- SQL Server
+SELECT SUBSTRING(name, PATINDEX('%[0-9]%', name), 1)
+FROM hackers
+WHERE PATINDEX('%[0-9]%', name) > 0;
+```
+The substring extracts the first matched digit as a text character. No-digit and NULL cases need explicit handling. SQLite has no built-in PATINDEX.
+
+## 16. CHARINDEX / INSTR
+
+SQL Server CHARINDEX(search_string, source_string) returns first occurrence position, zero if absent. SQLite INSTR reverses the argument order: INSTR(source, search).
+```sql
+SELECT INSTR('Durgesh123','1'); -- 8
+SELECT INSTR('Durgesh123','9'); -- 0
+SELECT INSTR('Anita Rao1008','1'); -- 10
+```
+CHARINDEX/INSTR searches literal substrings, not wildcard patterns. NULL arguments return NULL in SQLite. One-based position means the prefix length is position minus one.
+
+## 17. SQLite equivalent for first digit position
+
+GLOB can test a pattern but does not return its position. A beginner-readable approach is a recursive CTE that examines each character. This is a preview of an advanced topic, supplied as a practical SQLite substitute for PATINDEX, not a topic taught in full in this lecture.
+```sql
+WITH RECURSIVE positions(id, name, pos) AS (
+    SELECT id, name, 1 FROM hackers WHERE LENGTH(name) > 0
+    UNION ALL
+    SELECT id, name, pos + 1 FROM positions
+    WHERE pos < LENGTH(name)
+      AND SUBSTR(name,pos,1) NOT GLOB '[0-9]'
+)
+SELECT id, name,
+       MIN(CASE WHEN SUBSTR(name,pos,1) GLOB '[0-9]'
+                THEN pos END) AS first_digit_position
+FROM positions
+GROUP BY id, name;
+```
+For Anita Rao1008 the result is 10; for Durgesh123 it would be 8. A name with no digits yields NULL; empty or NULL names do not enter this CTE. A nonrecursive alternative is shown in section 19. The lecture's nested PATINDEX → SUBSTRING → CHARINDEX demonstration locates the digit and then finds its index, but PATINDEX already provides that position directly.
+
+## 18. Lecture interview exercise — clean names ending in vowels
+
+The instructor asks for all hacker details for names ending with a vowel plus a separate column containing only the name, without trailing digits. The transcript describes examples like names with 1008, 12, 11, 987 appended and mentions this as an Uber interview question (attribution unverified). We interpret the vowel condition as applying to the cleaned name, since raw names with numeric suffixes cannot end in a vowel.
+
+Original SQL Server approach:
+```sql
+-- SQL Server (illustrative reconstruction, not SQLite)
+WITH cleaned AS (
+ SELECT *,
+   CASE WHEN PATINDEX('%[0-9]%', name) > 0
+        THEN LTRIM(RTRIM(SUBSTRING(name,1,PATINDEX('%[0-9]%',name)-1)))
+        ELSE LTRIM(RTRIM(name)) END AS clean_name
+ FROM hackers
+)
+SELECT * FROM cleaned WHERE LOWER(clean_name) LIKE '%[aeiou]';
+```
+The lecture also extracts the first digit using SUBSTRING and passes it into CHARINDEX, subtracting one to exclude the first digit. Direct PATINDEX avoids the redundant search. Subtracting one is essential: SUBSTRING(name,1,position) includes the first digit. The instructor encounters an error described as an overflow while adjusting brackets; the exact error and on-screen query are not in the transcript.
+
+## 19. Simple SQLite solution — RTRIM
+
+For the stated data model where unwanted digits are trailing suffixes, use RTRIM with a character set:
+```sql
+WITH cleaned AS (
+ SELECT *, TRIM(RTRIM(TRIM(name), '0123456789')) AS clean_name
+ FROM hackers
+)
+SELECT * FROM cleaned
+WHERE LOWER(SUBSTR(clean_name,-1,1)) IN ('a','e','i','o','u');
+```
+RTRIM removes trailing characters belonging to the supplied set, not the exact string '0123456789'. TRIM removes surrounding ordinary spaces, including a separator before the suffix. The CTE avoids repeating the expression. It leaves internal digits intact; use first-digit extraction (section 20) when the requirement is to discard everything from the first digit onward. For example, A1B23 becomes A1B with RTRIM but A with first-digit extraction. Neither approach can distinguish meaningful digits from unwanted suffixes without a business rule.
+
+| id | raw name | clean_name | ends vowel |
+|---:|---|---|---|
+| 1 | Anita Rao1008 | Anita Rao | Yes |
+| 2 | Abhishek12 | Abhishek | No |
+| 3 | Tarun Maya11 | Tarun Maya | Yes |
+| 4 | Aasha987 | Aasha | Yes |
+| 5 | Gabriel23 | Gabriel | No |
+| 6 | Aaron56 | Aaron | No |
+| 7 | Neha | Neha | Yes |
+| 8 | Saara42 | Saara | Yes |
+
+Expected IDs: 1,3,4,7,8.
+
+## 20. General SQLite solution — extract before first digit
+
+Use the recursive scan with LEFT JOIN so names without digits, empty strings and NULL values are preserved during cleaning.
+```sql
+WITH RECURSIVE positions(id,name,pos) AS (
+ SELECT id,name,1 FROM hackers WHERE LENGTH(name)>0
+ UNION ALL
+ SELECT id,name,pos+1 FROM positions
+ WHERE pos<LENGTH(name) AND SUBSTR(name,pos,1) NOT GLOB '[0-9]'
+), digit_positions AS (
+ SELECT id, MIN(CASE WHEN SUBSTR(name,pos,1) GLOB '[0-9]'
+                     THEN pos END) AS first_digit
+ FROM positions GROUP BY id
+), cleaned AS (
+ SELECT h.*, d.first_digit,
+   TRIM(CASE WHEN d.first_digit IS NULL THEN h.name
+             ELSE SUBSTR(h.name,1,d.first_digit-1) END) AS clean_name
+ FROM hackers h LEFT JOIN digit_positions d ON h.id=d.id
+)
+SELECT * FROM cleaned
+WHERE LOWER(SUBSTR(clean_name,-1,1)) IN ('a','e','i','o','u');
+```
+This matches the original first-digit approach more closely. It assumes id is unique. If the first character is a digit the prefix is empty, so it does not pass the vowel filter. NULL stays NULL. Recursive scanning costs more than suffix trimming. Choose the simplest solution that matches the business rule.
+
+## 21. Thinking approach
+
+```mermaid
+flowchart TD
+ A[Inspect raw names] --> B{Only trailing digits?}
+ B -->|Yes| C[TRIM and RTRIM digit set]
+ B -->|No: discard from first digit| D[Find first digit position]
+ D --> E[SUBSTR from 1 for position minus 1]
+ C --> F[Extract final character of clean name]
+ E --> F
+ F --> G[LOWER and IN vowel list]
+ G --> H[Return original columns plus clean name]
+```
+
+For substring + even ID: LIKE '%aa%' AND id % 2 = 0. For extraction: locate boundary, exclude unwanted digit, trim, then filter cleaned value. Validate no-digit, all-digit, NULL, empty and internal-digit cases.
+
+## 22. Hands-on SQLite practice
+
+Run [Practice.sql](Practice.sql) on a fresh database. Alternatively import [hackers.csv](hackers.csv) into the pre-created hackers table with header skipped, but do not insert the same rows twice. Includes scalar functions, type conversion examples, missing-value fallback, first digit extraction and both interview queries. FLOOR examples are commented because some SQLite builds omit math functions.
+
+## 23. Interview flashcards
+
+[Revealable flashcards](Flashcards.md) · [Interactive learning page](Flashcards.html) (download/open in browser).
+
+## 24. Mastery checklist
+
+[Mastery checklist](Mastery-Checklist.md) · [Interactive checklist](Flashcards.html#mastery).
+
+## Final revision sheet
+
+| Need | SQLite syntax |
+|---|---|
+| Remove surrounding spaces | TRIM(x) |
+| Upper/lower case | UPPER(x), LOWER(x) |
+| Output label | AS alias |
+| Round downward | FLOOR(x) |
+| Random integer | RANDOM() |
+| Convert type | CAST(x AS INTEGER) |
+| First available value | COALESCE(a,b,c) |
+| Two-argument fallback | IFNULL(a,b) |
+| Remainder | x % y |
+| Extract substring | SUBSTR(x,start,length) |
+| Literal position | INSTR(source,search) |
+| Remove trailing digits | RTRIM(x,'0123456789') |
+| Find digit position | Recursive character scan (no built-in PATINDEX) |
+
+SQLite adaptations beyond the lecture are identified above. References: [SQLite core functions](https://www.sqlite.org/lang_corefunc.html), [expressions](https://www.sqlite.org/lang_expr.html), [math functions](https://www.sqlite.org/lang_mathfunc.html), [WITH](https://www.sqlite.org/lang_with.html), [CLI](https://www.sqlite.org/cli.html).
+
+[Back to master index](../README.md)
