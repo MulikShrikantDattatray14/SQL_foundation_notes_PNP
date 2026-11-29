@@ -71,3 +71,28 @@ Mark concepts only after explaining and solving related queries independently.
 - [ ] Solve five questions independently
 
 [Interactive checklist](Flashcards.html#mastery) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Supplement — Advanced JOIN interview patterns
+
+- [ ] Explain Self joins and its key edge cases.
+- [ ] Write the Self joins practice query independently.
+- [ ] Predict Self joins fixture output.
+- [ ] Explain Unique pairs and market basket and its key edge cases.
+- [ ] Write the Unique pairs and market basket practice query independently.
+- [ ] Predict Unique pairs and market basket fixture output.
+- [ ] Explain Semi join and its key edge cases.
+- [ ] Write the Semi join practice query independently.
+- [ ] Predict Semi join fixture output.
+- [ ] Explain Anti join and its key edge cases.
+- [ ] Write the Anti join practice query independently.
+- [ ] Predict Anti join fixture output.
+- [ ] Explain Non-equi range join and its key edge cases.
+- [ ] Write the Non-equi range join practice query independently.
+- [ ] Predict Non-equi range join fixture output.
+- [ ] Explain Temporal joins and its key edge cases.
+- [ ] Write the Temporal joins practice query independently.
+- [ ] Predict Temporal joins fixture output.
+- [ ] Explain Nearest match and its key edge cases.
+- [ ] Write the Nearest match practice query independently.
+- [ ] Predict Nearest match fixture output.
