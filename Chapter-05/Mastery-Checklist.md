@@ -69,3 +69,10 @@ Mark concepts only after explaining and practising independently.
 - [ ] Explain and solve both exercises independently
 
 [Interactive checklist](Flashcards.html#mastery) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Lecture 14 additions
+
+- [ ] How do you concatenate 1 and 2 then return an integer in SQLite?
+- [ ] Does SQLite have a standard built-in REVERSE?
+- [ ] What is REVERSE('Durgesh') in SQL Server?
