@@ -594,3 +594,244 @@ When consistently formatted with compatible time semantics.
 No, they also support numerical decimals and real values.
 
 </details>
+
+
+## Mathematical and statistical supplement
+
+<details>
+<summary>85. What does ABS measure?</summary>
+
+Nonnegative magnitude; direction is lost.
+
+</details>
+
+<details>
+<summary>86. ABS of minimum signed integer?</summary>
+
+Raises integer overflow in SQLite.
+
+</details>
+
+<details>
+<summary>87. CEIL(-4.2)?</summary>
+
+-4.
+
+</details>
+
+<details>
+<summary>88. FLOOR(-4.2)?</summary>
+
+-5.
+
+</details>
+
+<details>
+<summary>89. How does CAST(-4.2 AS INTEGER) differ?</summary>
+
+-4, truncation toward zero.
+
+</details>
+
+<details>
+<summary>90. How to calculate pages for n records?</summary>
+
+CEIL(1.0*n/size) or n/size+(n%size&lt;>0) for nonnegative integers.
+
+</details>
+
+<details>
+<summary>91. Why does 5.5%2 differ from MOD(5.5,2)?</summary>
+
+% coerces to integers; MOD supports fractional operands.
+
+</details>
+
+<details>
+<summary>92. Nonnegative remainder for positive integer k?</summary>
+
+((n%k)+k)%k, subject to integer range.
+
+</details>
+
+<details>
+<summary>93. SIGN of negative, zero, positive?</summary>
+
+-1,0,1.
+
+</details>
+
+<details>
+<summary>94. POWER(2,3)?</summary>
+
+8.
+
+</details>
+
+<details>
+<summary>95. SQRT(-1) in SQLite math build?</summary>
+
+NULL.
+
+</details>
+
+<details>
+<summary>96. SQLite LOG base?</summary>
+
+10 for single argument; LN is natural log.
+
+</details>
+
+<details>
+<summary>97. How check optional math functions?</summary>
+
+SQLITE_COMPILEOPTION_USED('ENABLE_MATH_FUNCTIONS').
+
+</details>
+
+<details>
+<summary>98. Mean vs median under extreme outliers?</summary>
+
+Mean is more sensitive; median is middle sorted observation.
+
+</details>
+
+<details>
+<summary>99. How calculate median per group?</summary>
+
+Partition row number and count by group, average middle positions per group.
+
+</details>
+
+<details>
+<summary>100. What is mode?</summary>
+
+Most frequent observed value; ties can yield multiple modes.
+
+</details>
+
+<details>
+<summary>101. Nearest-rank percentile position?</summary>
+
+ceil(p*N) for p in (0,1].
+
+</details>
+
+<details>
+<summary>102. Continuous percentile position?</summary>
+
+Zero-based p*(N-1), interpolate adjacent values.
+
+</details>
+
+<details>
+<summary>103. p75 nearest rank of 10,20,30,40?</summary>
+
+30.
+
+</details>
+
+<details>
+<summary>104. p75 continuous of 10,20,30,40?</summary>
+
+32.5.
+
+</details>
+
+<details>
+<summary>105. Are percentile_disc conventions identical across dialects?</summary>
+
+No; SQLite optional extension uses lower-bracket convention.
+
+</details>
+
+<details>
+<summary>106. Continuous quartile probabilities?</summary>
+
+0.25, 0.5, 0.75.
+
+</details>
+
+<details>
+<summary>107. Population variance formula?</summary>
+
+SUM((x-mean)^2)/N.
+
+</details>
+
+<details>
+<summary>108. Sample variance formula?</summary>
+
+SUM((x-mean)^2)/(N-1).
+
+</details>
+
+<details>
+<summary>109. Standard deviation formula?</summary>
+
+Square root of variance.
+
+</details>
+
+<details>
+<summary>110. Population variance for one observation?</summary>
+
+0.
+
+</details>
+
+<details>
+<summary>111. Sample variance for one observation?</summary>
+
+NULL or undefined.
+
+</details>
+
+<details>
+<summary>112. Why prefer centered variance?</summary>
+
+Reduces numerical cancellation relative to mean of squares minus square of mean.
+
+</details>
+
+<details>
+<summary>113. Z-score formula?</summary>
+
+(x-mean)/standard deviation.
+
+</details>
+
+<details>
+<summary>114. What if standard deviation is zero?</summary>
+
+Z-score is undefined; use NULLIF.
+
+</details>
+
+<details>
+<summary>115. IQR formula?</summary>
+
+Q3-Q1.
+
+</details>
+
+<details>
+<summary>116. Tukey fences?</summary>
+
+Q1-1.5*IQR and Q3+1.5*IQR.
+
+</details>
+
+<details>
+<summary>117. Does an outlier flag prove bad data?</summary>
+
+No; it is a heuristic requiring context.
+
+</details>
+
+<details>
+<summary>118. Should duplicates be removed before percentiles?</summary>
+
+Only if the required observation grain demands it.
+
+</details>
