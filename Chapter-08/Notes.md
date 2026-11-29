@@ -326,3 +326,136 @@ Indexes on join keys and composite keys can help; inspect EXPLAIN QUERY PLAN. Av
 EXPLAIN QUERY PLAN WITH a(k) AS (VALUES(1),(2)),b(k) AS (VALUES(1),(3)) SELECT * FROM a JOIN b ON a.k=b.k;
 ```
 Expected: Plan varies by version; inspect scans/searches.
+
+
+## Supplement — Query optimisation and execution plans
+
+Synthetic SQLite practice, run sequentially on a disposable connection. Plan outputs illustrative, not guaranteed. References: https://sqlite.org/eqp.html ; https://sqlite.org/queryplanner.html ; https://sqlite.org/expridx.html ; https://sqlite.org/partialindex.html .
+
+### Scan versus search
+SQLite chooses cost-based plans. SCAN can traverse a table or index; SEARCH visits a subset using constraints. Neither is inherently good or bad. A B-tree lookup is roughly logarithmic plus output cost; actual I/O varies.
+
+```sql
+CREATE TEMP TABLE opt08_orders(id INTEGER PRIMARY KEY,cid INTEGER,d TEXT,status TEXT,amount INTEGER); WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<1000) INSERT INTO opt08_orders SELECT i,i%100,DATE('2026-01-01','+'||(i%365)||' days'),CASE WHEN i%10=0 THEN 'pending' ELSE 'paid' END,i*10 FROM n; EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42;
+```
+Expected: Normally SCAN before index.
+
+### Single-column index
+CREATE INDEX adds an access path; it costs storage and write maintenance. INTEGER PRIMARY KEY aliases rowid in ordinary SQLite rowid tables subject to documented exceptions. Do not add redundant indexes blindly.
+
+```sql
+CREATE INDEX opt08_cid ON opt08_orders(cid); EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42;
+```
+Expected: Typically SEARCH using opt08_cid.
+
+### Composite index and leftmost prefix
+An index (cid,d,amount) is ordered lexicographically. Equality on leading key and range on next key are useful; after first range later columns generally cannot further narrow a contiguous lookup. Missing leading key may permit skip-scan depending on stats. Predicate written order does not determine index order.
+
+```sql
+CREATE INDEX opt08_cda ON opt08_orders(cid,d,amount); EXPLAIN QUERY PLAN SELECT amount FROM opt08_orders WHERE cid=42 AND d>='2026-03-01' AND d<'2026-04-01';
+```
+Expected: Typically covering SEARCH with cid and d bounds.
+
+### Covering index and projection
+Covering means all required values available from index, avoiding base table lookup. SELECT only needed columns; ordinary rowid indexes also contain rowid. Covering depends on query, not a separate index type.
+
+```sql
+EXPLAIN QUERY PLAN SELECT cid,d,amount FROM opt08_orders WHERE cid=42 ORDER BY d; EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42 ORDER BY d;
+```
+Expected: First typically covering; second requires status from table.
+
+### Sorting and index ordering
+Matching index order can avoid temporary sorting; equality on leading columns can expose ordered suffix. Mixed ASC/DESC and collation matter. Always specify final ORDER BY, even when index appears ordered.
+
+```sql
+EXPLAIN QUERY PLAN SELECT id,d FROM opt08_orders WHERE cid=42 ORDER BY d; EXPLAIN QUERY PLAN SELECT id,amount FROM opt08_orders ORDER BY amount;
+```
+Expected: Second normally temporary B-tree for ORDER BY.
+
+### SARGability and date ranges
+Search-argument-friendly predicates expose indexed columns directly. Replace DATE(timestamp)=day with half-open bounds on normalized ISO timestamps in same timezone. Do not assume arbitrary text dates or timezone offsets sort chronologically.
+
+```sql
+CREATE INDEX opt08_date ON opt08_orders(d); EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE STRFTIME('%Y-%m',d)='2026-03'; EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE d>='2026-03-01' AND d<'2026-04-01';
+```
+Expected: Range typically SEARCH; function typically scans.
+
+### Expression indexes
+SQLite requires indexed expression to match query expression except minor syntax differences; mathematical equivalence alone insufficient. Deterministic functions only. Useful when expression cannot reasonably be removed.
+
+```sql
+CREATE INDEX opt08_month ON opt08_orders(STRFTIME('%Y-%m',d)); EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE STRFTIME('%Y-%m',d)='2026-03';
+```
+Expected: Typically SEARCH using expression index.
+
+### Partial and unique indexes
+Partial index includes rows satisfying predicate; query predicate must imply index predicate in a way planner recognizes. UNIQUE enforces uniqueness but SQLite allows multiple NULLs. Index constraints and access paths are separate concerns.
+
+```sql
+CREATE INDEX opt08_pending ON opt08_orders(d) WHERE status='pending'; EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE status='pending' AND d>='2026-03-01';
+```
+Expected: Planner may choose partial index or other access path.
+
+### LIKE and text filtering
+Prefix LIKE can use index under SQLite collation, affinity and built-in LIKE conditions. Leading wildcard usually prevents prefix search. Case-insensitive ASCII LIKE typically needs NOCASE index; Unicode case folding needs separate policy.
+
+```sql
+CREATE TEMP TABLE opt08_users(id INTEGER PRIMARY KEY,email TEXT); INSERT INTO opt08_users VALUES(1,'amit@example.com'),(2,'priya@example.com'); CREATE INDEX opt08_email ON opt08_users(email COLLATE NOCASE); EXPLAIN QUERY PLAN SELECT id FROM opt08_users WHERE email LIKE 'amit%'; EXPLAIN QUERY PLAN SELECT id FROM opt08_users WHERE email LIKE '%example.com';
+```
+Expected: Prefix eligible for index range; suffix generally scan.
+
+### Reading EXPLAIN QUERY PLAN
+EQP reports high-level access paths, nested loops, temporary B-trees, correlated subqueries, materialization and automatic indexes. EXPLAIN gives VM instructions, not elapsed time. Plan text varies by version and stats; do not parse as stable API.
+
+```sql
+EXPLAIN QUERY PLAN SELECT status,COUNT(*) FROM opt08_orders GROUP BY status ORDER BY COUNT(*) DESC;
+```
+Expected: Typically scan and temporary grouping/sorting structures.
+
+### JOIN optimisation
+SQLite joins use nested scans; index inner lookup keys where appropriate, inspect plan order. INNER JOIN may reorder; CROSS JOIN in SQLite constrains loop ordering, avoid forcing casually. Preserve outer join ON versus WHERE semantics and grain.
+
+```sql
+CREATE TEMP TABLE opt08_customers(cid INTEGER PRIMARY KEY); INSERT INTO opt08_customers VALUES(42),(43); EXPLAIN QUERY PLAN SELECT c.cid,o.amount FROM opt08_customers c JOIN opt08_orders o ON o.cid=c.cid WHERE c.cid=42;
+```
+Expected: Typically primary key lookup plus indexed orders search.
+
+### EXISTS and preaggregation
+EXISTS expresses presence without fanout; indexed correlated probes may be efficient. Preaggregate facts before joining at target grain. Compare actual plans rather than assuming JOIN always faster than subquery.
+
+```sql
+SELECT c.cid FROM opt08_customers c WHERE EXISTS(SELECT 1 FROM opt08_orders o WHERE o.cid=c.cid AND o.amount>0) ORDER BY c.cid;
+```
+Expected: 42,43.
+
+### OR, UNION ALL and duplicate semantics
+SQLite may use multi-index OR optimisation. Rewriting OR as UNION ALL can duplicate rows satisfying both predicates; UNION can remove legitimate identical projected records. Use disjoint branches or preserve unique row identity.
+
+```sql
+WITH t(id,a,b) AS (VALUES(1,1,1),(2,1,0),(3,0,1),(4,NULL,1)) SELECT id FROM t WHERE a=1 UNION ALL SELECT id FROM t WHERE b=1 AND (a=1) IS NOT TRUE ORDER BY id;
+```
+Expected: 1,2,3,4, same as OR.
+
+### Statistics and selectivity
+Selectivity describes proportion of rows matched; low match fraction often favors index, but costs vary. ANALYZE gathers planner stats; PRAGMA optimize is recommended routine maintenance in modern SQLite. Indexes incur write costs. No universal fastest plan.
+
+```sql
+ANALYZE temp; EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42;
+```
+Expected: Plan may change; inspect.
+
+### CTE and sorting tradeoffs
+Ordinary CTE may be flattened, materialized or co-routine; not guaranteed cache. MATERIALIZED is optimization fence; NOT MATERIALIZED is nonbinding guidance. Avoid unnecessary DISTINCT/ORDER BY but preserve semantics. UNION ALL only when duplicate preservation intended.
+
+```sql
+EXPLAIN QUERY PLAN WITH q AS (SELECT * FROM opt08_orders WHERE cid=42) SELECT SUM(amount) FROM q;
+```
+Expected: Typical indexed search; plan varies.
+
+### Benchmark and validation
+Compare equivalent results including NULLs, duplicates, ordering if required, and boundary dates; test realistic distribution, warm/cold caches, repeated timings and write overhead. EQP is not runtime measurement. Use parameter binding, avoid forced indexes until measured.
+
+```sql
+SELECT COUNT(*) FROM opt08_orders WHERE STRFTIME('%Y-%m',d)='2026-03'; SELECT COUNT(*) FROM opt08_orders WHERE d>='2026-03-01' AND d<'2026-04-01'; DROP TABLE opt08_customers; DROP TABLE opt08_users; DROP TABLE opt08_orders;
+```
+Expected: Both counts equal (fixture: 93); cleanup.
