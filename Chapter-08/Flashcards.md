@@ -528,3 +528,174 @@ Count frequencies, multiply matching pairs, then add unmatched rows from preserv
 </details>
 
 [Interactive version](Flashcards.html) · [Notes](Notes.md) · [Index](../README.md)
+
+
+## Supplement — Advanced JOIN cardinality and fanout prevention
+
+<details>
+<summary>76. Explain CROSS JOIN and zero-filled combinations and its key edge cases.</summary>
+
+Cartesian product makes every pair; m*n rows, zero if either input empty. Build expected dimension/date combinations, then LEFT JOIN preaggregated facts. Restrict to meaningful eligible pairs.
+
+</details>
+
+<details>
+<summary>77. Write the CROSS JOIN and zero-filled combinations practice query independently.</summary>
+
+WITH stores(s) AS (VALUES('A'),('B')),days(d) AS (VALUES('2026-01-01'),('2026-01-02')),sales(s,d,amount) AS (VALUES('A','2026-01-01',10),('A','2026-01-01',20)),f AS (SELECT s,d,SUM(amount) AS total FROM sales GROUP BY s,d) SELECT stores.s,days.d,COALESCE(f.total,0) FROM stores CROSS JOIN days LEFT JOIN f ON f.s=stores.s AND f.d=days.d ORDER BY stores.s,days.d;
+
+</details>
+
+<details>
+<summary>78. Predict CROSS JOIN and zero-filled combinations fixture output.</summary>
+
+A day1 30, remaining three 0; assumes absence means zero.
+
+</details>
+
+<details>
+<summary>79. Explain Composite join keys and its key edge cases.</summary>
+
+Join every component of the business key. A partial key can cross tenants, versions or dates. Check uniqueness with GROUP BY key columns HAVING COUNT(*)>1. NULL-safe equality policy must be explicit.
+
+</details>
+
+<details>
+<summary>80. Write the Composite join keys practice query independently.</summary>
+
+WITH o(tenant,id) AS (VALUES('A',1),('B',1)),d(tenant,id,amount) AS (VALUES('A',1,10),('B',1,20)) SELECT o.tenant,o.id,d.amount FROM o JOIN d ON o.tenant=d.tenant AND o.id=d.id ORDER BY o.tenant;
+
+</details>
+
+<details>
+<summary>81. Predict Composite join keys fixture output.</summary>
+
+A 1 10; B 1 20. Joining id alone yields four rows.
+
+</details>
+
+<details>
+<summary>82. Explain Multiple fact tables and fanout and its key edge cases.</summary>
+
+Joining two independent one-to-many children on a parent key creates m*n matched combinations per parent. Example 2 orders and 3 payments -> 6 rows, repeating order total three times and payment total twice. Preaggregate each child to parent grain before joining. SUM(DISTINCT amount) is not a fix because equal legitimate amounts are lost.
+
+</details>
+
+<details>
+<summary>83. Write the Multiple fact tables and fanout practice query independently.</summary>
+
+WITH c(id) AS (VALUES(1),(2)),o(cid,amount) AS (VALUES(1,100),(1,100)),p(cid,amount) AS (VALUES(1,10),(1,20),(1,30)),oa AS (SELECT cid,SUM(amount) AS orders FROM o GROUP BY cid),pa AS (SELECT cid,SUM(amount) AS payments FROM p GROUP BY cid) SELECT c.id,COALESCE(oa.orders,0),COALESCE(pa.payments,0) FROM c LEFT JOIN oa ON c.id=oa.cid LEFT JOIN pa ON c.id=pa.cid ORDER BY c.id;
+
+</details>
+
+<details>
+<summary>84. Predict Multiple fact tables and fanout fixture output.</summary>
+
+1: 200,60; 2: 0,0. Raw join gives 600,120.
+
+</details>
+
+<details>
+<summary>85. Explain Join grain and cardinality audit and its key edge cases.</summary>
+
+For expected many-to-one joins validate right key uniqueness and count rows before and after. A LEFT JOIN can increase rows; an INNER JOIN can increase, decrease or preserve rows. COUNT DISTINCT on left ID can hide fanout. Group joined rows per unique left row ID to identify >1 matches.
+
+</details>
+
+<details>
+<summary>86. Write the Join grain and cardinality audit practice query independently.</summary>
+
+WITH a(id,k) AS (VALUES(1,10),(2,20),(3,30)),b(id,k) AS (VALUES(11,10),(12,10),(13,20)) SELECT a.id,COUNT(b.id) AS matches FROM a LEFT JOIN b ON a.k=b.k GROUP BY a.id ORDER BY a.id;
+
+</details>
+
+<details>
+<summary>87. Predict Join grain and cardinality audit fixture output.</summary>
+
+1:2, 2:1, 3:0.
+
+</details>
+
+<details>
+<summary>88. Explain Bridge tables and allocation and its key edge cases.</summary>
+
+Many-to-many bridge joins repeat facts for each category. For additive allocated revenue use defined weights summing to one per fact; otherwise category totals are intentionally overlapping and not additive. Validate duplicate links and weight sums.
+
+</details>
+
+<details>
+<summary>89. Write the Bridge tables and allocation practice query independently.</summary>
+
+WITH sales(id,amount) AS (VALUES(1,100),(2,200)),bridge(id,tag,w) AS (VALUES(1,'X',0.5),(1,'Y',0.5),(2,'X',1.0)) SELECT tag,SUM(amount*w) AS allocated FROM sales JOIN bridge USING(id) GROUP BY tag ORDER BY tag;
+
+</details>
+
+<details>
+<summary>90. Predict Bridge tables and allocation fixture output.</summary>
+
+X 250, Y 50.
+
+</details>
+
+<details>
+<summary>91. Explain USING, NATURAL and join predicates and its key edge cases.</summary>
+
+USING(k) joins same-named columns and suppresses redundant key in unqualified star output. NATURAL JOIN uses every common column name and can silently change when schema changes; prefer explicit ON. OR predicates can match multiple candidates; use explicit match priority and rank when exactly one match required. Do not confuse ON and WHERE with outer joins (Chapter 7).
+
+</details>
+
+<details>
+<summary>92. Write the USING, NATURAL and join predicates practice query independently.</summary>
+
+WITH a(k,v) AS (VALUES(1,'a')),b(k,v) AS (VALUES(1,'b')) SELECT a.k,a.v,b.v FROM a JOIN b USING(k);
+
+</details>
+
+<details>
+<summary>93. Predict USING, NATURAL and join predicates fixture output.</summary>
+
+1,a,b; NATURAL JOIN would return no rows here.
+
+</details>
+
+<details>
+<summary>94. Explain Full reconciliation and NULL-safe matching and its key edge cases.</summary>
+
+FULL JOIN available SQLite 3.39+. Older emulation LEFT JOIN UNION ALL reversed unmatched rows covered in Chapter 8. Compare nullable attributes using IS NOT (Chapter 5); validate key uniqueness first, and distinguish absent row from NULL attribute using non-NULL identifier. Multiset reconciliation Chapter 16.
+
+</details>
+
+<details>
+<summary>95. Write the Full reconciliation and NULL-safe matching practice query independently.</summary>
+
+WITH a(id,v) AS (VALUES(1,'x'),(2,NULL),(3,'z')),b(id,v) AS (VALUES(1,'x'),(2,'y'),(4,'w')),k AS (SELECT id FROM a UNION SELECT id FROM b) SELECT k.id,CASE WHEN a.id IS NULL THEN 'inserted' WHEN b.id IS NULL THEN 'deleted' WHEN a.v IS NOT b.v THEN 'changed' ELSE 'same' END AS status FROM k LEFT JOIN a USING(id) LEFT JOIN b USING(id) ORDER BY k.id;
+
+</details>
+
+<details>
+<summary>96. Predict Full reconciliation and NULL-safe matching fixture output.</summary>
+
+same,changed,deleted,inserted.
+
+</details>
+
+<details>
+<summary>97. Explain Join performance and correctness and its key edge cases.</summary>
+
+Indexes on join keys and composite keys can help; inspect EXPLAIN QUERY PLAN. Avoid unnecessary joins, Cartesian products and function-wrapped keys where practical. SQLite CROSS JOIN can constrain optimizer join reordering; not a universal performance improvement. Choose syntax for semantics first. Correlated EXISTS may short-circuit logically; actual plans vary.
+
+</details>
+
+<details>
+<summary>98. Write the Join performance and correctness practice query independently.</summary>
+
+EXPLAIN QUERY PLAN WITH a(k) AS (VALUES(1),(2)),b(k) AS (VALUES(1),(3)) SELECT * FROM a JOIN b ON a.k=b.k;
+
+</details>
+
+<details>
+<summary>99. Predict Join performance and correctness fixture output.</summary>
+
+Plan varies by version; inspect scans/searches.
+
+</details>
