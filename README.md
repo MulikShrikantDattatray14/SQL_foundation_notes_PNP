@@ -20,6 +20,7 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 | 12 — Aggregate Window Functions and Cumulative Sum | [Notes](Chapter-12/Notes.md) | [SQL](Chapter-12/Practice.sql) | [Flashcards](Chapter-12/Flashcards.md) · [Interactive HTML](Chapter-12/Flashcards.html) | [Checklist](Chapter-12/Mastery-Checklist.md) |
 | 13 — Ranking Window Functions | [Notes](Chapter-13/Notes.md) | [SQL](Chapter-13/Practice.sql) | [Flashcards](Chapter-13/Flashcards.md) · [Interactive HTML](Chapter-13/Flashcards.html) | [Checklist](Chapter-13/Mastery-Checklist.md) |
 | 14 — Analytical and Distribution Window Functions (Supplement) | [Notes](Chapter-14/Notes.md) | [SQL](Chapter-14/Practice.sql) | [Flashcards](Chapter-14/Flashcards.md) · [Interactive HTML](Chapter-14/Flashcards.html) | [Checklist](Chapter-14/Mastery-Checklist.md) |
+| 15 — Advanced Date and Time Functions | [Notes](Chapter-15/Notes.md) | [SQL](Chapter-15/Practice.sql) | [Flashcards](Chapter-15/Flashcards.md) · [Interactive HTML](Chapter-15/Flashcards.html) | [Checklist](Chapter-15/Mastery-Checklist.md) |
 
 ## Weekly target: 30 November – 6 December 2026
 
