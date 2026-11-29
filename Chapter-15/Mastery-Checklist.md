@@ -1,0 +1,66 @@
+# Chapter 15 — Mastery checklist
+
+- [ ] Storage classes for SQLite dates?
+- [ ] Does SQLite have a dedicated DATE storage class?
+- [ ] DATE output type?
+- [ ] STRFTIME output type?
+- [ ] %m versus %M?
+- [ ] %Y-%m purpose?
+- [ ] %w Sunday value?
+- [ ] %W same as ISO week?
+- [ ] ISO week-year/week specifiers?
+- [ ] UTC current timestamp?
+- [ ] Does localtime use customer timezone?
+- [ ] Unix seconds conversion?
+- [ ] Unix milliseconds conversion?
+- [ ] Add seven days?
+- [ ] Modifier order?
+- [ ] Jan 31 2024 +1 month default?
+- [ ] Floor modifier result?
+- [ ] Elapsed days?
+- [ ] Elapsed seconds?
+- [ ] Elapsed hours?
+- [ ] TIMEDIFF numeric duration?
+- [ ] First day of month?
+- [ ] Last day of month?
+- [ ] First day of year?
+- [ ] Monday offset from %w?
+- [ ] Quarter number?
+- [ ] Half-open filter?
+- [ ] Why avoid BETWEEN date-only end?
+- [ ] Half-open overlap predicate?
+- [ ] Date spine?
+- [ ] Recursive date spine termination?
+- [ ] Dynamic anchor guard?
+- [ ] Fill missing date rows?
+- [ ] When COALESCE to zero?
+- [ ] COUNT(*) after calendar LEFT JOIN?
+- [ ] Seven-day rolling frame on complete spine?
+- [ ] Seven observed rows always seven days?
+- [ ] Sparse date RANGE ordering?
+- [ ] Numeric RANGE ordering restriction?
+- [ ] Why zero-filled AVG differs?
+- [ ] When filter report date?
+- [ ] MoM with missing months?
+- [ ] YoY calendar join?
+- [ ] When LAG(12) valid for YoY?
+- [ ] Growth formula?
+- [ ] Zero baseline growth?
+- [ ] DAU calculation?
+- [ ] Rolling unique users sum daily counts?
+- [ ] SQLite COUNT(DISTINCT) OVER supported?
+- [ ] Rolling unique users alternative?
+- [ ] Repeat purchase intervals?
+- [ ] Last purchase next interval?
+- [ ] Day-1 retention numerator?
+- [ ] Day-1 retention denominator?
+- [ ] Why exclude incomplete cohorts?
+- [ ] Missing date detection?
+- [ ] Exact age via days/365?
+- [ ] Does SQLite support IANA timezone rules?
+- [ ] Fixed IST offset?
+- [ ] Does offset conversion handle DST?
+- [ ] Can invalid date strings normalize?
+- [ ] SQL Server DATEDIFF equals elapsed days?
+- [ ] Why use month anchors?
+- [ ] Key interview checks?
