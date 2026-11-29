@@ -387,3 +387,33 @@ Run [Practice.sql](Practice.sql) on a fresh database. Alternatively import [hack
 SQLite adaptations beyond the lecture are identified above. References: [SQLite core functions](https://www.sqlite.org/lang_corefunc.html), [expressions](https://www.sqlite.org/lang_expr.html), [math functions](https://www.sqlite.org/lang_mathfunc.html), [WITH](https://www.sqlite.org/lang_with.html), [CLI](https://www.sqlite.org/cli.html).
 
 [Back to master index](../README.md)
+
+
+## Lecture 14 supplement — Nested CAST and reversing strings
+
+CAST transforms query values, not the stored column type (already covered). The instructor demonstrates concatenating integers as strings and casting the result back to integer:
+
+```sql
+SELECT CAST(1 AS TEXT) || CAST(2 AS TEXT); -- text '12'
+SELECT CAST(CAST(1 AS TEXT) || CAST(2 AS TEXT) AS INTEGER); -- integer 12
+SELECT 1+2; -- 3
+```
+
+Concatenation is not arithmetic addition. SQLite || automatically converts non-NULL numeric operands to text; explicit CAST is useful for clarity. Invalid integer conversions are already covered above.
+
+### REVERSE
+
+SQL Server REVERSE('Durgesh') returns 'hsegruD'. SQLite has no standard built-in REVERSE; an extension or application-defined function can provide it. A recursive CTE can reverse ordinary text by code points:
+
+```sql
+WITH RECURSIVE rev(rest,result) AS (
+ SELECT 'Durgesh',''
+ UNION ALL
+ SELECT SUBSTR(rest,2),SUBSTR(rest,1,1)||result FROM rev WHERE LENGTH(rest)>0
+)
+SELECT result FROM rev WHERE rest='';
+```
+
+Result: hsegruD. This is a SQLite workaround, not the instructor's original syntax. It does not preserve complex Unicode grapheme clusters.
+
+> Quick revision: Nested CAST can convert a concatenated text result back to numeric; REVERSE is dialect-specific.
