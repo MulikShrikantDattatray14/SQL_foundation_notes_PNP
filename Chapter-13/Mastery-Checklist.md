@@ -1,0 +1,94 @@
+# Chapter 13 — Mastery checklist
+
+Mark only after explaining and solving independently.
+
+## Ranking foundations
+
+- [ ] What are the three ranking functions taught?
+- [ ] Do ranking functions take a column argument?
+- [ ] What does PARTITION BY do for ranking?
+- [ ] What does DESC do for ranking numeric values?
+- [ ] What does ASC do?
+- [ ] Does ranking collapse rows?
+- [ ] Does window ORDER BY guarantee final output order?
+- [ ] Why aggregate orders before ranking monthly payments?
+- [ ] How to extract year-month in SQLite?
+- [ ] Does grouping by month automatically generate all twelve months?
+- [ ] What are the classroom payment 1 top three months?
+- [ ] What is the reported payment 1 February amount?
+- [ ] What are the classroom payment 2 top three months?
+- [ ] Why use a CTE before ranking monthly totals?
+
+## Ranking and ties
+
+- [ ] What does RANK do with equal order keys?
+- [ ] Does RANK skip ranks after ties?
+- [ ] What is RANK for 98,78,78,45,45?
+- [ ] What RANK does a following 35 receive?
+- [ ] How is RANK calculated for descending non-NULL marks?
+- [ ] What does DENSE_RANK do with ties?
+- [ ] What is DENSE_RANK for 98,78,78,45,45?
+- [ ] What DENSE_RANK does a following 35 receive?
+- [ ] How is DENSE_RANK calculated for descending non-NULL marks?
+- [ ] What does ROW_NUMBER assign?
+- [ ] What is ROW_NUMBER for five rows?
+- [ ] Is tied ROW_NUMBER assignment deterministic without a tie-breaker?
+- [ ] How can tied rows be numbered deterministically?
+- [ ] Should a unique key be added to RANK when marks ties must survive?
+- [ ] If all marks are equal, what are RANK and DENSE_RANK?
+- [ ] If all ordering keys are unique, how do the three functions compare?
+- [ ] Does ROW_NUMBER permanently create a primary key?
+- [ ] Which ranking function is best universally?
+
+## Top-N and dialect differences
+
+- [ ] Which function selects exactly N available rows per partition?
+- [ ] Which function selects top N distinct value levels?
+- [ ] Which function expresses competition positions?
+- [ ] Can RANK&lt;=N return more than N rows?
+- [ ] Can RANK&lt;=N return fewer than N rows even with at least N input rows?
+- [ ] Can DENSE_RANK&lt;=N return more than N rows?
+- [ ] How to find second-highest distinct salary?
+- [ ] Can RANK=2 be absent when first place is tied?
+- [ ] How to preserve all maximum-value ties?
+- [ ] Can SQLite filter a window function directly in WHERE?
+- [ ] Does SQL Server require ranking window ORDER BY?
+- [ ] Does SQLite support ROW_NUMBER() OVER()?
+- [ ] What is SQLite RANK() OVER() without ordering?
+- [ ] What is SQLite DENSE_RANK() OVER() without ordering?
+- [ ] Does SQLite prohibit ORDER BY inside a CTE?
+
+## Cumulative sum interview
+
+- [ ] What is the intended original mark sequence?
+- [ ] What are its cumulative sums?
+- [ ] Why does sorting jumbled IDs change intermediate totals?
+- [ ] Does changing order change the final integer sum?
+- [ ] What classroom trick assigns arbitrary row numbers?
+- [ ] What alternative constant does the instructor mention?
+- [ ] Why does the trick satisfy SQL Server ordering syntax?
+- [ ] Does constant ordering guarantee original scan or insertion order?
+- [ ] Do SQL tables possess an inherent logical order?
+- [ ] Can a missing original sequence reliably be reconstructed?
+- [ ] How to preserve ingestion order?
+- [ ] Does SQLite rowid always represent original business order?
+- [ ] How to use row numbers for deterministic cumulative sum?
+- [ ] Is row numbering necessary when a sequence already exists?
+- [ ] Why use final ORDER BY rn?
+
+## Last-N interview and practice
+
+- [ ] What is the second classroom interview question?
+- [ ] Was a complete instructor solution present?
+- [ ] What must be established before selecting last rows?
+- [ ] What fixed range selects the last ten of exactly 100 numbered rows?
+- [ ] Why is hardcoding 91–100 fragile?
+- [ ] What window expression gives total input count?
+- [ ] What dynamic predicate retrieves last N numbered rows?
+- [ ] For 100 rows and N=10, which positions qualify?
+- [ ] For 7 rows and N=10, how many qualify?
+- [ ] For empty input, how many qualify?
+- [ ] How can reverse numbering retrieve last N?
+- [ ] Why does COUNT(*) OVER(ORDER BY key) differ from OVER()?
+- [ ] How to avoid exposing helper columns?
+- [ ] What is the overall ranking interview framework?
