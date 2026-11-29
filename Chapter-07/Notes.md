@@ -273,7 +273,7 @@ WITH bounds AS (
 SELECT C.customer_id,COUNT(O.order_id) AS order_count
 FROM customers C JOIN orders O ON C.customer_id=O.customer_id
 CROSS JOIN bounds B
-WHERE O.order_date > DATE(B.end_date,'-6 months')
+WHERE O.order_date >= DATE(B.end_date,'-6 months','+1 day')
  AND O.order_date < DATE(B.end_date,'+1 day')
 GROUP BY C.customer_id
 HAVING COUNT(O.order_id)=1;
