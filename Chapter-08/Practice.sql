@@ -95,3 +95,53 @@ WITH a(id,v) AS (VALUES(1,'x'),(2,NULL),(3,'z')),b(id,v) AS (VALUES(1,'x'),(2,'y
 
 -- Join performance and correctness: Plan varies by version; inspect scans/searches.
 EXPLAIN QUERY PLAN WITH a(k) AS (VALUES(1),(2)),b(k) AS (VALUES(1),(3)) SELECT * FROM a JOIN b ON a.k=b.k;
+
+
+-- Supplement — Query optimisation and execution plans
+-- Scan versus search: Normally SCAN before index.
+CREATE TEMP TABLE opt08_orders(id INTEGER PRIMARY KEY,cid INTEGER,d TEXT,status TEXT,amount INTEGER); WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<1000) INSERT INTO opt08_orders SELECT i,i%100,DATE('2026-01-01','+'||(i%365)||' days'),CASE WHEN i%10=0 THEN 'pending' ELSE 'paid' END,i*10 FROM n; EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42;
+
+-- Single-column index: Typically SEARCH using opt08_cid.
+CREATE INDEX opt08_cid ON opt08_orders(cid); EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42;
+
+-- Composite index and leftmost prefix: Typically covering SEARCH with cid and d bounds.
+CREATE INDEX opt08_cda ON opt08_orders(cid,d,amount); EXPLAIN QUERY PLAN SELECT amount FROM opt08_orders WHERE cid=42 AND d>='2026-03-01' AND d<'2026-04-01';
+
+-- Covering index and projection: First typically covering; second requires status from table.
+EXPLAIN QUERY PLAN SELECT cid,d,amount FROM opt08_orders WHERE cid=42 ORDER BY d; EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42 ORDER BY d;
+
+-- Sorting and index ordering: Second normally temporary B-tree for ORDER BY.
+EXPLAIN QUERY PLAN SELECT id,d FROM opt08_orders WHERE cid=42 ORDER BY d; EXPLAIN QUERY PLAN SELECT id,amount FROM opt08_orders ORDER BY amount;
+
+-- SARGability and date ranges: Range typically SEARCH; function typically scans.
+CREATE INDEX opt08_date ON opt08_orders(d); EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE STRFTIME('%Y-%m',d)='2026-03'; EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE d>='2026-03-01' AND d<'2026-04-01';
+
+-- Expression indexes: Typically SEARCH using expression index.
+CREATE INDEX opt08_month ON opt08_orders(STRFTIME('%Y-%m',d)); EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE STRFTIME('%Y-%m',d)='2026-03';
+
+-- Partial and unique indexes: Planner may choose partial index or other access path.
+CREATE INDEX opt08_pending ON opt08_orders(d) WHERE status='pending'; EXPLAIN QUERY PLAN SELECT id FROM opt08_orders WHERE status='pending' AND d>='2026-03-01';
+
+-- LIKE and text filtering: Prefix eligible for index range; suffix generally scan.
+CREATE TEMP TABLE opt08_users(id INTEGER PRIMARY KEY,email TEXT); INSERT INTO opt08_users VALUES(1,'amit@example.com'),(2,'priya@example.com'); CREATE INDEX opt08_email ON opt08_users(email COLLATE NOCASE); EXPLAIN QUERY PLAN SELECT id FROM opt08_users WHERE email LIKE 'amit%'; EXPLAIN QUERY PLAN SELECT id FROM opt08_users WHERE email LIKE '%example.com';
+
+-- Reading EXPLAIN QUERY PLAN: Typically scan and temporary grouping/sorting structures.
+EXPLAIN QUERY PLAN SELECT status,COUNT(*) FROM opt08_orders GROUP BY status ORDER BY COUNT(*) DESC;
+
+-- JOIN optimisation: Typically primary key lookup plus indexed orders search.
+CREATE TEMP TABLE opt08_customers(cid INTEGER PRIMARY KEY); INSERT INTO opt08_customers VALUES(42),(43); EXPLAIN QUERY PLAN SELECT c.cid,o.amount FROM opt08_customers c JOIN opt08_orders o ON o.cid=c.cid WHERE c.cid=42;
+
+-- EXISTS and preaggregation: 42,43.
+SELECT c.cid FROM opt08_customers c WHERE EXISTS(SELECT 1 FROM opt08_orders o WHERE o.cid=c.cid AND o.amount>0) ORDER BY c.cid;
+
+-- OR, UNION ALL and duplicate semantics: 1,2,3,4, same as OR.
+WITH t(id,a,b) AS (VALUES(1,1,1),(2,1,0),(3,0,1),(4,NULL,1)) SELECT id FROM t WHERE a=1 UNION ALL SELECT id FROM t WHERE b=1 AND (a=1) IS NOT TRUE ORDER BY id;
+
+-- Statistics and selectivity: Plan may change; inspect.
+ANALYZE temp; EXPLAIN QUERY PLAN SELECT * FROM opt08_orders WHERE cid=42;
+
+-- CTE and sorting tradeoffs: Typical indexed search; plan varies.
+EXPLAIN QUERY PLAN WITH q AS (SELECT * FROM opt08_orders WHERE cid=42) SELECT SUM(amount) FROM q;
+
+-- Benchmark and validation: Both counts equal (fixture: 93); cleanup.
+SELECT COUNT(*) FROM opt08_orders WHERE STRFTIME('%Y-%m',d)='2026-03'; SELECT COUNT(*) FROM opt08_orders WHERE d>='2026-03-01' AND d<'2026-04-01'; DROP TABLE opt08_customers; DROP TABLE opt08_users; DROP TABLE opt08_orders;
