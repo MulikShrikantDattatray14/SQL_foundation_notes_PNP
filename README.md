@@ -19,6 +19,7 @@ Beginner-friendly SQL foundations, using SQLite. Learn concepts, practise querie
 | 11 — Set Operators | [Notes](Chapter-11/Notes.md) | [SQL](Chapter-11/Practice.sql) | [Flashcards](Chapter-11/Flashcards.md) · [Interactive HTML](Chapter-11/Flashcards.html) | [Checklist](Chapter-11/Mastery-Checklist.md) |
 | 12 — Aggregate Window Functions and Cumulative Sum | [Notes](Chapter-12/Notes.md) | [SQL](Chapter-12/Practice.sql) | [Flashcards](Chapter-12/Flashcards.md) · [Interactive HTML](Chapter-12/Flashcards.html) | [Checklist](Chapter-12/Mastery-Checklist.md) |
 | 13 — Ranking Window Functions | [Notes](Chapter-13/Notes.md) | [SQL](Chapter-13/Practice.sql) | [Flashcards](Chapter-13/Flashcards.md) · [Interactive HTML](Chapter-13/Flashcards.html) | [Checklist](Chapter-13/Mastery-Checklist.md) |
+| 14 — Analytical and Distribution Window Functions (Supplement) | [Notes](Chapter-14/Notes.md) | [SQL](Chapter-14/Practice.sql) | [Flashcards](Chapter-14/Flashcards.md) · [Interactive HTML](Chapter-14/Flashcards.html) | [Checklist](Chapter-14/Mastery-Checklist.md) |
 
 ## Weekly target: 30 November – 6 December 2026
 
@@ -36,4 +37,4 @@ For interactive flashcards, download the HTML file and open it in a browser; Git
 
 ## Lecture 14 coverage
 
-Lecture 14 (Built-in Functions) consolidated into [Chapter 2](Chapter-02/Notes.md), [Chapter 4](Chapter-04/Notes.md), [Chapter 5](Chapter-05/Notes.md) and [Chapter 6](Chapter-06/Notes.md). Existing topics were not duplicated; additions include grain-aware counting, text/date MIN/MAX, LENGTH versus LEN, date arithmetic, nested CAST, REVERSE and CONCAT_WS. No separate Chapter 14 folder.
+Lecture 14 (Built-in Functions) consolidated into [Chapter 2](Chapter-02/Notes.md), [Chapter 4](Chapter-04/Notes.md), [Chapter 5](Chapter-05/Notes.md) and [Chapter 6](Chapter-06/Notes.md). Existing topics were not duplicated; additions include grain-aware counting, text/date MIN/MAX, LENGTH versus LEN, date arithmetic, nested CAST, REVERSE and CONCAT_WS. No separate folder was created for that lecture; Chapter 14 is instead a supplementary analytical window functions chapter.
