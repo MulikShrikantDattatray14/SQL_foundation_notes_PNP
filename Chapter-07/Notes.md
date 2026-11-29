@@ -329,3 +329,64 @@ Run [Practice.sql](Practice.sql) on a fresh database. Synthetic data includes cu
 | Dynamic historical period | MAX(order_date) plus DATE modifier |
 
 [Back to master index](../README.md)
+
+
+## Supplement — Advanced JOIN interview patterns
+
+Synthetic interview preparation; existing lecture notes preserved.
+
+### Self joins
+Use separate aliases for roles of the same table. LEFT JOIN preserves employees without managers. For unordered pairs use a.id<b.id to avoid self and mirrored pairs.
+
+```sql
+WITH e(id,name,manager,salary) AS (VALUES(1,'Amit',NULL,150000),(2,'Rahul',1,90000),(3,'Priya',1,100000),(4,'Neha',2,60000),(5,'Karan',2,95000)) SELECT a.name,b.name FROM e a JOIN e b ON a.manager=b.id WHERE a.salary>b.salary;
+```
+Expected: Karan, Rahul.
+
+### Unique pairs and market basket
+Deduplicate order-product grain before self joining on order_id and product_id inequality. Count distinct shared orders, not raw line pairs.
+
+```sql
+WITH lines(o,p) AS (VALUES(1,'A'),(1,'A'),(1,'B'),(2,'A'),(2,'B'),(2,'C')),d AS (SELECT DISTINCT o,p FROM lines) SELECT a.p,b.p,COUNT(*) FROM d a JOIN d b ON a.o=b.o AND a.p<b.p GROUP BY a.p,b.p ORDER BY a.p,b.p;
+```
+Expected: A B 2; A C 1; B C 1.
+
+### Semi join
+EXISTS returns each qualifying left input row once, regardless of right multiplicity. It does not deduplicate the left table. SQLite has no SEMI JOIN keyword.
+
+```sql
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid) AS (VALUES(1),(1),(3),(NULL)) SELECT id FROM c WHERE EXISTS(SELECT 1 FROM o WHERE cid=c.id) ORDER BY id;
+```
+Expected: 1,3.
+
+### Anti join
+NOT EXISTS tests absence. LEFT JOIN plus non-NULL matched identifier IS NULL is equivalent for matching semantics. NOT IN nullable trap covered in Chapter 5. Restrict qualifying right rows inside ON/subquery.
+
+```sql
+WITH c(id) AS (VALUES(1),(2),(3)),o(cid,status) AS (VALUES(1,'paid'),(2,'pending'),(NULL,'paid')) SELECT id FROM c WHERE NOT EXISTS(SELECT 1 FROM o WHERE cid=c.id AND status='paid') ORDER BY id;
+```
+Expected: 2,3.
+
+### Non-equi range join
+Join by inequalities rather than only equality. Use disjoint half-open bands [low,high), and explicit NULL upper bound for open-ended band. LEFT JOIN exposes uncovered values; overlaps cause multiple matches.
+
+```sql
+WITH p(id,price) AS (VALUES(1,99),(2,100),(3,500),(4,NULL)),b(label,lo,hi) AS (VALUES('low',0,100),('mid',100,500),('high',500,NULL)) SELECT p.id,b.label FROM p LEFT JOIN b ON p.price>=b.lo AND (p.price<b.hi OR b.hi IS NULL) ORDER BY p.id;
+```
+Expected: low,mid,high,NULL.
+
+### Temporal joins
+Match business key and validity range: event >= valid_from AND (event < valid_to OR valid_to IS NULL). Assumes normalized timestamps and nonoverlapping valid ranges. As-of latest effective version, interval overlap, merging and concurrency are already in Chapter 16.
+
+```sql
+WITH e(id,k,ts) AS (VALUES(1,'A','2026-01-01'),(2,'A','2026-02-01'),(3,'B','2026-02-01')),h(k,v,start,end) AS (VALUES('A','old','2026-01-01','2026-02-01'),('A','new','2026-02-01',NULL)) SELECT e.id,h.v FROM e LEFT JOIN h ON e.k=h.k AND e.ts>=h.start AND (e.ts<h.end OR h.end IS NULL) ORDER BY e.id;
+```
+Expected: old,new,NULL.
+
+### Nearest match
+Join candidate observations, rank absolute distance per left ID, resolve ties with deterministic business rule. For nearest time use JULIANDAY or integer epoch at appropriate precision; filter candidates if tolerance required. LEFT JOIN preserves no candidates.
+
+```sql
+WITH a(id,x) AS (VALUES(1,10),(2,20)),b(id,x) AS (VALUES(1,8),(2,12),(3,21)),r AS (SELECT a.id AS aid,b.id AS bid,ROW_NUMBER() OVER(PARTITION BY a.id ORDER BY ABS(a.x-b.x),b.id) AS rn FROM a LEFT JOIN b ON ABS(a.x-b.x)<=3) SELECT aid,bid FROM r WHERE rn=1 ORDER BY aid;
+```
+Expected: (1,1),(2,3).
