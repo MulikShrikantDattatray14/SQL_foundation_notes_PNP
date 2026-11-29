@@ -53,3 +53,20 @@ SELECT COUNT(*) FROM orders GROUP BY payment_id;
 -- SELECT CONCAT_WS('@','A','B','C'), CONCAT_WS('-', 'A',NULL,'B');
 -- SELECT CONCAT_WS(NULL,'A','B'), CONCAT_WS('-', 'A','','B');
 SELECT 'A'||'@'||'B'||'@'||'C';
+
+
+-- Advanced string supplement; synthetic self-contained examples.
+SELECT REPLACE('AB-123-CD','-',''),REPLACE('banana','a','o'),REPLACE('abc','','x');
+SELECT LENGTH('banana')-LENGTH(REPLACE('banana','a','')), (LENGTH('abcabcabc')-LENGTH(REPLACE('abcabcabc','abc','')))/NULLIF(LENGTH('abc'),0);
+WITH t(id,phone) AS (VALUES(1,'98765-43210'),(2,'(98765) 43210')) SELECT id,REPLACE(REPLACE(REPLACE(REPLACE(phone,'-',''),' ',''),'(',''),')','') FROM t;
+WITH t(customer,product) AS (VALUES('A','Pen'),('A','Pen'),('A','Book'),('B','Laptop'),('B',NULL)),d AS (SELECT DISTINCT customer,product FROM t WHERE product IS NOT NULL),w AS (SELECT customer,GROUP_CONCAT(product,' | ') OVER(PARTITION BY customer ORDER BY product ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS products,ROW_NUMBER() OVER(PARTITION BY customer ORDER BY product) AS rn FROM d) SELECT customer,products FROM w WHERE rn=1 ORDER BY customer;
+-- SQLite 3.44+: SELECT GROUP_CONCAT(product,' | ' ORDER BY product) FROM ...;
+WITH RECURSIVE input(id,s) AS (VALUES(1,'red,blue,,green,'),(2,''),(3,NULL)),split(id,pos,token,rest) AS (SELECT id,0,NULL,s||',' FROM input WHERE s IS NOT NULL UNION ALL SELECT id,pos+1,SUBSTR(rest,1,INSTR(rest,',')-1),SUBSTR(rest,INSTR(rest,',')+1) FROM split WHERE rest<>'') SELECT id,pos,token FROM split WHERE pos>0 ORDER BY id,pos;
+WITH RECURSIVE input(id,s) AS (VALUES(1,'a/b/c.txt'),(2,'single'),(3,'a/')),split(id,pos,token,rest) AS (SELECT id,0,NULL,s||'/' FROM input UNION ALL SELECT id,pos+1,SUBSTR(rest,1,INSTR(rest,'/')-1),SUBSTR(rest,INSTR(rest,'/')+1) FROM split WHERE rest<>''),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY id ORDER BY pos DESC) AS rn FROM split WHERE pos>0) SELECT id,token FROM r WHERE rn=1 ORDER BY id;
+WITH RECURSIVE input(s,t) AS (VALUES('banana','ana')),p(i,s,t) AS (SELECT 1,s,t FROM input WHERE LENGTH(t)>0 AND LENGTH(s)>=LENGTH(t) UNION ALL SELECT i+1,s,t FROM p WHERE i+LENGTH(t)<=LENGTH(s)) SELECT COUNT(*) AS overlapping_matches FROM p WHERE SUBSTR(s,i,LENGTH(t))=t;
+WITH RECURSIVE input(id,s) AS (VALUES(1,'AB001-C9'),(2,'abc'),(3,''),(4,NULL)),scan(id,s,pos,digits) AS (SELECT id,s,1,CASE WHEN s IS NULL THEN NULL ELSE '' END FROM input UNION ALL SELECT id,s,pos+1,digits||CASE WHEN SUBSTR(s,pos,1) GLOB '[0-9]' THEN SUBSTR(s,pos,1) ELSE '' END FROM scan WHERE pos<=LENGTH(s)) SELECT id,digits FROM scan WHERE s IS NULL OR pos>LENGTH(s) ORDER BY id;
+SELECT 'AB12' GLOB '*[0-9]*','123' NOT GLOB '*[^0-9]*','50%' LIKE '%!%%' ESCAPE '!',PRINTF('%05d',42);
+WITH RECURSIVE input(id,s) AS (VALUES(1,'Level'),(2,'hello'),(3,''),(4,NULL)),norm AS (SELECT id,LOWER(s) AS s FROM input),scan(id,s,pos,ok) AS (SELECT id,s,1,CASE WHEN s IS NULL THEN NULL ELSE 1 END FROM norm UNION ALL SELECT id,s,pos+1,ok AND SUBSTR(s,pos,1)=SUBSTR(s,LENGTH(s)-pos+1,1) FROM scan WHERE pos<=LENGTH(s)/2) SELECT id,ok AS palindrome FROM scan WHERE s IS NULL OR pos>LENGTH(s)/2 ORDER BY id;
+WITH RECURSIVE input(side,s) AS (VALUES('A','listen'),('B','silent')),p(side,s,i) AS (SELECT side,LOWER(s),1 FROM input WHERE LENGTH(s)>0 UNION ALL SELECT side,s,i+1 FROM p WHERE i<LENGTH(s)),freq AS (SELECT side,SUBSTR(s,i,1) AS ch,COUNT(*) AS n FROM p GROUP BY side,ch),a AS (SELECT ch,n FROM freq WHERE side='A'),b AS (SELECT ch,n FROM freq WHERE side='B'),ab AS (SELECT * FROM a EXCEPT SELECT * FROM b),ba AS (SELECT * FROM b EXCEPT SELECT * FROM a) SELECT NOT EXISTS(SELECT 1 FROM ab) AND NOT EXISTS(SELECT 1 FROM ba) AS anagram;
+WITH t(id,email) AS (VALUES(1,'a@EXAMPLE.com'),(2,'b@example.com'),(3,'bad'),(4,'x@@z'),(5,NULL)) SELECT LOWER(SUBSTR(email,INSTR(email,'@')+1)) AS domain,COUNT(DISTINCT id) FROM t WHERE INSTR(email,'@')>1 AND INSTR(email,'@')<LENGTH(email) AND LENGTH(email)-LENGTH(REPLACE(email,'@',''))=1 GROUP BY domain;
+WITH t(s) AS (VALUES('1234567890'),('12'),(NULL)) SELECT CASE WHEN s IS NULL THEN NULL WHEN LENGTH(s)<=4 THEN '****' ELSE '****'||SUBSTR(s,-4) END AS masked FROM t;
