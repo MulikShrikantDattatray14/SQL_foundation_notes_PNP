@@ -69,3 +69,51 @@ Mark mastery only after explaining and practising independently.
 - [ ] What is CONCAT_WS('@','A','B','C')?
 - [ ] How does SQLite CONCAT_WS handle NULL values after the separator?
 - [ ] What SQLite version introduced CONCAT_WS?
+
+
+## Advanced string manipulation supplement
+
+- [ ] What does REPLACE do?
+- [ ] Does REPLACE use regex?
+- [ ] What if REPLACE search string is empty?
+- [ ] Why keep phone numbers as TEXT?
+- [ ] How count nonoverlapping substring occurrences?
+- [ ] How many overlapping ana matches in banana?
+- [ ] How count overlapping matches?
+- [ ] What does LENGTH(TEXT) count?
+- [ ] What does LENGTH(BLOB) count?
+- [ ] Does default SQLite LOWER handle full Unicode case folding?
+- [ ] What does GROUP_CONCAT do?
+- [ ] Default GROUP_CONCAT separator?
+- [ ] Does GROUP_CONCAT retain duplicates?
+- [ ] Does GROUP_CONCAT skip empty strings?
+- [ ] GROUP_CONCAT of all NULLs?
+- [ ] Does outer ORDER BY order concatenated elements?
+- [ ] SQLite ordered aggregate argument support version?
+- [ ] SQLite STRING_AGG equivalent?
+- [ ] How combine DISTINCT and custom separator?
+- [ ] Why not replace commas after GROUP_CONCAT DISTINCT?
+- [ ] How guarantee order on earlier window-capable SQLite?
+- [ ] Does SQLite have core STRING_SPLIT?
+- [ ] Why append sentinel delimiter?
+- [ ] How preserve token order?
+- [ ] How extract nth token?
+- [ ] How extract last token?
+- [ ] Does recursive delimiter splitting parse quoted CSV?
+- [ ] How handle multi-character delimiter?
+- [ ] How test ASCII digit character?
+- [ ] How test contains digit?
+- [ ] How validate unsigned digit string?
+- [ ] LIKE literal percent pattern?
+- [ ] Does core SQLite provide regex engine?
+- [ ] How extract all digits while preserving zeros?
+- [ ] How check palindrome without REVERSE?
+- [ ] How check anagrams reliably?
+- [ ] Why not compare DISTINCT characters for anagrams?
+- [ ] How count users after tag explosion?
+- [ ] How preserve original row if nth token absent?
+- [ ] What does PRINTF('%05d',42) return?
+- [ ] Is masking encryption?
+- [ ] Is basic email separator validation complete validation?
+- [ ] What must be defined before splitting?
+- [ ] When use JSON_EACH?
