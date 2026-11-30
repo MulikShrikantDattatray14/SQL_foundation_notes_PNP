@@ -1,0 +1,49 @@
+{
+  "id": "BC-01-011",
+  "version": 1,
+  "provenance": "Independent SQLite practice adaptation of archived Article Views I, source blob c308a31dc3a235a2da348ebdf23209dac8d5c98e. New synthetic rows; no official answer supplied.",
+  "task": "List the unique author IDs for views in which the viewer and author are the same person. Name the output column id and sort numerically ascending.",
+  "schema": "Views(article_id INTEGER, author_id INTEGER, viewer_id INTEGER, view_date TEXT); duplicate rows allowed, no primary key.",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "id"
+  ],
+  "fixtures": [
+    {
+      "name": "Repeated self-views",
+      "setup": "CREATE TABLE Views(article_id INTEGER, author_id INTEGER, viewer_id INTEGER, view_date TEXT); INSERT INTO Views VALUES (12,9,9,'2026-02-01'),(13,2,2,'2026-02-02'),(13,2,2,'2026-02-02'),(14,5,9,'2026-02-03'),(15,9,9,'2026-02-04');",
+      "expected": [
+        [
+          2
+        ],
+        [
+          9
+        ]
+      ]
+    },
+    {
+      "name": "No qualifying views",
+      "setup": "CREATE TABLE Views(article_id INTEGER, author_id INTEGER, viewer_id INTEGER, view_date TEXT); INSERT INTO Views VALUES (20,3,4,'2026-02-01'),(21,4,3,'2026-02-02');",
+      "expected": []
+    },
+    {
+      "name": "Multiple articles and numeric ordering",
+      "setup": "CREATE TABLE Views(article_id INTEGER, author_id INTEGER, viewer_id INTEGER, view_date TEXT); INSERT INTO Views VALUES (30,20,20,'2026-03-01'),(31,3,3,'2026-03-02'),(32,11,11,'2026-03-03'),(33,3,3,'2026-03-04');",
+      "expected": [
+        [
+          3
+        ],
+        [
+          11
+        ],
+        [
+          20
+        ]
+      ]
+    }
+  ],
+  "hint": "Filter matching author and viewer IDs, remove repeated author IDs, and order the final output.",
+  "solution": "SELECT author_id AS id\nFROM Views\nWHERE author_id = viewer_id\nGROUP BY author_id\nORDER BY id ASC;",
+  "solutionProvenance": "Independently authored GROUP BY equivalent of archived learner DISTINCT approach; not official answer."
+}
