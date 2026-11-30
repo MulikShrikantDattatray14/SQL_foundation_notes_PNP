@@ -10,7 +10,7 @@ INSERT INTO clicks VALUES(1,'A','2026-01-01 09:00:00'),(2,'A','2026-01-01 09:30:
 CREATE TABLE bookings(id INTEGER PRIMARY KEY,room TEXT,start_ts TEXT,end_ts TEXT);
 INSERT INTO bookings VALUES(1,'R','09:00','11:00'),(2,'R','10:00','12:00'),(3,'R','11:00','13:00'),(4,'R','15:00','16:00');
 CREATE TABLE funnel(id INTEGER PRIMARY KEY,user_id TEXT,stage TEXT,ts TEXT);
-INSERT INTO funnel VALUES(1,'A','view','09:00'),(2,'A','cart','09:05'),(3,'A','purchase','09:10'),(4,'B','purchase','08:00'),(5,'B','view','09:00'),(6,'B','cart','09:05'),(7,'C','view','09:00');
+INSERT INTO funnel VALUES(1,'A','view','2026-01-01 09:00:00'),(2,'A','cart','2026-01-01 09:05:00'),(3,'A','purchase','2026-01-01 09:10:00'),(4,'B','purchase','2026-01-01 08:00:00'),(5,'B','view','2026-01-01 09:00:00'),(6,'B','cart','2026-01-01 09:05:00'),(7,'C','view','2026-01-01 09:00:00');
 CREATE TABLE customers(customer_id TEXT PRIMARY KEY);
 INSERT INTO customers VALUES('A'),('B'),('C');
 CREATE TABLE required_products(product_id INTEGER PRIMARY KEY);
@@ -38,11 +38,11 @@ WITH r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY updated_
 
 -- 2. Gaps and islands: consecutive dates
 -- Expected: A: Jan 1–3 length 3, Jan 5 length 1; B: Jan 1 length 1, Jan 3–4 length 2.
-WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT *,DATE(day,'-'||rn||' days') AS island FROM r) SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM g GROUP BY user_id,island ORDER BY user_id,start_day;
+WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT *,DATE(day,'-'||rn||' days') AS island FROM r) SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM g GROUP BY user_id,island ORDER BY user_id,start_day;
 
 -- 3. Longest streak
 -- Expected: A length 3; B length 2.
-WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM r GROUP BY user_id,DATE(day,'-'||rn||' days')),w AS (SELECT *,DENSE_RANK() OVER(PARTITION BY user_id ORDER BY streak DESC) AS pos FROM g) SELECT * FROM w WHERE pos=1 ORDER BY user_id;
+WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM r GROUP BY user_id,DATE(day,'-'||rn||' days')),w AS (SELECT *,DENSE_RANK() OVER(PARTITION BY user_id ORDER BY streak DESC) AS pos FROM g) SELECT * FROM w WHERE pos=1 ORDER BY user_id;
 
 -- 4. Change-based islands
 -- Expected: on: 1–2; off: 3; on: 4; NULL: 5–6.
@@ -50,7 +50,7 @@ WITH p AS (SELECT *,LAG(status) OVER(ORDER BY id) AS prev,ROW_NUMBER() OVER(ORDE
 
 -- 5. Sessionisation
 -- Expected: A session 1: 09:00–09:30 (2); session 2: 10:01–10:05 (2). B session 1 (1).
-WITH p AS (SELECT *,LAG(ts) OVER(PARTITION BY user_id ORDER BY ts,event_id) AS prev FROM clicks),b AS (SELECT *,CASE WHEN prev IS NULL OR CAST(STRFTIME('%s',ts) AS INTEGER)-CAST(STRFTIME('%s',prev) AS INTEGER)>1800 THEN 1 ELSE 0 END AS start_flag FROM p),g AS (SELECT *,SUM(start_flag) OVER(PARTITION BY user_id ORDER BY ts,event_id ROWS UNBOUNDED PRECEDING) AS session_id FROM b) SELECT user_id,session_id,MIN(ts),MAX(ts),COUNT(*) FROM g GROUP BY user_id,session_id ORDER BY user_id,session_id;
+WITH p AS (SELECT *,LAG(ts) OVER(PARTITION BY user_id ORDER BY ts,event_id) AS prev FROM clicks WHERE user_id IS NOT NULL AND DATETIME(ts) IS NOT NULL),b AS (SELECT *,CASE WHEN prev IS NULL OR CAST(STRFTIME('%s',ts) AS INTEGER)-CAST(STRFTIME('%s',prev) AS INTEGER)>1800 THEN 1 ELSE 0 END AS start_flag FROM p),g AS (SELECT *,SUM(start_flag) OVER(PARTITION BY user_id ORDER BY ts,event_id ROWS UNBOUNDED PRECEDING) AS session_id FROM b) SELECT user_id,session_id,MIN(ts),MAX(ts),COUNT(*) FROM g GROUP BY user_id,session_id ORDER BY user_id,session_id;
 
 -- 6. Overlapping intervals
 -- Expected: Pairs (1,2), (2,3).
@@ -65,16 +65,17 @@ WITH p AS (SELECT *,MAX(end_ts) OVER(PARTITION BY room ORDER BY start_ts,end_ts,
 WITH delta AS (SELECT room,start_ts AS ts,1 AS n FROM bookings WHERE start_ts<end_ts UNION ALL SELECT room,end_ts,-1 FROM bookings WHERE start_ts<end_ts),d AS (SELECT room,ts,SUM(n) AS change FROM delta GROUP BY room,ts),w AS (SELECT *,SUM(change) OVER(PARTITION BY room ORDER BY ts ROWS UNBOUNDED PRECEDING) AS active FROM d) SELECT room,MAX(active) AS peak FROM w GROUP BY room;
 
 -- 9. Day-N cohort retention
+-- Assume complete observation through Jan 5 inclusive; first recorded activity is not necessarily acquisition.
 -- Expected: Jan 1 cohort of 2: D0 100%, D1 50%, D2 100%, D3 50%.
-WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events),c AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id),n(k) AS (VALUES(0),(1),(2),(3)),eligible AS (SELECT c.*,k,DATE(first_day,'+'||k||' days') AS target FROM c CROSS JOIN n WHERE DATE(first_day,'+'||k||' days')<='2026-01-05') SELECT first_day,k,COUNT(*) AS cohort_size,COUNT(a.user_id) AS retained,100.0*COUNT(a.user_id)/COUNT(*) AS pct FROM eligible e LEFT JOIN a ON a.user_id=e.user_id AND a.day=e.target GROUP BY first_day,k ORDER BY first_day,k;
+WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),c AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id),n(k) AS (VALUES(0),(1),(2),(3)),eligible AS (SELECT c.*,k,DATE(first_day,'+'||k||' days') AS target FROM c CROSS JOIN n WHERE DATE(first_day,'+'||k||' days')<='2026-01-05') SELECT first_day,k,COUNT(*) AS cohort_size,COUNT(a.user_id) AS retained,100.0*COUNT(a.user_id)/COUNT(*) AS pct FROM eligible e LEFT JOIN a ON a.user_id=e.user_id AND a.day=e.target GROUP BY first_day,k ORDER BY first_day,k;
 
 -- 10. New versus returning users
 -- Expected: Jan 1 new 2 returning 0; Jan 3 new 0 returning 2.
-WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events),f AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id) SELECT a.day,SUM(CASE WHEN a.day=f.first_day THEN 1 ELSE 0 END) AS new_users,SUM(CASE WHEN a.day>f.first_day THEN 1 ELSE 0 END) AS returning_users FROM a JOIN f USING(user_id) GROUP BY a.day ORDER BY a.day;
+WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),f AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id) SELECT a.day,SUM(CASE WHEN a.day=f.first_day THEN 1 ELSE 0 END) AS new_users,SUM(CASE WHEN a.day>f.first_day THEN 1 ELSE 0 END) AS returning_users FROM a JOIN f USING(user_id) GROUP BY a.day ORDER BY a.day;
 
 -- 11. Ordered conversion funnel
 -- Expected: Viewed 3, carted 2, purchased 1, overall 33.33%.
-WITH v AS (SELECT user_id,MIN(ts) AS view_ts FROM funnel WHERE stage='view' GROUP BY user_id),c AS (SELECT v.*,MIN(f.ts) AS cart_ts FROM v LEFT JOIN funnel f ON f.user_id=v.user_id AND f.stage='cart' AND f.ts>v.view_ts GROUP BY v.user_id,v.view_ts),p AS (SELECT c.*,MIN(f.ts) AS buy_ts FROM c LEFT JOIN funnel f ON f.user_id=c.user_id AND f.stage='purchase' AND f.ts>c.cart_ts GROUP BY c.user_id,c.view_ts,c.cart_ts) SELECT COUNT(*) AS viewed,COUNT(cart_ts) AS carted,COUNT(buy_ts) AS purchased,100.0*COUNT(buy_ts)/NULLIF(COUNT(*),0) AS overall_pct FROM p;
+WITH v AS (SELECT user_id,MIN(ts) AS view_ts FROM funnel WHERE stage='view' AND user_id IS NOT NULL AND DATETIME(ts) IS NOT NULL GROUP BY user_id),c AS (SELECT v.*,MIN(f.ts) AS cart_ts FROM v LEFT JOIN funnel f ON f.user_id=v.user_id AND f.stage='cart' AND DATETIME(f.ts) IS NOT NULL AND f.ts>v.view_ts GROUP BY v.user_id,v.view_ts),p AS (SELECT c.*,MIN(f.ts) AS buy_ts FROM c LEFT JOIN funnel f ON f.user_id=c.user_id AND f.stage='purchase' AND DATETIME(f.ts) IS NOT NULL AND f.ts>c.cart_ts GROUP BY c.user_id,c.view_ts,c.cart_ts) SELECT COUNT(*) AS viewed,COUNT(cart_ts) AS carted,COUNT(buy_ts) AS purchased,100.0*COUNT(buy_ts)/NULLIF(COUNT(*),0) AS overall_pct FROM p;
 
 -- 12. Relational division: purchased every required product
 -- Expected: Only A.
@@ -89,6 +90,8 @@ WITH s AS (SELECT id,amount,COUNT(*) AS n FROM source_rows GROUP BY id,amount),t
 WITH RECURSIVE tree(id,name,depth,path) AS (SELECT id,name,0,PRINTF('/%d/',id) FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id,e.name,t.depth+1,t.path||e.id||'/' FROM tree t JOIN employees e ON e.manager_id=t.id WHERE INSTR(t.path,PRINTF('/%d/',e.id))=0 AND t.depth<100) SELECT * FROM tree ORDER BY path;
 
 -- 15. Pivot and unpivot
+-- Separate pivot output: A 2,1; B 1,0.
+SELECT customer_id,SUM(CASE WHEN product_id=1 THEN 1 ELSE 0 END) AS p1,SUM(CASE WHEN product_id=2 THEN 1 ELSE 0 END) AS p2 FROM purchases GROUP BY customer_id ORDER BY customer_id;
 -- Expected: A: 2,1; B: 1,0.
 WITH p AS (SELECT customer_id,SUM(CASE WHEN product_id=1 THEN 1 ELSE 0 END) AS p1,SUM(CASE WHEN product_id=2 THEN 1 ELSE 0 END) AS p2 FROM purchases GROUP BY customer_id) SELECT customer_id,1 AS product_id,p1 AS qty FROM p UNION ALL SELECT customer_id,2,p2 FROM p ORDER BY customer_id,product_id;
 
@@ -96,11 +99,15 @@ WITH p AS (SELECT customer_id,SUM(CASE WHEN product_id=1 THEN 1 ELSE 0 END) AS p
 -- Expected: Median 100.
 WITH r AS (SELECT amount,ROW_NUMBER() OVER(ORDER BY amount,id) AS rn,COUNT(*) OVER() AS n FROM source_rows WHERE amount IS NOT NULL) SELECT AVG(amount) AS median FROM r WHERE rn IN ((n+1)/2,(n+2)/2);
 
+-- Tied-mode supplement: 100 and 200, frequency 2 each.
+WITH input(v) AS (VALUES(100),(100),(200),(200),(300),(NULL)),f AS (SELECT v,COUNT(*) AS frequency FROM input WHERE v IS NOT NULL GROUP BY v),r AS (SELECT *,DENSE_RANK() OVER(ORDER BY frequency DESC) AS pos FROM f) SELECT v,frequency FROM r WHERE pos=1 ORDER BY v;
+
 -- 17. Pareto and cumulative contribution
 -- Expected: Products 1 and 2 (60%, 85%).
 WITH r AS (SELECT *,SUM(revenue) OVER(ORDER BY revenue DESC,product_id ROWS UNBOUNDED PRECEDING) AS running,SUM(revenue) OVER() AS total FROM product_revenue) SELECT *,ROUND(100.0*running/NULLIF(total,0),2) AS share FROM r WHERE total>0 AND 1.0*(running-revenue)/total<0.8 ORDER BY revenue DESC,product_id;
 
 -- 18. Running balance and threshold crossing
+-- Opening balance assumed zero.
 -- Expected: IDs 2 and 4.
 WITH b AS (SELECT *,SUM(amount) OVER(ORDER BY id ROWS UNBOUNDED PRECEDING) AS balance FROM ledger),p AS (SELECT *,LAG(balance,1,0) OVER(ORDER BY id) AS prev FROM b) SELECT id,balance FROM p WHERE prev<100 AND balance>=100 ORDER BY id;
 
