@@ -1,0 +1,9 @@
+# Chapter 04 audit — 2026-11-30
+Status: transcript reviewed; correction and runtime checks pending.
+Source: user library Pasted text(5).txt, full untimed Lecture 4 transcript. All six Chapter-04 resources reopened. Sections 1–3 cover CSV/Excel import, SQL Server wizard, inferred types, keys and NULL handling; 4–11 cover SELECT, WHERE, AND/OR, IN/NOT IN; 12–19 cover LIKE, wildcard positions, substrings, vowel and consonant endpoints; 20–22 cover built-in functions and aggregate functions; 23–26 consolidate practice and revision. 26 numbered sections, 3 Mermaid diagrams, 118 flashcards and 96 checklist items. HTML arrays match Markdown after entity normalization. All 12 CSV records match SQL INSERT values exactly, including leading-zero phone numbers. Dataset explicitly synthetic; original classroom CSV and screen demonstrations not independently available. Static review only, no SQL or browser execution.
+
+## Findings and release checks
+- Replace one illustrative Durgesh occurrence in Notes.md and adapt substring example to approved full name Mulik Shrikant Dattatray, e.g. Shrikant or hri. Preserve substring learning goal and classroom attribution.
+- Retain technical corrections: AND/OR determined by predicate logic, not number of columns; percent wildcard and underscore positions; SQL Server bracket LIKE versus SQLite GLOB; GLOB two-end pattern requires at least two characters, SUBSTR handles one-character names; negating vowel-vowel does not imply consonant-consonant; NULL handling and import validation. 
+- Test CSV import with header handling and TEXT phone numbers, all query outputs, empty/NULL/single-character endpoint cases, statistics supplements and interactive controls. Verify source classroom CSV if obtainable; do not claim synthetic data reproduces exact classroom outputs.
+No original learning resources or learner credits changed. Only audit report added.
