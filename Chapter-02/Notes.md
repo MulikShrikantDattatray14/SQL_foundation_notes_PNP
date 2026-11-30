@@ -47,7 +47,7 @@ SELECT 'Mulik Shrikant Dattatray';
 SELECT LENGTH('Mulik Shrikant Dattatray') AS name_length;
 ```
 
-Output: 23.
+Output: 24.
 
 > **Quick revision**
 > - Data type describes the kind of value being represented.
@@ -107,14 +107,14 @@ Use fixed-length types where the format really is fixed. For international phone
 
 VARCHAR(n) is a traditional variable-length character field with a declared maximum length. Example: employee_name VARCHAR(30).
 
-If we store Mulik Shrikant Dattatray, the actual content contains 23 characters, with seven positions remaining within the declared limit. VARCHAR generally does not pad to the maximum length. In the original classroom VARCHAR(20) example, a 16-character name stores 16 characters rather than 20. The adapted full name exceeds a traditional 20-character limit. There can be additional length metadata.
+If we store Mulik Shrikant Dattatray, the actual content contains 24 characters, with six positions remaining within the declared limit. VARCHAR generally does not pad to the maximum length. In the original classroom VARCHAR(20) example, a 16-character name stores 16 characters rather than 20. The adapted full name exceeds a traditional 20-character limit. There can be additional length metadata.
 
 ### 3.2 Understanding variable-length storage
 
 The cinema-hall analogy from the lecture (17:55–18:42): a hall can accommodate 20 people but only 13 arrive, leaving seven unused seats. The instructor imagines removing the seven unused chairs before arrival. A fixed-length arrangement reserves the full conceptual capacity; a variable-length arrangement represents the occupied portion. This is a conceptual analogy, not a literal description of physical database allocation.
 
 ```text
-CHAR(30):    Mulik Shrikant Dattatray·······
+CHAR(30):    Mulik Shrikant Dattatray······
 VARCHAR(30): Mulik Shrikant Dattatray
 ```
 
@@ -1396,7 +1396,7 @@ References for SQLite-specific additions and clarifications: [Data types](https:
 
 ## Lecture 14 supplement — Text length and date arithmetic
 
-LENGTH is scalar: it measures each text value, unlike COUNT which counts rows or non-NULL values. SQLite LENGTH('Mulik Shrikant Dattatray') = 23 and LENGTH('Shrikant ') = 9, including the trailing space. SQL Server LEN excludes trailing spaces (LEN('Shrikant ') = 8); the substring itself has not lost its space. SQLite SUBSTR('Mulik Shrikant Dattatray',7,9) returns 'Shrikant ', while SUBSTR('Mulik Shrikant Dattatray',7,8) returns 'Shrikant'. LENGTH(NULL) is NULL. For TEXT, LENGTH counts Unicode code points before the first NUL, not bytes.
+LENGTH is scalar: it measures each text value, unlike COUNT which counts rows or non-NULL values. SQLite LENGTH('Mulik Shrikant Dattatray') = 24 and LENGTH('Shrikant ') = 9, including the trailing space. SQL Server LEN excludes trailing spaces (LEN('Shrikant ') = 8); the substring itself has not lost its space. SQLite SUBSTR('Mulik Shrikant Dattatray',7,9) returns 'Shrikant ', while SUBSTR('Mulik Shrikant Dattatray',7,8) returns 'Shrikant'. LENGTH(NULL) is NULL. For TEXT, LENGTH counts Unicode code points before the first NUL, not bytes.
 
 SQL Server DATEADD(day,-8,'2023-01-01') corresponds to SQLite DATE('2023-01-01','-8 days'), returning 2022-12-24. Positive modifiers add, negative subtract. DATE('2023-01-01','+1 month') returns 2023-02-01; DATETIME('2023-01-01','+2 hours') returns 2023-01-01 02:00:00. Month-end ambiguity needs an explicit business policy. SQLite date/time functions use supported time-value formats; CAST AS DATE is not a date parser. DATE(CURRENT_TIMESTAMP) extracts the UTC date. DATETIME('2023-01-01') supplies midnight (00:00:00), not the unknown actual event time. CURRENT_TIMESTAMP and UTC are already explained above.
 
