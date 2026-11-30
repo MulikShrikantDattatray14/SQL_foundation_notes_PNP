@@ -1,0 +1,31 @@
+name: SQL practice engine tests
+'on':
+  push:
+    branches: [website-development]
+    paths:
+      - 'portal/sql-worker.js'
+      - 'portal/data/practice/**'
+      - 'portal/practice-workspace.js'
+      - 'tests/sql-worker.test.cjs'
+      - '.github/workflows/sql-practice-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned SQL.js
+        run: npm install --no-save --no-package-lock --ignore-scripts sql.js@1.13.0
+      - name: Check JavaScript syntax
+        run: |
+          node --check portal/sql-worker.js
+          node --check portal/practice-workspace.js
+          node --check portal/practice.js
+      - name: Test actual worker SQL against WASM
+        run: node tests/sql-worker.test.cjs
