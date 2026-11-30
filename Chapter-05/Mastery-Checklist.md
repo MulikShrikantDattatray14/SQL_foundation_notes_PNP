@@ -75,7 +75,7 @@ Mark concepts only after explaining and practising independently.
 
 - [ ] How do you concatenate 1 and 2 then return an integer in SQLite?
 - [ ] Does SQLite have a standard built-in REVERSE?
-- [ ] What is REVERSE('Durgesh') in SQL Server?
+- [ ] What is REVERSE('Mulik Shrikant Dattatray') in SQL Server?
 
 
 ## Advanced NULL handling supplement
