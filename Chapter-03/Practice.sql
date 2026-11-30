@@ -8,10 +8,12 @@ CREATE TABLE students (
 );
 -- Explicit columns may be in a different order from the table.
 INSERT INTO students (name, subject, student_id, age)
-VALUES ('Durgesh', 'Data Analytics', 'ABC1001', 25);
+VALUES ('Mulik Shrikant Dattatray', 'Data Analytics', 'ABC1001', 25);
 -- Duplicate is allowed in this unconstrained table.
+-- Consolidated fixture: two identical rows plus three other records = five.
+-- Independent classroom demonstration in Notes.md section 6 uses three identical rows.
 INSERT INTO students (name, subject, student_id, age)
-VALUES ('Durgesh', 'Data Analytics', 'ABC1001', 25);
+VALUES ('Mulik Shrikant Dattatray', 'Data Analytics', 'ABC1001', 25);
 -- Positional multi-row INSERT follows table order.
 INSERT INTO students VALUES
     ('Abhishek', 'Data Analytics', 26, 'ABC1002'),
