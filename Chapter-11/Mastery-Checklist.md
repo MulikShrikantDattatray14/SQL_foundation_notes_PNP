@@ -45,7 +45,7 @@ Mark a checkpoint only after explaining the answer and demonstrating the concept
 - [ ] Does UNION eliminate duplicates within a branch too?
 - [ ] Does UNION delete original records?
 - [ ] Does UNION compare only the first column?
-- [ ] Two Durgesh rows with different ages: UNION on name and age?
+- [ ] Two Mulik Shrikant Dattatray rows with different ages: UNION on name and age?
 - [ ] Does projecting name alone change duplicate behavior?
 - [ ] Does UNION enforce a composite primary key?
 - [ ] Is UNION a universal business deduplication method?
