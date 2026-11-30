@@ -1,0 +1,46 @@
+{
+  "id": "BC-01-007",
+  "version": 1,
+  "provenance": "Source-reviewed independent synthetic SQLite adaptation; archive 8b453dd21d0f4007d460b89f08dd610a71527318; alias BC-08-010 blob 1eb487b7556c19a2e6cb56fe71cfb69121c5b218. Not original dataset. Synthetic rows.",
+  "task": "Return every CITY attribute for uppercase JPN country code; any order.",
+  "schema": "CITY(ID INTEGER, NAME TEXT, COUNTRYCODE TEXT, DISTRICT TEXT, POPULATION INTEGER)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": false,
+  "columns": [
+    "ID",
+    "NAME",
+    "COUNTRYCODE",
+    "DISTRICT",
+    "POPULATION"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE CITY(ID INTEGER, NAME TEXT, COUNTRYCODE TEXT, DISTRICT TEXT, POPULATION INTEGER); INSERT INTO CITY VALUES (4,'Nara','JPN','Nara',350000),(2,'Lyon','FRA','Rhone',500000),(7,'Kobe','JPN','Hyogo',1500000);",
+      "expected": [
+        [
+          4,
+          "Nara",
+          "JPN",
+          "Nara",
+          350000
+        ],
+        [
+          7,
+          "Kobe",
+          "JPN",
+          "Hyogo",
+          1500000
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE CITY(ID INTEGER, NAME TEXT, COUNTRYCODE TEXT, DISTRICT TEXT, POPULATION INTEGER); INSERT INTO CITY VALUES (1,'Oslo','NOR','Oslo',700000);",
+      "expected": []
+    }
+  ],
+  "hint": "Filter country code, not city name.",
+  "solution": "SELECT * FROM CITY WHERE COUNTRYCODE='JPN';",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer."
+}
