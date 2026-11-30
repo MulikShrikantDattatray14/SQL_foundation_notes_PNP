@@ -295,7 +295,7 @@ The second-position example matches Aarav, Gabriel, David, Sarah, Daniel. Sarah 
 
 ## 15. Substrings and LIKE
 
-A substring is a contiguous part of a string, e.g. urg in Durgesh.
+A substring is a contiguous part of a string, e.g. `hri` in `Mulik Shrikant Dattatray`. This is an adapted classroom illustration: `hri` occurs at positions 8–10 (one-based), so SQLite `SUBSTR('Mulik Shrikant Dattatray', 8, 3)` returns `hri`. The characters must be adjacent and in the same order.
 
 ```sql
 SELECT * FROM customers WHERE first_name LIKE '%ab%';
