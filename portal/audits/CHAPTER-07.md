@@ -1,0 +1,10 @@
+# Chapter 07 audit — 2026-11-30
+Status: transcript reviewed; corrections and runtime checks pending.
+Source: user library Pasted text(8).txt, untimed Lecture 7 transcript. All five Chapter-07 resources reopened. Sections 1–24 represent the five classroom questions, schema previews, cardinality, multi-table joins, same-country supplier filtering, DISTINCT, chained joins, HAVING and dynamic six-month date discussion. 24 numbered sections, two Mermaid diagrams, 102 flashcards and 71 checklist items; HTML arrays match Markdown after entity decoding. Seven advanced JOIN patterns separately labelled. Practice script statically reviewed, not executed.
+
+## Findings and release checks
+- Replace illustrative Durgesh variants in Notes.md (3), Practice.sql (1), Flashcards.html (1). Maintain separate first/last name fields and matching outputs; document chosen split and preserve customer IDs and relationships.
+- Introductory four-customer example differs from full six-customer fixture; label independent contexts and verify displayed outputs. Full fixture expected Q1 IDs 2,6; Q2 counts 4,3,2,1; Q3 brand line counts Amul 4, BB Royal 1, Fresho 1; Q4 supplier distinct order counts 4,3,2; Q5 IDs 1,5, checked by inspection only.
+- Preserve distinction between line counts, units and distinct orders; same-country supplier association does not prove actual fulfillment. Prefer clarifying fulfilled_orders alias to reflect association unless actual fulfillment is verified. Preserve correct join path, COUNT DISTINCT rationale, date boundaries and LEFT JOIN predicate semantics.
+- Supplement self-join Practice.sql comment incorrectly predicts Karan and Rahul; only Karan earns more than his manager in supplied fixture. Correct expected output after runtime verification.
+- Original classroom e-commerce dataset, exact onscreen SQL, announced assignment and prior JOIN instruction not independently available. Do not claim exact classroom outputs or assignment completeness. Test all SQL, date month-end cases, fanout, NULL and browser demonstrations. No original resources or learner credits changed; only audit report added.
