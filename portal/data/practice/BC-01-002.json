@@ -1,0 +1,58 @@
+{
+  "id": "BC-01-002",
+  "version": 1,
+  "provenance": "Source-reviewed independent synthetic SQLite adaptation; archived blob 763532394ecb9fc40b0589f5e2e11aea7115ab2e. Not original dataset.",
+  "task": "Return employee_id and bonus for every employee, ascending by employee_id. Award full salary for odd IDs with names not starting with M; otherwise zero. Pilot uses SQLite default ASCII case-insensitive LIKE.",
+  "schema": "Employees(employee_id INTEGER PRIMARY KEY, name TEXT, salary INTEGER)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "employee_id",
+    "bonus"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Employees(employee_id INTEGER PRIMARY KEY, name TEXT, salary INTEGER); INSERT INTO Employees VALUES (5,'Ada',900),(2,'Bob',500),(3,'Mira',700),(7,'maya',600);",
+      "expected": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          5,
+          900
+        ],
+        [
+          7,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE Employees(employee_id INTEGER PRIMARY KEY, name TEXT, salary INTEGER); INSERT INTO Employees VALUES (1,NULL,300),(4,'Eva',900),(9,'Zara',0);",
+      "expected": [
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          9,
+          0
+        ]
+      ]
+    }
+  ],
+  "hint": "Use CASE rather than filtering employees out.",
+  "solution": "SELECT employee_id, CASE WHEN employee_id%2<>0 AND name NOT LIKE 'M%' THEN salary ELSE 0 END AS bonus FROM Employees ORDER BY employee_id;",
+  "solutionProvenance": "Adapted reference query for synthetic fixtures; not a verified official answer."
+}
