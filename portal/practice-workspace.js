@@ -18,7 +18,7 @@ function renderTable(target,columns,rows){
  const body=create('tbody');for(const row of rows){const tr=create('tr');for(const v of row)tr.append(create('td',v===null?'NULL':typeof v==='string'?JSON.stringify(v):String(v)));body.append(tr);}table.append(body);wrap.append(table);target.append(wrap);if(!rows.length)target.append(create('p','0 rows'));
 }
 window.openPracticeWorkspace=async id=>{
- const target=el('practice-workspace');if(id!=='PNP-P001')return;
+ const target=el('practice-workspace');if(!['PNP-P001','BC-01-011'].includes(id))return;
  try{
   const res=await fetch('portal/data/practice/'+encodeURIComponent(id)+'.json');if(!res.ok)throw Error('Fixture unavailable');
   const p=await res.json();if(p.id!==id||p.version!==1||!p.fixtures.length)throw Error('Invalid fixture');
