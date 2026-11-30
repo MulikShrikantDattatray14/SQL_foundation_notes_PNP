@@ -41,11 +41,11 @@ SQL Server string concatenation using + is not SQLite string concatenation. Use 
 | Customer ID | Name |
 |---:|---|
 | 1 | Abhimanyu |
-| 2 | Durgesh |
+| 2 | Mulik Shrikant |
 | 3 | Rahul |
 | 4 | Priya |
 
-Illustrative introductory orders: 101 and 102 for customer 1, 103 for customer 3, 104 for customer 4. INNER JOIN yields four rows; LEFT JOIN yields five including Durgesh with NULL order columns. Two rows for customer 1 represent different orders. The instructor informally calls this a cross join; technically it is one-to-many expansion, not an unrestricted CROSS JOIN.
+Independent four-customer illustration (not the full six-customer Practice.sql fixture). Customer 2 uses first_name = 'Mulik Shrikant' and last_name = 'Dattatray' in the full fixture. Illustrative introductory orders: 101 and 102 for customer 1, 103 for customer 3, 104 for customer 4. INNER JOIN yields four rows; LEFT JOIN yields five including Mulik Shrikant with NULL order columns. Two rows for customer 1 represent different orders. The instructor informally calls this a cross join; technically it is one-to-many expansion, not an unrestricted CROSS JOIN.
 
 DISTINCT removes duplicate combinations of selected expressions, not duplicates of only the first selected column. SELECT DISTINCT C.customer_id,C.first_name returns one combination per matching customer in a unique-customer schema; adding O.order_id retains separate transactions. Identify the intended grain before removing duplicates.
 
@@ -62,7 +62,7 @@ LEFT JOIN orders O ON C.customer_id=O.customer_id
 WHERE O.order_id IS NULL;
 ```
 
-The lecture checks O.customer_id IS NULL; it is also valid for this equality join. Checking a non-null order primary key is a clear general pattern. LEFT JOIN retains the customer without orders, then WHERE isolates unmatched rows. The introductory example returns Durgesh (2). INNER JOIN cannot preserve unmatched customers. FULL OUTER JOIN can solve this with additional side checks, but LEFT JOIN is simpler. The instructor reports two unmatched IDs in the classroom dataset; their exact IDs are not reliably transcribed. Names are not unique identifiers. DISTINCT is unnecessary for the unmatched rows when customers have a unique ID.
+The lecture checks O.customer_id IS NULL; it is also valid for this equality join. Checking a non-null order primary key is a clear general pattern. LEFT JOIN retains the customer without orders, then WHERE isolates unmatched rows. The introductory example returns Mulik Shrikant (2). INNER JOIN cannot preserve unmatched customers. FULL OUTER JOIN can solve this with additional side checks, but LEFT JOIN is simpler. The instructor reports two unmatched IDs in the classroom dataset; their exact IDs are not reliably transcribed. Names are not unique identifiers. DISTINCT is unnecessary for the unmatched rows when customers have a unique ID.
 
 Supplementary alternative:
 ```sql
@@ -172,7 +172,7 @@ One row per brand becomes one row per brand-product combination. Top ten product
 The intended question is interpreted as orders involving a supplier whose country equals the customer's country. Classroom discussion begins with an incorrect suggestion to join customers and suppliers directly by country, then joins through the purchase relationship. The precise on-screen join path is unavailable. In our model the path is customers → orders → orderdetails → products → suppliers (five tables).
 
 ```sql
-SELECT S.supplier_id,S.country,COUNT(DISTINCT O.order_id) AS fulfilled_orders
+SELECT S.supplier_id,S.country,COUNT(DISTINCT O.order_id) AS associated_orders
 FROM customers C
 JOIN orders O ON C.customer_id=O.customer_id
 JOIN orderdetails OD ON O.order_id=OD.order_id
@@ -180,7 +180,7 @@ JOIN products P ON OD.product_id=P.product_id
 JOIN suppliers S ON P.supplier_id=S.supplier_id
 WHERE C.country=S.country
 GROUP BY S.supplier_id,S.country
-ORDER BY fulfilled_orders DESC,S.supplier_id;
+ORDER BY associated_orders DESC,S.supplier_id;
 ```
 
 This counts distinct orders per supplier-country group, not individual product lines. If supplier is directly stored in orderdetails in a different schema, products may not be required. If fulfillment status is required, a verified fulfillment status field must also be filtered; supplier association alone does not establish delivery completion. The lecture does not provide such a field. A mixed-country order may qualify for one supplier and not another; an order may count for more than one supplier. For a global count of qualifying orders, use COUNT(DISTINCT O.order_id) without supplier grouping. The classroom reports India supplier 5 with 384 and supplier 4 with 344 orders; those are unverified classroom figures.
@@ -341,7 +341,7 @@ Use separate aliases for roles of the same table. LEFT JOIN preserves employees 
 ```sql
 WITH e(id,name,manager,salary) AS (VALUES(1,'Amit',NULL,150000),(2,'Rahul',1,90000),(3,'Priya',1,100000),(4,'Neha',2,60000),(5,'Karan',2,95000)) SELECT a.name,b.name FROM e a JOIN e b ON a.manager=b.id WHERE a.salary>b.salary;
 ```
-Expected: Karan, Rahul.
+Expected: one row (Karan, Rahul), where Karan is the employee and Rahul is his manager; only Karan earns more than his manager.
 
 ### Unique pairs and market basket
 Deduplicate order-product grain before self joining on order_id and product_id inequality. Count distinct shared orders, not raw line pairs.
