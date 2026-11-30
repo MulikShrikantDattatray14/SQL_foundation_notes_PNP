@@ -591,7 +591,7 @@ WITH e(id,name,manager,salary) AS (VALUES(1,'Amit',NULL,150000),(2,'Rahul',1,900
 <details>
 <summary>84. Predict Self joins fixture output.</summary>
 
-Karan, Rahul.
+One row (Karan, Rahul): employee Karan, manager Rahul; only Karan earns more than his manager.
 
 </details>
 
