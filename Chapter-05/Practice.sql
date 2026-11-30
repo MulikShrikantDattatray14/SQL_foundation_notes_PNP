@@ -12,8 +12,8 @@ INSERT INTO hackers VALUES
 SELECT * FROM hackers;
 PRAGMA table_info(hackers);
 SELECT COUNT(*) FROM hackers;
-SELECT TRIM('   Durgesh    '), LTRIM('   Durgesh    '), RTRIM('   Durgesh    ');
-SELECT '  Durgesh  ' = 'Durgesh', TRIM('  Durgesh  ') = 'Durgesh';
+SELECT TRIM('   Mulik Shrikant Dattatray    '), LTRIM('   Mulik Shrikant Dattatray    '), RTRIM('   Mulik Shrikant Dattatray    ');
+SELECT '  Mulik Shrikant Dattatray  ' = 'Mulik Shrikant Dattatray', TRIM('  Mulik Shrikant Dattatray  ') = 'Mulik Shrikant Dattatray';
 SELECT UPPER('Abhimanyu'), LOWER('Abhimanyu') AS small_case, LOWER(TRIM('   INDIA   '));
 SELECT name AS original_name, UPPER(name) AS capital_name, LOWER(name) AS small_case FROM hackers;
 SELECT * FROM hackers WHERE LOWER(country) = 'india';
@@ -35,8 +35,8 @@ SELECT customer_id, COALESCE(primary_phone,alternate_phone,'Not Available') AS c
 SELECT 7 % 2, 30 % 4, 8 % 2;
 -- Expected IDs 4,6,8.
 SELECT * FROM hackers WHERE name LIKE '%aa%' AND id % 2 = 0;
-SELECT SUBSTR('Durgesh123',1,7), SUBSTR('Durgesh123',8,1), SUBSTR('Durgesh123',-3);
-SELECT INSTR('Durgesh123','1'), INSTR('Durgesh123','9'), INSTR('Data Engineering','Engineering');
+SELECT SUBSTR('Mulik Shrikant Dattatray123',1,24), SUBSTR('Mulik Shrikant Dattatray123',25,1), SUBSTR('Mulik Shrikant Dattatray123',-3);
+SELECT INSTR('Mulik Shrikant Dattatray123','1'), INSTR('Mulik Shrikant Dattatray123','9'), INSTR('Data Engineering','Engineering');
 -- Suffix-removal solution: expected IDs 1,3,4,7,8.
 WITH cleaned AS (
  SELECT *, TRIM(RTRIM(TRIM(name),'0123456789')) AS clean_name FROM hackers
@@ -60,7 +60,7 @@ SELECT * FROM cleaned WHERE LOWER(SUBSTR(clean_name,-1,1)) IN ('a','e','i','o','
 
 -- Lecture 14 supplement
 SELECT CAST(1 AS TEXT)||CAST(2 AS TEXT),CAST(CAST(1 AS TEXT)||CAST(2 AS TEXT) AS INTEGER),1+2;
-WITH RECURSIVE rev(rest,result) AS (SELECT 'Durgesh','' UNION ALL SELECT SUBSTR(rest,2),SUBSTR(rest,1,1)||result FROM rev WHERE LENGTH(rest)>0)
+WITH RECURSIVE rev(rest,result) AS (SELECT 'Mulik Shrikant Dattatray','' UNION ALL SELECT SUBSTR(rest,2),SUBSTR(rest,1,1)||result FROM rev WHERE LENGTH(rest)>0)
 SELECT result FROM rev WHERE rest='';
 
 
