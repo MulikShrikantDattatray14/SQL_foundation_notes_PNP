@@ -1,0 +1,52 @@
+{
+  "id": "PNP-P001",
+  "version": 1,
+  "provenance": "Independently authored SQLite adaptation of archived brand-directory exercise; not the original course dataset or official answer. Trimmed output follows archived learner interpretation; reference answer preserves raw spelling.",
+  "task": "Build an alphabetically sorted directory of distinct cleaned brand names. Exclude NULL and names that are empty after trimming spaces. Return one column named Brand.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY, Brand TEXT)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "Brand"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY, Brand TEXT); INSERT INTO Products VALUES(1,' Lotus '),(2,'Lotus'),(3,NULL),(4,''),(5,'   '),(6,'Amber'),(7,'Zephyr'),(8,'Amber');",
+      "expected": [
+        [
+          "Amber"
+        ],
+        [
+          "Lotus"
+        ],
+        [
+          "Zephyr"
+        ]
+      ]
+    },
+    {
+      "name": "Blank-only input",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY, Brand TEXT); INSERT INTO Products VALUES(1,NULL),(2,''),(3,'  ');",
+      "expected": []
+    },
+    {
+      "name": "Ordering and duplicates",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY, Brand TEXT); INSERT INTO Products VALUES(1,'Zinc'),(2,' Birch'),(3,'Birch '),(4,'Acorn');",
+      "expected": [
+        [
+          "Acorn"
+        ],
+        [
+          "Birch"
+        ],
+        [
+          "Zinc"
+        ]
+      ]
+    }
+  ],
+  "hint": "Clean the value before applying DISTINCT; filter blank cleaned values and sort the result.",
+  "solution": "SELECT DISTINCT TRIM(Brand) AS Brand\nFROM Products\nWHERE NULLIF(TRIM(Brand), '') IS NOT NULL\nORDER BY Brand;",
+  "solutionProvenance": "Independently authored SQLite adaptation, not official answer."
+}
