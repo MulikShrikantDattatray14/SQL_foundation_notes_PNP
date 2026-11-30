@@ -81,8 +81,8 @@ SELECT * FROM student_demo;
 
 
 -- Lecture 14 supplement
-SELECT LENGTH('Durgesh Yadav'), LENGTH('gesh '), LENGTH(NULL);
-SELECT QUOTE(SUBSTR('Durgesh Yadav',4,5)),LENGTH(SUBSTR('Durgesh Yadav',4,5));
+SELECT LENGTH('Mulik Shrikant Dattatray'), LENGTH('Shrikant '), LENGTH(NULL);
+SELECT QUOTE(SUBSTR('Mulik Shrikant Dattatray',7,9)),LENGTH(SUBSTR('Mulik Shrikant Dattatray',7,9));
 SELECT DATE('2023-01-01','-8 days'),DATE('2023-01-01','+1 month');
 SELECT DATETIME('2023-01-01','+2 hours'),DATETIME('2023-01-01'),DATE(CURRENT_TIMESTAMP);
 
