@@ -23,7 +23,7 @@ async function init(){
  el('practice-title').textContent=r.title;el('practice-status').textContent=id===r.id?'Question '+r.id:'Source alias '+id+' resolves to '+r.id;
  el('detail-meta').textContent=r.id+' · '+label(r.topic)+' · '+r.difficulty+' · '+r.provider;
  for(const s of groups.get(r.id)){const a=node('article');a.append(node('strong',s.id+' · '+s.provider),safeLink(s.sourceUrl,'Open original source'),node('p','Archived status (not personal progress): '+s.historicalStatus));el('source-links').append(a);}
- el('source-links').append(safeLink(repo+r.folderPath,'Open arranged question folder'));el('detail-view').hidden=false;
+ el('source-links').append(safeLink(repo+r.folderPath,'Open arranged question folder'));el('detail-view').hidden=false;window.openPracticeWorkspace(r.id);
  }else{
  const search=el('question-search'),topic=el('topic-filter'),difficulty=el('difficulty-filter'),provider=el('provider-filter');
  options(topic,topics,'All topics');options(difficulty,difficulties,'All difficulties');options(provider,providers,'All sources');
@@ -34,7 +34,7 @@ async function init(){
  for(const r of matches){const a=node('a');a.className='chapter-card practice-question';a.href=url(r.id);a.append(node('small',r.id+' · '+r.difficulty),node('strong',r.title),node('small',label(r.topic)+' · '+groups.get(r.id).map(s=>s.provider).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')));el('question-list').append(a);}
  const p=new URLSearchParams();for(const [k,v] of [['q',search.value],['topic',topic.value],['difficulty',difficulty.value],['provider',provider.value]])if(v)p.set(k,v);history.replaceState(null,'','practice.html'+(p.size?'?'+p:''));
  }
- search.addEventListener('input',render);for(const c of [topic,difficulty,provider])c.addEventListener('change',render);el('clear-filters').addEventListener('click',()=>{search.value=topic.value=difficulty.value=provider.value='';render();});el('practice-status').textContent='Browse the canonical practice catalog. Source metadata only; execution is a later phase.';el('catalog-view').hidden=false;render();
+ search.addEventListener('input',render);for(const c of [topic,difficulty,provider])c.addEventListener('change',render);el('clear-filters').addEventListener('click',()=>{search.value=topic.value=difficulty.value=provider.value='';render();});el('practice-status').textContent='Browse the canonical practice catalog. Pilot execution available for PNP-P001; other question fixtures are pending.';el('catalog-view').hidden=false;render();
  }
  for(const t of topics){const a=node('a',label(t)+' ('+canonical.filter(r=>r.topic===t).length+')');a.href='practice.html?topic='+encodeURIComponent(t);el('practice-topics').append(a);}
 }
