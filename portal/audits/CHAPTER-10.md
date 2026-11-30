@@ -1,0 +1,9 @@
+# Chapter 10 audit — 2026-11-30
+Status: transcript reviewed; corrections and runtime checks pending.
+Source: user library Pasted text(20261129-180443).txt, untimed Lecture 10. All five resources reopened. Sections 1–24 cover CASE syntax, name/email flags, multiple predicates, derived-table and conditional counts, monthly grouping, merchant pivot and student marks pivot, performance and deferred topics. 24 numbered sections, one Mermaid block, 135 flashcards, 97 checklist items, 14 supplementary topics. HTML cards 135, topics 97; normalized differences 0, 0. Static review only.
+
+## Findings and release checks
+- Replace one old illustrative-name occurrence each in Practice.sql and Flashcards.html; keep consonant initial, ID and classification outputs stable. No old-name match in Notes.md, Flashcards.md or Mastery-Checklist.md.
+- Preserve classroom figures 429 consonants and 97 vowels as reported, not reproduced. Synthetic fixture 5 vowels and 3 consonants; merchant 1 cash 250 and online 500; student 1001 Math 85; remaining synthetic values clearly labelled. Original datasets, PDF question source and exact screens unavailable; employer interview attributions unverified.
+- Preserve COUNT zero versus NULL distinction; AVG with ELSE 0 incorrect for single marks; SUM and MAX depend on intended grain. Test missing and repeated subjects, NULL names and amounts, empty inputs, month/year grouping, conditional FILTER and supplementary examples. Original spoken Python true/false example is muddled; notes use conventional Boolean labels, which is a technical normalization rather than verbatim reproduction.
+- ORDER BY CASE and PIVOT details deferred in lecture; supplemental topics explicitly separate. Browser and SQL execution tests pending. No original learning resources or learner credits modified.
