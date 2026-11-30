@@ -1,0 +1,41 @@
+{
+  "id": "BC-0A-004",
+  "version": 1,
+  "provenance": "Source-reviewed independent synthetic SQLite adaptation; archive 3fb69c2e889e17cdee9bfb021074c212b31108b3. Not original dataset. Only relevant Track columns included; original full Chinook count 213 is not tested.",
+  "task": "Return Name and UnitPrice for tracks priced strictly above 0.99, ordered by UnitPrice descending then Name ascending.",
+  "schema": "Track(TrackId INTEGER PRIMARY KEY, Name TEXT, UnitPrice REAL)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "Name",
+    "UnitPrice"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Track(TrackId INTEGER PRIMARY KEY, Name TEXT, UnitPrice REAL); INSERT INTO Track VALUES (1,'Echo',0.99),(2,'Willow',1.49),(3,'Birch',1.49),(4,'Dawn',2.49),(5,'Mist',0.5);",
+      "expected": [
+        [
+          "Dawn",
+          2.49
+        ],
+        [
+          "Birch",
+          1.49
+        ],
+        [
+          "Willow",
+          1.49
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE Track(TrackId INTEGER PRIMARY KEY, Name TEXT, UnitPrice REAL); INSERT INTO Track VALUES (1,'A',0.99),(2,'B',0.1),(3,'C',NULL);",
+      "expected": []
+    }
+  ],
+  "hint": "Exclude the exact boundary and break price ties by name.",
+  "solution": "SELECT Name,UnitPrice FROM Track WHERE UnitPrice>0.99 ORDER BY UnitPrice DESC,Name ASC;",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer."
+}
