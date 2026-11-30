@@ -1,0 +1,8 @@
+# Chapter 15 audit — 2026-11-30
+Status: supplementary content reviewed; runtime verification pending.
+All five chapter resources reopened. 20 numbered sections cover storage, extraction, UTC and timezone handling, arithmetic, differences, calendar boundaries, half-open filters, date spines, missing dates, rolling metrics, MoM/YoY and six interview applications. All examples explicitly synthetic; not transcript parity. Zero Mermaid diagrams; HTML date spine preview is a JS simulation capped at 366 days. HTML cards 64, Markdown 64, checklist 64; card differences 0, checklist differences 0; HTML generates checklist from card questions. No old illustrative-name matches.
+
+## Findings and release checks
+- Daily revenue fixture Jan 1–7: 150,0,200,0,300,0,400; missing Jan 2,4,6; total 1050. Jan 1 retention cohort A/B: 1 of 2 retained; Jan 7 cohort excluded by cutoff; rolling distinct users Jan 7 = 3. Checked by inspection, not execution.
+- Practice.sql header says SQLite 3.25+ but numeric RANGE offsets require 3.28+; revise minimum. UNIXEPOCH requires 3.38+ where used; TIMEDIFF 3.43+, floor and ISO week specifiers 3.46+ as documented. Test engine capabilities.
+- Completed-month formula explained but no dedicated executable example in Practice.sql; add boundary fixture later. Verify interval overlap assumes nonempty valid intervals. Retention cutoff assumes full source coverage through Jan 7; make observation boundary explicit. Test missing prior lookback, month-end and leap-day policy, UTC/local conversion, invalid input and zero denominators. Browser date-spine preview and persistence tests pending. No original resources or learner credits changed.
