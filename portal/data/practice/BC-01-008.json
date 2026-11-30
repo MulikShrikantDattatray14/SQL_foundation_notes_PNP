@@ -1,0 +1,46 @@
+{
+  "id": "BC-01-008",
+  "version": 1,
+  "provenance": "Source-reviewed independent synthetic SQLite adaptation; archive 84a72a915e646a7f591de76d162b86b5da8be0fb. Not original dataset. Synthetic rows.",
+  "task": "Return every CITY column for USA cities with population strictly above 100000; any order.",
+  "schema": "CITY(ID INTEGER, NAME TEXT, COUNTRYCODE TEXT, DISTRICT TEXT, POPULATION INTEGER)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": false,
+  "columns": [
+    "ID",
+    "NAME",
+    "COUNTRYCODE",
+    "DISTRICT",
+    "POPULATION"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE CITY(ID INTEGER, NAME TEXT, COUNTRYCODE TEXT, DISTRICT TEXT, POPULATION INTEGER); INSERT INTO CITY VALUES (8,'A','USA','X',100001),(3,'B','USA','Y',100000),(5,'C','CAN','Z',900000),(2,'D','USA','X',250000);",
+      "expected": [
+        [
+          8,
+          "A",
+          "USA",
+          "X",
+          100001
+        ],
+        [
+          2,
+          "D",
+          "USA",
+          "X",
+          250000
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE CITY(ID INTEGER, NAME TEXT, COUNTRYCODE TEXT, DISTRICT TEXT, POPULATION INTEGER); INSERT INTO CITY VALUES (1,'E','USA','Y',99999),(2,'F','CAN','X',100001);",
+      "expected": []
+    }
+  ],
+  "hint": "Use both conditions; exactly 100000 is excluded.",
+  "solution": "SELECT * FROM CITY WHERE COUNTRYCODE='USA' AND POPULATION>100000;",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer."
+}
