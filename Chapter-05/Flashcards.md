@@ -416,14 +416,14 @@ No, they are one-based.
 </details>
 
 <details>
-<summary>60. What does SUBSTR('Durgesh123',1,7) return?</summary>
+<summary>60. What does SUBSTR('Mulik Shrikant Dattatray123',1,24) return?</summary>
 
-Durgesh.
+Mulik Shrikant Dattatray.
 
 </details>
 
 <details>
-<summary>61. What does SUBSTR('Durgesh123',8,1) return?</summary>
+<summary>61. What does SUBSTR('Mulik Shrikant Dattatray123',25,1) return?</summary>
 
 The text character '1'.
 
@@ -444,9 +444,9 @@ Returns the first matching pattern position, or zero if absent.
 </details>
 
 <details>
-<summary>64. What does PATINDEX('%[0-9]%', 'Durgesh123') return?</summary>
+<summary>64. What does PATINDEX('%[0-9]%', 'Mulik Shrikant Dattatray123') return?</summary>
 
-8.
+25.
 
 </details>
 
@@ -582,9 +582,9 @@ No; use an extension, application function or recursive CTE.
 </details>
 
 <details>
-<summary>83. What is REVERSE('Durgesh') in SQL Server?</summary>
+<summary>83. What is REVERSE('Mulik Shrikant Dattatray') in SQL Server?</summary>
 
-hsegruD.
+yartattaD tnakirhS kiluM.
 
 </details>
 
