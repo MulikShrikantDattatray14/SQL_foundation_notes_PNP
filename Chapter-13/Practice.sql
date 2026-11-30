@@ -8,7 +8,7 @@ SELECT *,RANK() OVER(PARTITION BY payment_id ORDER BY total_amount DESC) AS mont
 WITH monthly AS (SELECT payment_id,STRFTIME('%Y-%m',order_date) AS year_month,SUM(total_order_amount) AS total_amount FROM orders GROUP BY payment_id,STRFTIME('%Y-%m',order_date)), ranked AS (SELECT *,DENSE_RANK() OVER(PARTITION BY payment_id ORDER BY total_amount DESC) AS rnk FROM monthly)
 SELECT * FROM ranked WHERE rnk<=2 ORDER BY payment_id,rnk,year_month;
 CREATE TABLE ranking(record_id INTEGER PRIMARY KEY,source_seq INTEGER NOT NULL UNIQUE,student_name TEXT,marks INTEGER,id INTEGER);
-INSERT INTO ranking VALUES(1,1,'Durgesh',45,5),(2,2,'Himanshu',78,9),(3,3,'Kartik',78,3),(4,4,'Abhigyan',98,2),(5,5,'Sakshi',45,7);
+INSERT INTO ranking VALUES(1,1,'Mulik Shrikant Dattatray',45,5),(2,2,'Himanshu',78,9),(3,3,'Kartik',78,3),(4,4,'Abhigyan',98,2),(5,5,'Sakshi',45,7);
 SELECT *,RANK() OVER(ORDER BY marks DESC) AS competition_rank,DENSE_RANK() OVER(ORDER BY marks DESC) AS dense_rank_value,ROW_NUMBER() OVER(ORDER BY marks DESC,record_id) AS row_num FROM ranking ORDER BY marks DESC,record_id;
 WITH r AS (SELECT *,RANK() OVER(ORDER BY marks DESC) AS rnk,DENSE_RANK() OVER(ORDER BY marks DESC) AS dr,ROW_NUMBER() OVER(ORDER BY marks DESC,record_id) AS rn FROM ranking) SELECT * FROM r WHERE dr=2 ORDER BY record_id;
 SELECT *,ROW_NUMBER() OVER() AS arbitrary_number,RANK() OVER() AS all_rank_one,DENSE_RANK() OVER() AS all_dense_one FROM ranking;
