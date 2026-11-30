@@ -248,7 +248,7 @@ No; all projected values.
 </details>
 
 <details>
-<summary>36. Two Durgesh rows with different ages: UNION on name and age?</summary>
+<summary>36. Two Mulik Shrikant Dattatray rows with different ages: UNION on name and age?</summary>
 
 Both survive.
 
