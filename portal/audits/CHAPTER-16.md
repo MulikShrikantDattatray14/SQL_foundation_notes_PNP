@@ -1,0 +1,8 @@
+# Chapter 16 audit — 2026-11-30
+Status: supplementary content reviewed; corrections and runtime checks pending.
+All five resources reopened. 20 numbered advanced patterns, each with a SQL example, 60 Markdown flashcards and 60 checklist items; HTML cards 60, generated checklist 60; normalized differences 0, 60. No old illustrative-name matches. All fixtures synthetic; no transcript parity claimed. Zero Mermaid diagrams; sessionisation HTML simulation present.
+
+## Findings and release checks
+- Static fixture review: longest streak A=3 B=2; session threshold >30 minutes yields A two sessions; booking overlaps (1,2),(2,3), merged ranges 09:00–13:00 and 15:00–16:00, peak 2. Cohort D0–D3 100,50,100,50 percent; ordered funnel 3/2/1 versus unordered buyer rate 2/3. Median 100; Pareto products 1,2; threshold crossings IDs 2,4; as-of prices NULL,12,15. Not executed.
+- Mode explained but dedicated mode SQL absent from chapter practice; add tied-mode example or explicit cross-reference to Chapter 4. Pivot/unpivot query returns unpivoted counts; consider separate pivot output. Clarify exclusion of NULL user IDs and invalid dates consistently in streak, cohort, session and funnel examples. Funnel fixture time-only strings are same-day synthetic values; use full normalized timestamps for cross-day cases. Explicit observation cutoff and zero opening balance assumptions. Test all twenty examples plus edge cases and browser controls.
+- No original resources or learner credits changed. Chapter-level content review now spans 16/16, not release readiness or complete original-source parity; original Lecture 14 consolidation and correction/runtime/browser checks still open.
