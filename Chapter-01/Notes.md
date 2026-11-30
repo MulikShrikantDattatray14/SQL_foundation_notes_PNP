@@ -236,7 +236,7 @@ A table is a structured collection of related data arranged in rows and columns.
 
 Example: `employees` table.
 
-| emp_id | **emp_name** (column) | dept | salary |
+| emp_id | **emp_name** (column) | department | salary |
 |---|---|---|---|
 | 101 | Rahul | HR | 5000 |
 | **102** | **Priya** | **IT** | **7000** |
@@ -558,6 +558,16 @@ WHERE department = 'IT';
 
 Try changing the department to HR or Sales, or removing WHERE. See the [interactive filtering example](Flashcards.html#query-demo).
 
+**Classroom illustration (20:03–20:45):** Imagine a separate employees table containing 1,000 records. Suppose five records contain the name Mulik Shrikant Dattatray.
+
+```sql
+SELECT *
+FROM employees
+WHERE emp_name = 'Mulik Shrikant Dattatray';
+```
+
+Expected hypothetical result: five matching rows out of 1,000. This illustrates row filtering, not unique employee identification. The name is adapted for this learning portal; the five-row practical dataset above is separate and does not contain this name.
+
 **Remember:** SELECT determines which columns we retrieve, while WHERE determines which rows we retrieve.
 
 ### 8.5 Sorting data
@@ -829,6 +839,15 @@ CREATE DATABASE creates a new database.
 
 USE changes the current database context so that subsequent unqualified table operations refer to the selected database.
 
+**Classroom workflow in SQL Server Management Studio (SSMS, 34:30–36:57):**
+
+1. Connect SSMS to the SQL Server instance and open **New Query**.
+2. Enter `CREATE DATABASE data_city;`, select that statement and click **Execute**.
+3. Check the success message and refresh the Databases node in Object Explorer if the new database is not visible.
+4. Execute `USE data_city;` to select the intended database before creating tables.
+
+This describes the instructor's SQL Server workflow; it is not a SQLite procedure. Only execute creation statements in an authorised practice environment.
+
 However, **we will not use these two statements in SQLite.**
 
 ### 11.2 Creating a database in SQLite
@@ -939,6 +958,19 @@ The recommended approach is to use meaningful names separated by underscores.
 | monthly_salary | Monthly Salary |
 
 This naming convention is commonly called **snake_case**.
+
+**Classroom database identifier examples (41:14–46:00; SQL Server only):**
+
+```sql
+CREATE DATABASE data_city_people;
+-- Invalid unquoted identifier:
+-- CREATE DATABASE data city people;
+-- Valid quoted alternatives (illustrative):
+CREATE DATABASE [data city people];
+CREATE DATABASE [data.city.people];
+```
+
+SQL Server also supports double-quoted identifiers when QUOTED_IDENTIFIER is ON. The dotted name above reconstructs the instructor's dot example; the exact onscreen spelling is unavailable. A dot outside identifier quotes normally separates name components. Refresh the Databases node after creation if necessary. SQLite instead creates or opens database files; see section 11.2.
 
 ### 12.3 Using spaces in identifiers
 
