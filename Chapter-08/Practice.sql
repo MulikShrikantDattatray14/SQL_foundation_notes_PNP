@@ -1,7 +1,7 @@
 -- Chapter 8: run on a fresh SQLite database, SQLite 3.39+ for native RIGHT/FULL.
 CREATE TABLE students(id INTEGER PRIMARY KEY,student_name TEXT,subject TEXT);
 CREATE TABLE subjects(subject_id INTEGER PRIMARY KEY,student_id INTEGER,marks INTEGER);
-INSERT INTO students VALUES (1,'Abhimanyu','Mathematics'),(2,'Durgesh','Science'),(3,'Rahul','English'),(4,'Priya','Mathematics');
+INSERT INTO students VALUES (1,'Abhimanyu','Mathematics'),(2,'Mulik Shrikant Dattatray','Science'),(3,'Rahul','English'),(4,'Priya','Mathematics');
 INSERT INTO subjects VALUES (101,1,85),(102,2,90),(103,3,75);
 SELECT S.id,S.student_name,S.subject,T.marks FROM students S LEFT JOIN subjects T ON S.id=T.student_id;
 
@@ -55,7 +55,7 @@ SELECT COUNT(*) FROM U JOIN V ON U.k IS V.k; -- 1
 CREATE TABLE customers(customer_id INTEGER PRIMARY KEY,first_name TEXT,last_name TEXT);
 CREATE TABLE orders(order_id INTEGER PRIMARY KEY,customer_id INTEGER REFERENCES customers(customer_id),order_date TEXT);
 CREATE TABLE orderdetails(order_detail_id INTEGER PRIMARY KEY,order_id INTEGER REFERENCES orders(order_id),product_id INTEGER,quantity INTEGER);
-INSERT INTO customers VALUES (1,'Abhimanyu','Patil'),(2,'Durgesh','Yadav'),(3,'Rahul','Sharma');
+INSERT INTO customers VALUES (1,'Abhimanyu','Patil'),(2,'Mulik Shrikant','Dattatray'),(3,'Rahul','Sharma');
 INSERT INTO orders VALUES (101,1,'2021-02-05'),(102,2,'2021-02-06');
 INSERT INTO orderdetails VALUES (1,101,4597,8),(2,101,501,2),(3,102,502,1);
 SELECT * FROM customers C,orders O WHERE C.customer_id=O.customer_id;
