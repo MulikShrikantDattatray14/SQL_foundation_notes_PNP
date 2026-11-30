@@ -1,11 +1,11 @@
 -- Chapter 6: fresh SQLite database. Sample dates/payment IDs are synthetic.
-SELECT 'Durgesh' || ' ' || 'Yadav';
--- CONCAT requires SQLite 3.44+: SELECT CONCAT('Durgesh',' ','Yadav');
+SELECT 'Mulik' || ' ' || 'Shrikant' || ' ' || 'Dattatray';
+-- CONCAT requires SQLite 3.44+: SELECT CONCAT('Mulik',' ','Shrikant',' ','Dattatray');
 SELECT SUBSTR('Bangalore',1,4), SUBSTR('Bangalore',2,4);
 SELECT INSTR('Bangalore','a'), INSTR('Bangalore','z');
 SELECT 'Rahul' LIKE 'Rah%', SUBSTR('Rahul',1,3);
 CREATE TABLE emails (email_id TEXT);
-INSERT INTO emails VALUES ('abhishek@gmail.com'),('durgesh@hotmail.com'),('sp@rediffmail.com');
+INSERT INTO emails VALUES ('abhishek@gmail.com'),('mulik.shrikant.dattatray@example.com'),('sp@rediffmail.com');
 SELECT email_id, INSTR(email_id,'@') AS at_position FROM emails;
 SELECT SUBSTR(email_id,1,INSTR(email_id,'@')) FROM emails;
 SELECT email_id, SUBSTR(email_id,1,INSTR(email_id,'@')-1) AS username FROM emails;
