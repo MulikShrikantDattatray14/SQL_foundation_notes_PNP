@@ -1,0 +1,53 @@
+{
+  "id": "BC-01-005",
+  "version": 1,
+  "provenance": "Source-reviewed independent synthetic SQLite adaptation; archived blob 04c688afc86a05985404531cb19beb13b72f5db4. Not original dataset.",
+  "task": "Classify each row of non-NULL side lengths as Equilateral, Isosceles, Scalene or Not A Triangle. Return TriangleType; any order.",
+  "schema": "TRIANGLES(A INTEGER NOT NULL,B INTEGER NOT NULL,C INTEGER NOT NULL)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": false,
+  "columns": [
+    "TriangleType"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE TRIANGLES(A INTEGER NOT NULL,B INTEGER NOT NULL,C INTEGER NOT NULL); INSERT INTO TRIANGLES VALUES (3,4,5),(6,6,6),(5,5,8),(2,3,5);",
+      "expected": [
+        [
+          "Scalene"
+        ],
+        [
+          "Equilateral"
+        ],
+        [
+          "Isosceles"
+        ],
+        [
+          "Not A Triangle"
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE TRIANGLES(A INTEGER NOT NULL,B INTEGER NOT NULL,C INTEGER NOT NULL); INSERT INTO TRIANGLES VALUES (0,0,0),(3,4,3),(4,3,3),(1,2,8);",
+      "expected": [
+        [
+          "Not A Triangle"
+        ],
+        [
+          "Isosceles"
+        ],
+        [
+          "Isosceles"
+        ],
+        [
+          "Not A Triangle"
+        ]
+      ]
+    }
+  ],
+  "hint": "Reject invalid lengths before testing equal sides.",
+  "solution": "SELECT CASE WHEN A+B<=C OR A+C<=B OR B+C<=A THEN 'Not A Triangle' WHEN A=B AND B=C THEN 'Equilateral' WHEN A=B OR B=C OR A=C THEN 'Isosceles' ELSE 'Scalene' END AS TriangleType FROM TRIANGLES;",
+  "solutionProvenance": "Adapted reference query for synthetic fixtures; not a verified official answer."
+}
