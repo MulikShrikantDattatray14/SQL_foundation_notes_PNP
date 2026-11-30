@@ -17,10 +17,10 @@ Concatenation joins strings, not numerical quantities. Separators are explicit.
 
 ```sql
 -- SQLite 3.44+:
-SELECT CONCAT('Durgesh','Yadav'); -- DurgeshYadav
-SELECT CONCAT('Durgesh',' ','Yadav'); -- Durgesh Yadav
+SELECT CONCAT('Mulik','Shrikant','Dattatray'); -- MulikShrikantDattatray
+SELECT CONCAT('Mulik',' ','Shrikant',' ','Dattatray'); -- Mulik Shrikant Dattatray
 -- Compatible SQLite alternative:
-SELECT 'Durgesh' || ' ' || 'Yadav';
+SELECT 'Mulik' || ' ' || 'Shrikant' || ' ' || 'Dattatray';
 SELECT 10 + 20; -- 30
 SELECT '10' || '20'; -- 1020
 ```
@@ -84,8 +84,10 @@ The instructor demonstrates three email addresses. Spellings are standardised be
 ```sql
 CREATE TABLE emails (email_id TEXT);
 INSERT INTO emails VALUES
- ('abhishek@gmail.com'),('durgesh@hotmail.com'),('sp@rediffmail.com');
+ ('abhishek@gmail.com'),('mulik.shrikant.dattatray@example.com'),('sp@rediffmail.com');
 ```
+
+The adapted example.com address is a fictional learning fixture, not a real contact address.
 
 ## 8. Extract usernames — interview exercise
 
@@ -100,7 +102,7 @@ SELECT email_id, SUBSTR(email_id,1,INSTR(email_id,'@')-1) AS username FROM email
 | Email | @ position | Prefix length | Username |
 |---|---:|---:|---|
 | abhishek@gmail.com | 9 | 8 | abhishek |
-| durgesh@hotmail.com | 8 | 7 | durgesh |
+| mulik.shrikant.dattatray@example.com | 25 | 24 | mulik.shrikant.dattatray |
 | sp@rediffmail.com | 3 | 2 | sp |
 
 ```mermaid
@@ -115,7 +117,7 @@ SQL Server original approach: SUBSTRING(email_id,1,CHARINDEX('@',email_id)-1). S
 
 ## 9. Extract domains
 
-A student asks for gmail.com or hotmail.com only. Locate @, add one to start after it, extract to end. The instructor uses full email length as a sufficiently large extraction length.
+A student asks for gmail.com or hotmail.com only in the original lecture; the adapted fictional fixture uses example.com instead of hotmail.com. Locate @, add one to start after it, extract to end. The instructor uses full email length as a sufficiently large extraction length.
 
 ```sql
 SELECT email_id,
