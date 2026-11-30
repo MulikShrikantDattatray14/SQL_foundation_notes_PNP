@@ -1,0 +1,34 @@
+{
+  "id": "BC-01-001",
+  "version": 1,
+  "provenance": "Source-reviewed independent synthetic SQLite adaptation; archived blob ff4daccbae10d314223aaf2ca9f079701e7674db. Not original dataset.",
+  "task": "Return customer_id for customers whose 2021 revenue is strictly positive. Any order.",
+  "schema": "Customers(customer_id INTEGER, year INTEGER, revenue INTEGER, PRIMARY KEY(customer_id,year))",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": false,
+  "columns": [
+    "customer_id"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Customers(customer_id INTEGER, year INTEGER, revenue INTEGER, PRIMARY KEY(customer_id,year)); INSERT INTO Customers VALUES (8,2021,10),(3,2021,0),(4,2021,-2),(5,2020,50),(2,2021,1);",
+      "expected": [
+        [
+          8
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE Customers(customer_id INTEGER, year INTEGER, revenue INTEGER, PRIMARY KEY(customer_id,year)); INSERT INTO Customers VALUES (1,2020,20),(2,2021,0),(3,2021,-5);",
+      "expected": []
+    }
+  ],
+  "hint": "Both predicates must hold for the same row.",
+  "solution": "SELECT customer_id FROM Customers WHERE year=2021 AND revenue>0;",
+  "solutionProvenance": "Adapted reference query for synthetic fixtures; not a verified official answer."
+}
