@@ -9,7 +9,7 @@ CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,brand TEX
 CREATE TABLE orders(order_id INTEGER PRIMARY KEY,customer_id INTEGER REFERENCES customers(customer_id),order_date TEXT,amount INTEGER,payment_id INTEGER REFERENCES payments(payment_id),shipper_id INTEGER REFERENCES shippers(shipper_id));
 CREATE TABLE orderdetails(order_detail_id INTEGER PRIMARY KEY,order_id INTEGER REFERENCES orders(order_id),product_id INTEGER REFERENCES products(product_id),quantity INTEGER);
 CREATE TABLE fulfillment(order_id INTEGER PRIMARY KEY REFERENCES orders(order_id),fulfillment_type TEXT);
-INSERT INTO customers VALUES (1,'Abhimanyu','Patil','India'),(2,'Durgesh','Yadav','India'),(3,'Rahul','Sharma','USA'),(4,'Priya','Shah','India'),(5,'Rahul','Singh','India'),(6,'Neha','Patil','UK');
+INSERT INTO customers VALUES (1,'Abhimanyu','Patil','India'),(2,'Mulik Shrikant','Dattatray','India'),(3,'Rahul','Sharma','USA'),(4,'Priya','Shah','India'),(5,'Rahul','Singh','India'),(6,'Neha','Patil','UK');
 INSERT INTO payments VALUES (1,'Card'),(2,'UPI');
 INSERT INTO shippers VALUES (1,'Demo Shipper');
 INSERT INTO category VALUES (1,'Grocery'),(2,'Home');
@@ -58,11 +58,11 @@ WHERE O.order_date >= '2021-02-01' AND O.order_date < '2021-03-01'
 GROUP BY P.brand,P.product_name ORDER BY number_of_purchases DESC,P.brand,P.product_name LIMIT 10;
 -- Q4: same-country supplier associations, not proven completed deliveries.
 -- Expected supplier 1: 4 distinct orders, supplier 2: 3, supplier 3: 2.
-SELECT S.supplier_id,S.country,COUNT(DISTINCT O.order_id) AS fulfilled_orders
+SELECT S.supplier_id,S.country,COUNT(DISTINCT O.order_id) AS associated_orders
 FROM customers C JOIN orders O ON C.customer_id=O.customer_id
 JOIN orderdetails OD ON O.order_id=OD.order_id JOIN products P ON OD.product_id=P.product_id
 JOIN suppliers S ON P.supplier_id=S.supplier_id WHERE C.country=S.country
-GROUP BY S.supplier_id,S.country ORDER BY fulfilled_orders DESC,S.supplier_id;
+GROUP BY S.supplier_id,S.country ORDER BY associated_orders DESC,S.supplier_id;
 -- Intentionally misleading country-only relationship: illustrates fanout.
 SELECT C.customer_id,S.supplier_id FROM customers C JOIN suppliers S ON C.country=S.country;
 -- Fulfillment and chained LEFT JOINs.
@@ -88,7 +88,7 @@ PRAGMA foreign_key_check;
 
 
 -- Supplement — Advanced JOIN interview patterns
--- Self joins: Karan, Rahul.
+-- Self joins: one row (employee Karan, manager Rahul); only Karan earns more than his manager.
 WITH e(id,name,manager,salary) AS (VALUES(1,'Amit',NULL,150000),(2,'Rahul',1,90000),(3,'Priya',1,100000),(4,'Neha',2,60000),(5,'Karan',2,95000)) SELECT a.name,b.name FROM e a JOIN e b ON a.manager=b.id WHERE a.salary>b.salary;
 
 -- Unique pairs and market basket: A B 2; A C 1; B C 1.
