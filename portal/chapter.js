@@ -1,0 +1,47 @@
+// Source files remain authoritative. No copying, rewriting or learner credit.
+const byId=id=>document.getElementById(id);
+const chapter=CHAPTERS.find(c=>c.id===new URLSearchParams(location.search).get('id'));
+const resources=[['notes','Notes','Notes.md'],['practice','SQL practice','Practice.sql'],['recall','Flashcards','Flashcards.md'],['mastery','Mastery checklist','Mastery-Checklist.md']];
+const content=byId('reader-content'),status=byId('reader-status'),tabs=byId('resource-tabs'),toc=byId('heading-links');
+let request=0;
+function link(label,href){const a=document.createElement('a');a.textContent=label;a.href=href;return a;}
+function pre(text){const p=document.createElement('pre');p.textContent=text;return p;}
+function resourcePath(file){return chapter.path+'/'+file;}
+function safeUrl(value){try{const url=new URL(value,new URL(chapter.path+'/',location.href));return ['http:','https:'].includes(url.protocol)?url.href:null;}catch{return null;}}
+async function load(key){
+ const resource=resources.find(r=>r[0]===key)||resources[0],run=++request;
+ const [id,label,file]=resource;
+ for(const a of tabs.children)a.setAttribute('aria-current',a.dataset.resource===id?'page':'false');
+ status.textContent='Loading '+label+'…';content.replaceChildren();toc.replaceChildren();
+ const source=byId('source-links');source.replaceChildren(link('Open original '+label,resourcePath(file)));
+ try{
+  const response=await fetch(resourcePath(file));if(!response.ok)throw Error('Resource unavailable');
+  const raw=await response.text();if(run!==request)return;
+  if(file.endsWith('.sql')){content.append(pre(raw));status.textContent='Original practice script — displayed, not executed.';return;}
+  try{
+   const [{marked},{default:DOMPurify}]=await Promise.all([import('https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.esm.js'),import('https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.es.mjs')]);
+   if(run!==request)return;
+   const fragment=DOMPurify.sanitize(marked.parse(raw),{RETURN_DOM_FRAGMENT:true,FORBID_TAGS:['style','iframe','form','input','button','object','embed','svg','math'],FORBID_ATTR:['style']});
+   for(const el of fragment.querySelectorAll('a[href],img[src]')){const attr=el.tagName==='A'?'href':'src',value=el.getAttribute(attr);if(attr==='href'&&value.startsWith('#'))continue;const url=safeUrl(value);if(url)el.setAttribute(attr,url);else el.removeAttribute(attr);}
+   content.append(fragment);
+   let n=0;for(const heading of content.querySelectorAll('h1,h2,h3,h4')){heading.id='section-'+(++n);toc.append(link(heading.textContent,'#'+heading.id));}
+   for(const table of content.querySelectorAll('table')){const wrap=document.createElement('div');wrap.className='table-wrap';table.before(wrap);wrap.append(table);}
+   status.textContent='Original '+label+' · content audit pending.';
+   // Diagram source is retained even if visual rendering fails.
+   const diagrams=[...content.querySelectorAll('pre code.language-mermaid')];
+   if(diagrams.length){try{const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');if(run!==request)return;mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'neutral'});for(let i=0;i<diagrams.length;i++){if(run!==request)return;const block=diagrams[i].parentElement;try{const {svg}=await mermaid.render('diagram-'+run+'-'+i,diagrams[i].textContent);if(run!==request)return;const figure=document.createElement('figure');figure.className='mermaid';figure.append(DOMPurify.sanitize(svg,{RETURN_DOM_FRAGMENT:true,USE_PROFILES:{svg:true,svgFilters:true},FORBID_TAGS:['foreignObject']}));block.before(figure);}catch{/* Keep exact diagram source. */}}}catch{/* Keep exact diagram source. */}}
+  }catch{if(run!==request)return;content.replaceChildren(pre(raw));status.textContent='Formatted view unavailable. Full original text shown instead.';}
+ }catch{if(run===request)status.textContent='Unable to load this resource. Use the original source link or retry.';}
+}
+for(const c of CHAPTERS){const a=link(c.id+' · '+c.title,'chapter.html?id='+c.id);if(c===chapter)a.setAttribute('aria-current','page');byId('chapters').append(a);}
+if(!chapter){status.textContent='Unknown chapter. Select a chapter from the navigation.';content.append(link('Browse all chapters','index.html#foundation-title'));}
+else{
+ byId('chapter-title').textContent='Chapter '+chapter.id+' — '+chapter.title;
+ for(const [id,label] of resources){const a=link(label,'#'+id);a.dataset.resource=id;a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#'+id);load(id);});tabs.append(a);}
+ const neighbors=byId('chapter-neighbors'),index=CHAPTERS.indexOf(chapter);
+ if(index>0)neighbors.append(link('← Previous chapter','chapter.html?id='+CHAPTERS[index-1].id));
+ if(index<CHAPTERS.length-1)neighbors.append(link('Next chapter →','chapter.html?id='+CHAPTERS[index+1].id));
+ const extras=document.createElement('p');extras.append(link('Original interactive flashcards & checklist',resourcePath('Flashcards.html')));
+ if(chapter.id==='04'||chapter.id==='05'){extras.append(' · ',link('Download practice dataset',resourcePath(chapter.id==='04'?'customers.csv':'hackers.csv')));}
+ neighbors.before(extras);load(location.hash.slice(1));
+}
