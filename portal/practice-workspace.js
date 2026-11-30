@@ -1,0 +1,47 @@
+(() => {
+'use strict';
+const el=id=>document.getElementById(id);
+const create=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function runFixture(sql,fixture){
+ return new Promise(resolve=>{
+  let worker;try{worker=new Worker('portal/sql-worker.js');}catch(e){resolve({ok:false,error:String(e)});return;}
+  let timer;const finish=result=>{clearTimeout(timer);worker.terminate();resolve(result);};
+  timer=setTimeout(()=>finish({ok:false,error:'Execution timed out (15 seconds, including engine startup).'}),15000);
+  worker.onmessage=e=>finish(e.data);worker.onerror=e=>finish({ok:false,error:e.message||'Worker failed to load.'});
+  worker.postMessage({sql,setup:fixture.setup});
+ });
+}
+function renderTable(target,columns,rows){
+ const wrap=create('div');wrap.className='sql-table-wrap';const table=create('table'),head=create('thead'),hr=create('tr');
+ for(const c of columns){const th=create('th',c);th.scope='col';hr.append(th);}head.append(hr);table.append(head);
+ const body=create('tbody');for(const row of rows){const tr=create('tr');for(const v of row)tr.append(create('td',v===null?'NULL':typeof v==='string'?JSON.stringify(v):String(v)));body.append(tr);}table.append(body);wrap.append(table);target.append(wrap);if(!rows.length)target.append(create('p','0 rows'));
+}
+window.openPracticeWorkspace=async id=>{
+ const target=el('practice-workspace');if(id!=='PNP-P001')return;
+ try{
+  const res=await fetch('portal/data/practice/'+encodeURIComponent(id)+'.json');if(!res.ok)throw Error('Fixture unavailable');
+  const p=await res.json();if(p.id!==id||p.version!==1||!p.fixtures.length)throw Error('Invalid fixture');
+  target.replaceChildren(create('p',p.task),create('p',p.provenance),create('h3','Schema'),create('pre',p.schema),create('h3','Sample setup'),create('pre',p.fixtures[0].setup),create('h3','Expected sample output'));
+  renderTable(target,p.columns,p.fixtures[0].expected);
+  const label=create('label','Your SQL query');const editor=create('textarea');editor.rows=8;editor.spellcheck=false;editor.value=p.starter;label.append(editor);target.append(label);
+  const controls=create('div');controls.className='sql-controls';
+  const run=create('button','Run sample'),check=create('button','Check all public fixtures'),reset=create('button','Reset editor');for(const b of [run,check,reset])b.type='button';controls.append(run,check,reset);target.append(controls);
+  const status=create('p');status.setAttribute('role','status');target.append(status);const output=create('div');target.append(output);
+  const hint=create('details');hint.append(create('summary','Hint'),create('p',p.hint));const solution=create('details');solution.append(create('summary','Show adapted solution'),create('p',p.solutionProvenance),create('pre',p.solution));target.append(hint,solution);
+  reset.onclick=()=>{editor.value=p.starter;output.replaceChildren();status.textContent='Editor reset.';};
+  async function execute(all){
+   const sql=editor.value;for(const b of [run,check,reset])b.disabled=true;editor.disabled=true;output.replaceChildren();status.textContent='Executing in isolated SQLite worker…';
+   let passed=0;const fixtures=all?p.fixtures:p.fixtures.slice(0,1);
+   try{for(const f of fixtures){const result=await runFixture(sql,f);const section=create('section');section.append(create('h3',f.name));output.append(section);
+    if(!result.ok){section.append(create('p','Execution error: '+result.error));continue;}
+    const match=same(result.columns,p.columns)&&same(result.rows,f.expected);if(match)passed++;
+    section.append(create('p',match?'Output matches expected rows.':'Output differs from expected rows.'));renderTable(section,result.columns,result.rows);
+    if(!match){section.append(create('h4','Expected'));renderTable(section,p.columns,f.expected);}
+   }status.textContent=passed+' / '+fixtures.length+' public fixtures matched. No personal solve credit saved.';
+   }finally{for(const b of [run,check,reset])b.disabled=false;editor.disabled=false;}
+  }
+  run.onclick=()=>execute(false);check.onclick=()=>execute(true);
+ }catch(e){target.textContent='Practice fixture could not be loaded: '+e.message;}
+};
+})();
