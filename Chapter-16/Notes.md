@@ -16,10 +16,10 @@ Expected: A: version 3; B: version 4.
 
 ## 2. Gaps and islands: consecutive dates
 
-Deduplicate user-day activity before numbering. For consecutive days, DATE(day,'-'||rn||' days') is invariant within a streak. Partition by user; group by user and island key. For integer sequences use value minus row number after deduplication.
+Deduplicate user-day activity before numbering. Exclude NULL user IDs and unparseable dates; validate impossible calendar dates upstream. For consecutive days, DATE(day,'-'||rn||' days') is invariant within a streak. Partition by user; group by user and island key. For integer sequences use value minus row number after deduplication.
 
 ```sql
-WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT *,DATE(day,'-'||rn||' days') AS island FROM r) SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM g GROUP BY user_id,island ORDER BY user_id,start_day;
+WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT *,DATE(day,'-'||rn||' days') AS island FROM r) SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM g GROUP BY user_id,island ORDER BY user_id,start_day;
 ```
 
 Expected: A: Jan 1–3 length 3, Jan 5 length 1; B: Jan 1 length 1, Jan 3–4 length 2.
@@ -31,7 +31,7 @@ Expected: A: Jan 1–3 length 3, Jan 5 length 1; B: Jan 1 length 1, Jan 3–4 le
 Rank computed island lengths, not individual event rows. DENSE_RANK preserves tied longest streaks. ROW_NUMBER with start_day tie-breaker selects one.
 
 ```sql
-WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM r GROUP BY user_id,DATE(day,'-'||rn||' days')),w AS (SELECT *,DENSE_RANK() OVER(PARTITION BY user_id ORDER BY streak DESC) AS pos FROM g) SELECT * FROM w WHERE pos=1 ORDER BY user_id;
+WITH d AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM d),g AS (SELECT user_id,MIN(day) AS start_day,MAX(day) AS end_day,COUNT(*) AS streak FROM r GROUP BY user_id,DATE(day,'-'||rn||' days')),w AS (SELECT *,DENSE_RANK() OVER(PARTITION BY user_id ORDER BY streak DESC) AS pos FROM g) SELECT * FROM w WHERE pos=1 ORDER BY user_id;
 ```
 
 Expected: A length 3; B length 2.
@@ -52,10 +52,10 @@ Expected: on: 1–2; off: 3; on: 4; NULL: 5–6.
 
 ## 5. Sessionisation
 
-Define session start as first event or inactivity gap strictly greater than 30 minutes. Exactly 30 minutes remains in same session under this policy. Use ordered unique event IDs, integer-second comparison, then cumulative SUM per user. Filter report period after session identification if preceding history matters.
+Exclude NULL user IDs and unparseable timestamps, and use normalized UTC timestamps. Define session start as first event or inactivity gap strictly greater than 30 minutes. Exactly 30 minutes remains in same session under this policy. Use ordered unique event IDs, integer-second comparison, then cumulative SUM per user. Filter report period after session identification if preceding history matters.
 
 ```sql
-WITH p AS (SELECT *,LAG(ts) OVER(PARTITION BY user_id ORDER BY ts,event_id) AS prev FROM clicks),b AS (SELECT *,CASE WHEN prev IS NULL OR CAST(STRFTIME('%s',ts) AS INTEGER)-CAST(STRFTIME('%s',prev) AS INTEGER)>1800 THEN 1 ELSE 0 END AS start_flag FROM p),g AS (SELECT *,SUM(start_flag) OVER(PARTITION BY user_id ORDER BY ts,event_id ROWS UNBOUNDED PRECEDING) AS session_id FROM b) SELECT user_id,session_id,MIN(ts),MAX(ts),COUNT(*) FROM g GROUP BY user_id,session_id ORDER BY user_id,session_id;
+WITH p AS (SELECT *,LAG(ts) OVER(PARTITION BY user_id ORDER BY ts,event_id) AS prev FROM clicks WHERE user_id IS NOT NULL AND DATETIME(ts) IS NOT NULL),b AS (SELECT *,CASE WHEN prev IS NULL OR CAST(STRFTIME('%s',ts) AS INTEGER)-CAST(STRFTIME('%s',prev) AS INTEGER)>1800 THEN 1 ELSE 0 END AS start_flag FROM p),g AS (SELECT *,SUM(start_flag) OVER(PARTITION BY user_id ORDER BY ts,event_id ROWS UNBOUNDED PRECEDING) AS session_id FROM b) SELECT user_id,session_id,MIN(ts),MAX(ts),COUNT(*) FROM g GROUP BY user_id,session_id ORDER BY user_id,session_id;
 ```
 
 Expected: A session 1: 09:00–09:30 (2); session 2: 10:01–10:05 (2). B session 1 (1).
@@ -100,10 +100,10 @@ Expected: R peak 2.
 
 ## 9. Day-N cohort retention
 
-Deduplicate user-day; cohort is first recorded activity, not necessarily acquisition if history is incomplete. Generate requested offsets and keep only fully observed cohort-offset pairs. Denominator includes all eligible cohort users, not only returners.
+Deduplicate user-day; cohort is first recorded activity, not necessarily acquisition if history is incomplete. Generate requested offsets and keep only fully observed cohort-offset pairs. Denominator includes all eligible cohort users, not only returners. Assume complete observation through Jan 5 inclusive; first activity is first recorded activity in the available history. Exclude NULL user IDs and dates SQLite cannot parse; validate calendar dates and normalize timestamps upstream.
 
 ```sql
-WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events),c AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id),n(k) AS (VALUES(0),(1),(2),(3)),eligible AS (SELECT c.*,k,DATE(first_day,'+'||k||' days') AS target FROM c CROSS JOIN n WHERE DATE(first_day,'+'||k||' days')<='2026-01-05') SELECT first_day,k,COUNT(*) AS cohort_size,COUNT(a.user_id) AS retained,100.0*COUNT(a.user_id)/COUNT(*) AS pct FROM eligible e LEFT JOIN a ON a.user_id=e.user_id AND a.day=e.target GROUP BY first_day,k ORDER BY first_day,k;
+WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),c AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id),n(k) AS (VALUES(0),(1),(2),(3)),eligible AS (SELECT c.*,k,DATE(first_day,'+'||k||' days') AS target FROM c CROSS JOIN n WHERE DATE(first_day,'+'||k||' days')<='2026-01-05') SELECT first_day,k,COUNT(*) AS cohort_size,COUNT(a.user_id) AS retained,100.0*COUNT(a.user_id)/COUNT(*) AS pct FROM eligible e LEFT JOIN a ON a.user_id=e.user_id AND a.day=e.target GROUP BY first_day,k ORDER BY first_day,k;
 ```
 
 Expected: Jan 1 cohort of 2: D0 100%, D1 50%, D2 100%, D3 50%.
@@ -115,7 +115,7 @@ Expected: Jan 1 cohort of 2: D0 100%, D1 50%, D2 100%, D3 50%.
 First activity across full available history determines new users. Daily activity is deduplicated. A returning user has first_day strictly earlier than activity day.
 
 ```sql
-WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events),f AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id) SELECT a.day,SUM(CASE WHEN a.day=f.first_day THEN 1 ELSE 0 END) AS new_users,SUM(CASE WHEN a.day>f.first_day THEN 1 ELSE 0 END) AS returning_users FROM a JOIN f USING(user_id) GROUP BY a.day ORDER BY a.day;
+WITH a AS (SELECT DISTINCT user_id,DATE(ts) AS day FROM events WHERE user_id IS NOT NULL AND DATE(ts) IS NOT NULL),f AS (SELECT user_id,MIN(day) AS first_day FROM a GROUP BY user_id) SELECT a.day,SUM(CASE WHEN a.day=f.first_day THEN 1 ELSE 0 END) AS new_users,SUM(CASE WHEN a.day>f.first_day THEN 1 ELSE 0 END) AS returning_users FROM a JOIN f USING(user_id) GROUP BY a.day ORDER BY a.day;
 ```
 
 Expected: Jan 1 new 2 returning 0; Jan 3 new 0 returning 2.
@@ -124,10 +124,10 @@ Expected: Jan 1 new 2 returning 0; Jan 3 new 0 returning 2.
 
 ## 11. Ordered conversion funnel
 
-A funnel requires ordered events, not merely presence of all event types. Use first view, then earliest cart strictly after it, then earliest purchase strictly after that cart. Here timestamps are unique per user, stages can span days, and no conversion deadline is imposed. For tied timestamps define sequence using event ID; for deadlines apply them to each stage.
+A funnel requires ordered events, not merely presence of all event types. Use first view, then earliest cart strictly after it, then earliest purchase strictly after that cart. Here timestamps are unique per user, full normalized UTC timestamps allow stages to span days, and no conversion deadline is imposed. The fixture is same-day. Exclude NULL user IDs and unparseable timestamps; validate input upstream. For tied timestamps define sequence using event ID; for deadlines apply them to each stage.
 
 ```sql
-WITH v AS (SELECT user_id,MIN(ts) AS view_ts FROM funnel WHERE stage='view' GROUP BY user_id),c AS (SELECT v.*,MIN(f.ts) AS cart_ts FROM v LEFT JOIN funnel f ON f.user_id=v.user_id AND f.stage='cart' AND f.ts>v.view_ts GROUP BY v.user_id,v.view_ts),p AS (SELECT c.*,MIN(f.ts) AS buy_ts FROM c LEFT JOIN funnel f ON f.user_id=c.user_id AND f.stage='purchase' AND f.ts>c.cart_ts GROUP BY c.user_id,c.view_ts,c.cart_ts) SELECT COUNT(*) AS viewed,COUNT(cart_ts) AS carted,COUNT(buy_ts) AS purchased,100.0*COUNT(buy_ts)/NULLIF(COUNT(*),0) AS overall_pct FROM p;
+WITH v AS (SELECT user_id,MIN(ts) AS view_ts FROM funnel WHERE stage='view' AND user_id IS NOT NULL AND DATETIME(ts) IS NOT NULL GROUP BY user_id),c AS (SELECT v.*,MIN(f.ts) AS cart_ts FROM v LEFT JOIN funnel f ON f.user_id=v.user_id AND f.stage='cart' AND DATETIME(f.ts) IS NOT NULL AND f.ts>v.view_ts GROUP BY v.user_id,v.view_ts),p AS (SELECT c.*,MIN(f.ts) AS buy_ts FROM c LEFT JOIN funnel f ON f.user_id=c.user_id AND f.stage='purchase' AND DATETIME(f.ts) IS NOT NULL AND f.ts>c.cart_ts GROUP BY c.user_id,c.view_ts,c.cart_ts) SELECT COUNT(*) AS viewed,COUNT(cart_ts) AS carted,COUNT(buy_ts) AS purchased,100.0*COUNT(buy_ts)/NULLIF(COUNT(*),0) AS overall_pct FROM p;
 ```
 
 Expected: Viewed 3, carted 2, purchased 1, overall 33.33%.
@@ -180,6 +180,12 @@ WITH p AS (SELECT customer_id,SUM(CASE WHEN product_id=1 THEN 1 ELSE 0 END) AS p
 
 Expected: A: 2,1; B: 1,0.
 
+Separate pivot output (one row per customer):
+```sql
+SELECT customer_id,SUM(CASE WHEN product_id=1 THEN 1 ELSE 0 END) AS p1,SUM(CASE WHEN product_id=2 THEN 1 ELSE 0 END) AS p2 FROM purchases GROUP BY customer_id ORDER BY customer_id;
+```
+The original query returns the unpivoted rows.
+
 **Active recall:** Explain the transformation and test empty input, ties, duplicates and boundary cases where applicable.
 
 ## 16. Median and mode
@@ -191,6 +197,12 @@ WITH r AS (SELECT amount,ROW_NUMBER() OVER(ORDER BY amount,id) AS rn,COUNT(*) OV
 ```
 
 Expected: Median 100.
+
+Tied-mode supplement (independent synthetic values):
+```sql
+WITH input(v) AS (VALUES(100),(100),(200),(200),(300),(NULL)),f AS (SELECT v,COUNT(*) AS frequency FROM input WHERE v IS NOT NULL GROUP BY v),r AS (SELECT *,DENSE_RANK() OVER(ORDER BY frequency DESC) AS pos FROM f) SELECT v,frequency FROM r WHERE pos=1 ORDER BY v;
+```
+Expected modes: 100 and 200, each frequency 2. NULL is excluded.
 
 **Active recall:** Explain the transformation and test empty input, ties, duplicates and boundary cases where applicable.
 
@@ -208,7 +220,7 @@ Expected: Products 1 and 2 (60%, 85%).
 
 ## 18. Running balance and threshold crossing
 
-Use signed amounts and deterministic transaction ordering. Compute balance with explicit ROWS; LAG(balance) in a second CTE detects upward crossings, not every row above threshold. Opening balance must be included in business calculation.
+Use signed amounts and deterministic transaction ordering. Compute balance with explicit ROWS; LAG(balance) in a second CTE detects upward crossings, not every row above threshold. Opening balance must be included in business calculation. This fixture assumes zero opening balance.
 
 ```sql
 WITH b AS (SELECT *,SUM(amount) OVER(ORDER BY id ROWS UNBOUNDED PRECEDING) AS balance FROM ledger),p AS (SELECT *,LAG(balance,1,0) OVER(ORDER BY id) AS prev FROM b) SELECT id,balance FROM p WHERE prev<100 AND balance>=100 ORDER BY id;
