@@ -3,6 +3,7 @@
 const el=id=>document.getElementById(id);
 const create=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const rowsMatch=(a,b,ordered)=>ordered?same(a,b):same(a.map(r=>JSON.stringify(r)).sort(),b.map(r=>JSON.stringify(r)).sort());
 function runFixture(sql,fixture){
  return new Promise(resolve=>{
   let worker;try{worker=new Worker('portal/sql-worker.js');}catch(e){resolve({ok:false,error:String(e)});return;}
@@ -18,7 +19,7 @@ function renderTable(target,columns,rows){
  const body=create('tbody');for(const row of rows){const tr=create('tr');for(const v of row)tr.append(create('td',v===null?'NULL':typeof v==='string'?JSON.stringify(v):String(v)));body.append(tr);}table.append(body);wrap.append(table);target.append(wrap);if(!rows.length)target.append(create('p','0 rows'));
 }
 window.openPracticeWorkspace=async id=>{
- const target=el('practice-workspace');if(!['PNP-P001','BC-01-011'].includes(id))return;
+ const target=el('practice-workspace');if(!["PNP-P001","BC-01-011","BC-01-001","BC-01-002","BC-01-005","BC-01-006","BC-01-007","BC-01-008","BC-01-010","BC-0A-004"].includes(id))return;
  try{
   const res=await fetch('portal/data/practice/'+encodeURIComponent(id)+'.json');if(!res.ok)throw Error('Fixture unavailable');
   const p=await res.json();if(p.id!==id||p.version!==1||!p.fixtures.length)throw Error('Invalid fixture');
@@ -35,7 +36,7 @@ window.openPracticeWorkspace=async id=>{
    let passed=0;const fixtures=all?p.fixtures:p.fixtures.slice(0,1);
    try{for(const f of fixtures){const result=await runFixture(sql,f);const section=create('section');section.append(create('h3',f.name));output.append(section);
     if(!result.ok){section.append(create('p','Execution error: '+result.error));continue;}
-    const match=same(result.columns,p.columns)&&same(result.rows,f.expected);if(match)passed++;
+    const match=same(result.columns,p.columns)&&rowsMatch(result.rows,f.expected,p.ordered);if(match)passed++;
     section.append(create('p',match?'Output matches expected rows.':'Output differs from expected rows.'));renderTable(section,result.columns,result.rows);
     if(!match){section.append(create('h4','Expected'));renderTable(section,p.columns,f.expected);}
    }status.textContent=passed+' / '+fixtures.length+' public fixtures matched. No personal solve credit saved.';
