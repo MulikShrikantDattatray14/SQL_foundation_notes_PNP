@@ -13,8 +13,8 @@ SELECT CAST(123 AS TEXT),CAST('123' AS INTEGER),CAST('ABC' AS INTEGER);
 SELECT TYPEOF(CAST(123 AS TEXT)),TYPEOF(CAST('123' AS INTEGER));
 CREATE TABLE pets(pet_id TEXT PRIMARY KEY,name TEXT,kind TEXT,age INTEGER);
 CREATE TABLE owners(owner_id INTEGER PRIMARY KEY,name TEXT,city TEXT,zip_code INTEGER);
-INSERT INTO pets VALUES ('P1','Durgesh','Dog',9),('P2','Durgesh','Dog',8),('P3','Durgesh','Dog',9),('P4','Bella','Cat',4),('P5','Bruno','Dog',7),('P6','Angel','Dog',10);
-INSERT INTO owners VALUES (101,'Durgesh','Grand Rapids',49503),(102,'Priya','Grand Rapids',49504),(103,'Durgesh','Grand Rapids',49503),(104,'Rahul','Detroit',48201);
+INSERT INTO pets VALUES ('P1','Mulik Shrikant Dattatray','Dog',9),('P2','Mulik Shrikant Dattatray','Dog',8),('P3','Mulik Shrikant Dattatray','Dog',9),('P4','Bella','Cat',4),('P5','Bruno','Dog',7),('P6','Angel','Dog',10);
+INSERT INTO owners VALUES (101,'Mulik Shrikant Dattatray','Grand Rapids',49503),(102,'Priya','Grand Rapids',49504),(103,'Mulik Shrikant Dattatray','Grand Rapids',49503),(104,'Rahul','Detroit',48201);
 -- First branch empty: only three Grand Rapids owner IDs.
 SELECT pet_id FROM pets WHERE age>8 AND name LIKE 'B%' UNION ALL SELECT owner_id FROM owners WHERE city='Grand Rapids';
 SELECT pet_id FROM pets WHERE age>8 AND name LIKE '%B' UNION ALL SELECT owner_id FROM owners WHERE city='Grand Rapids';
