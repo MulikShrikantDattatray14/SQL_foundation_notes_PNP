@@ -10,7 +10,7 @@ The original pets/owners data and screen queries are unavailable. Practice data 
 # PART A — Foundations
 
 ## 1. Why set operators?
-Combine or compare rows returned by two or more SELECT queries. The instructor illustrates five rows plus four rows with an overlapping Durgesh record. UNION ALL retains nine; UNION returns eight if exactly one duplicate occurrence exists. Source tables remain unchanged.
+Combine or compare rows returned by two or more SELECT queries. The instructor illustrates five rows plus four rows with an overlapping Mulik Shrikant Dattatray record. UNION ALL retains nine; UNION returns eight if exactly one duplicate occurrence exists. Source tables remain unchanged.
 
 ## 2. JOIN versus set operations
 JOIN connects related row pairs using a predicate (and may operate on CTEs or derived tables too). Set operators align result columns by position and combine or compare rows vertically. JOIN can multiply matches; set operations need equal projection counts and do not use ON.
@@ -87,7 +87,7 @@ A=1,2,2,3,4; B=2,3,3,4,5. UNION=1,2,3,4,5 (5); UNION ALL=10 rows; INTERSECT=2,3,
 # PART D — Classroom demonstrations
 
 ## 13. Full-row duplicate comparison
-Student asks whether two Durgesh rows on one side and one on the other become one or two. UNION returns one if every projected value matches. If name matches but class/age differs, both rows remain. This is similar to comparing a composite tuple, not a declared composite primary key. Example (Durgesh,Dog,9) and (Durgesh,Dog,8) are different. UNION is not a universal business-key deduplication technique; choose the correct grain, and use appropriate ranking or aggregation for business duplicates.
+Student asks whether two Mulik Shrikant Dattatray rows on one side and one on the other become one or two. UNION returns one if every projected value matches. If name matches but class/age differs, both rows remain. This is similar to comparing a composite tuple, not a declared composite primary key. Example (Mulik Shrikant Dattatray,Dog,9) and (Mulik Shrikant Dattatray,Dog,8) are different. UNION is not a universal business-key deduplication technique; choose the correct grain, and use appropriate ranking or aggregation for business duplicates.
 
 ## 14. Pet and owner IDs and empty result
 Classroom selects pet_id for age >8 and a B-name condition and owner_id for city Grand Rapids. The transcript alternates between a leading and trailing B wildcard; use B% (starts with B) for the reconstructed example, and show %B (ends with B) separately.
@@ -104,7 +104,7 @@ SELECT name FROM pets
 UNION
 SELECT name FROM owners WHERE city='Grand Rapids';
 ```
-Classroom reports UNION 54 rows versus UNION ALL 110 rows; original data not supplied. Difference is 56 duplicate occurrences removed (not necessarily 56 distinct duplicate names). Durgesh appears once in UNION. Synthetic practice yields its own counts.
+Classroom reports UNION 54 rows versus UNION ALL 110 rows; original data not supplied. Difference is 56 duplicate occurrences removed (not necessarily 56 distinct duplicate names). Mulik Shrikant Dattatray appears once in UNION. Synthetic practice yields its own counts.
 
 ## 16. GROUP BY and HAVING inside a branch
 ```sql
