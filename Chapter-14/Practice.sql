@@ -34,10 +34,11 @@ SELECT * FROM w WHERE amount>prev ORDER BY customer_id,transaction_time,transact
 SELECT *,FIRST_VALUE(amount) OVER w AS first_amount,LAST_VALUE(amount) OVER w AS last_amount FROM transactions WINDOW w AS (PARTITION BY customer_id ORDER BY transaction_time,transaction_id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) ORDER BY customer_id,transaction_time,transaction_id;
 -- Interview 3: days until next purchase.
 SELECT *,ROUND(JULIANDAY(LEAD(transaction_time) OVER(PARTITION BY customer_id ORDER BY transaction_time,transaction_id))-JULIANDAY(transaction_time),3) AS days_until_next FROM transactions ORDER BY customer_id,transaction_time,transaction_id;
--- Interview 4: top spending bucket and 80% nearest-rank salary threshold.
+-- Interview 4: top spending segment.
 WITH w AS (SELECT *,NTILE(4) OVER(ORDER BY total_spending DESC,customer_id) AS bucket FROM customer_spending) SELECT * FROM w WHERE bucket=1 ORDER BY total_spending DESC,customer_id;
+-- Interview 5: nearest-rank 80th percentile salary threshold.
 WITH w AS (SELECT salary,CUME_DIST() OVER(ORDER BY salary) AS cd FROM employee_salaries WHERE salary IS NOT NULL) SELECT MIN(salary) AS nearest_rank_p80 FROM w WHERE cd>=0.8;
--- Interview 5: previous non-NULL amount without IGNORE NULLS (stable ID).
+-- Interview 6: previous non-NULL amount without IGNORE NULLS (stable ID).
 WITH t(id,amount) AS (VALUES(1,100),(2,NULL),(3,NULL),(4,300),(5,NULL)),w AS (SELECT *,MAX(CASE WHEN amount IS NOT NULL THEN id END) OVER(ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS previous_nonnull_id FROM t)
 SELECT w.id,w.amount,p.amount AS previous_nonnull_amount FROM w LEFT JOIN t p ON p.id=w.previous_nonnull_id ORDER BY w.id;
 -- Named window reuse, and NULL ordering.
