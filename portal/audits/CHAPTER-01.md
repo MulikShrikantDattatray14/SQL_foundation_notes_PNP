@@ -16,3 +16,6 @@ All six transcript sections represented. 17 numbered note sections, 10 Mermaid b
 4. Clarify section 5 uses dept while section 8 practical uses department, or consistently name the column in the illustration.
 5. Browser rendering, diagram rendering, interactive HTML and SQLite execution tests outstanding. Original video/screenshots and full original rich chat rendering not independently verified. No claim of zero-loss migration.
 Preserve existing useful corrections on relational terminology, file analysis, licensing, duplicate-name deletion and dialect differences. No historical mastery or solve credits. No original learning source changed in this audit.
+
+## Phase 5C correction record
+Findings 1–4 applied to Notes.md on website-development; exact post-write content verified. All 17 numbered sections and 10 Mermaid blocks retained. Practice fixture, flashcards and checklist unchanged; hypothetical filtering example clearly separated, SQL Server workflow and identifier syntax labelled, department header aligned. Runtime/browser tests and original visual verification remain open. Notes commit: f3e29e626f97233a889d1f2d730a6a859b929ec5
