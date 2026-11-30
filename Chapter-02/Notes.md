@@ -40,14 +40,14 @@ Data types help us represent information correctly, perform suitable calculation
 
 ### 1.3 Character vs string
 
-A character is an individual symbol, e.g. A, B, C, 7 or @. A string is a sequence of characters, e.g. Rahul, Durgesh, Data Engineering or SQL123. String literals use single quotes.
+A character is an individual symbol, e.g. A, B, C, 7 or @. A string is a sequence of characters, e.g. Rahul, Mulik Shrikant Dattatray, Data Engineering or SQL123. String literals use single quotes.
 
 ```sql
-SELECT 'Durgesh';
-SELECT LENGTH('Durgesh') AS name_length;
+SELECT 'Mulik Shrikant Dattatray';
+SELECT LENGTH('Mulik Shrikant Dattatray') AS name_length;
 ```
 
-Output: 7.
+Output: 23.
 
 > **Quick revision**
 > - Data type describes the kind of value being represented.
@@ -105,17 +105,17 @@ Use fixed-length types where the format really is fixed. For international phone
 
 ### 3.1 What is VARCHAR?
 
-VARCHAR(n) is a traditional variable-length character field with a declared maximum length. Example: employee_name VARCHAR(20).
+VARCHAR(n) is a traditional variable-length character field with a declared maximum length. Example: employee_name VARCHAR(30).
 
-If we store Durgesh, the actual content contains seven characters, with thirteen positions remaining within the declared limit. VARCHAR generally does not pad to the maximum length. A 16-character name stores 16 characters rather than 20. There can be additional length metadata.
+If we store Mulik Shrikant Dattatray, the actual content contains 23 characters, with seven positions remaining within the declared limit. VARCHAR generally does not pad to the maximum length. In the original classroom VARCHAR(20) example, a 16-character name stores 16 characters rather than 20. The adapted full name exceeds a traditional 20-character limit. There can be additional length metadata.
 
 ### 3.2 Understanding variable-length storage
 
-The cinema-hall analogy from the lecture: a hall can accommodate 20 people but only seven arrive. A fixed-length arrangement reserves the full conceptual capacity; a variable-length arrangement represents the occupied portion.
+The cinema-hall analogy from the lecture (17:55–18:42): a hall can accommodate 20 people but only 13 arrive, leaving seven unused seats. The instructor imagines removing the seven unused chairs before arrival. A fixed-length arrangement reserves the full conceptual capacity; a variable-length arrangement represents the occupied portion. This is a conceptual analogy, not a literal description of physical database allocation.
 
 ```text
-CHAR(20):    Durgesh·············
-VARCHAR(20): Durgesh
+CHAR(30):    Mulik Shrikant Dattatray·······
+VARCHAR(30): Mulik Shrikant Dattatray
 ```
 
 See the [interactive CHAR/VARCHAR demonstration](Flashcards.html#string-demo). It is a conceptual demonstration of traditional behaviour, not SQLite's actual physical storage format.
@@ -870,14 +870,14 @@ A CHECK evaluating to NULL passes in SQLite; add NOT NULL when mandatory. In an 
 
 ### 18.1 What is a primary key?
 
-A chosen column or combination of columns uniquely identifying each record. Classroom analogy: four Durgesh Yadav students have roll numbers 1, 2, 3 and 4. Calling their name matches all four; calling roll number 2 identifies one.
+A chosen column or combination of columns uniquely identifying each record. Classroom analogy: four Mulik Shrikant Dattatray students have roll numbers 1, 2, 3 and 4. Calling their name matches all four; calling roll number 2 identifies one.
 
 | Roll number | Student name |
 |---:|---|
-| 1 | Durgesh Yadav |
-| 2 | Durgesh Yadav |
-| 3 | Durgesh Yadav |
-| 4 | Durgesh Yadav |
+| 1 | Mulik Shrikant Dattatray |
+| 2 | Mulik Shrikant Dattatray |
+| 3 | Mulik Shrikant Dattatray |
+| 4 | Mulik Shrikant Dattatray |
 
 [Interactive identity demonstration](Flashcards.html#pk-demo).
 
@@ -1396,7 +1396,7 @@ References for SQLite-specific additions and clarifications: [Data types](https:
 
 ## Lecture 14 supplement — Text length and date arithmetic
 
-LENGTH is scalar: it measures each text value, unlike COUNT which counts rows or non-NULL values. SQLite LENGTH('Durgesh Yadav') = 13 and LENGTH('gesh ') = 5, including trailing spaces. SQL Server LEN excludes trailing spaces (LEN('gesh ') = 4); the substring itself has not lost its space. SQLite SUBSTR('Durgesh Yadav',4,5) returns 'gesh '. LENGTH(NULL) is NULL. For TEXT, LENGTH counts Unicode code points before the first NUL, not bytes.
+LENGTH is scalar: it measures each text value, unlike COUNT which counts rows or non-NULL values. SQLite LENGTH('Mulik Shrikant Dattatray') = 23 and LENGTH('Shrikant ') = 9, including the trailing space. SQL Server LEN excludes trailing spaces (LEN('Shrikant ') = 8); the substring itself has not lost its space. SQLite SUBSTR('Mulik Shrikant Dattatray',7,9) returns 'Shrikant ', while SUBSTR('Mulik Shrikant Dattatray',7,8) returns 'Shrikant'. LENGTH(NULL) is NULL. For TEXT, LENGTH counts Unicode code points before the first NUL, not bytes.
 
 SQL Server DATEADD(day,-8,'2023-01-01') corresponds to SQLite DATE('2023-01-01','-8 days'), returning 2022-12-24. Positive modifiers add, negative subtract. DATE('2023-01-01','+1 month') returns 2023-02-01; DATETIME('2023-01-01','+2 hours') returns 2023-01-01 02:00:00. Month-end ambiguity needs an explicit business policy. SQLite date/time functions use supported time-value formats; CAST AS DATE is not a date parser. DATE(CURRENT_TIMESTAMP) extracts the UTC date. DATETIME('2023-01-01') supplies midnight (00:00:00), not the unknown actual event time. CURRENT_TIMESTAMP and UTC are already explained above.
 
