@@ -43,3 +43,6 @@ Exit 0 means all active statements completed. The runner uses a new database per
 - Assert representative documented output values and edge cases, not just absence of SQL exceptions. The current runner does not assert result values.
 - Separately run commented negative/version-dependent examples where appropriate. Original PNP Lecture 14 consolidation, source dataset limitations, browser rendering and premium UI checks remain open.
 - No changes to chapter learning files, original main branch or learner credits in this step.
+
+## GitHub Actions execution confirmation — 2026-11-30
+User-provided Actions screenshot confirms workflow #4, commit ff93917fcd8c210813d8af04408df077e46c61db, succeeded in 17 seconds. Initial run failed version guard (SQLite 3.45.1); subsequent workflow syntax failure corrected by quoting pip command and moving driver selection into Python runner. Successful workflow establishes execution gate passed for all 16 scripts under runner exit-code contract. Individual statement counts, actual engine version, source hashes in report and expected-output assertions have not been independently inspected; artifact verification remains pending. Pages deployment also shows success in screenshot. This supersedes the pending execution status above, not the outstanding output/browser verification requirements.
