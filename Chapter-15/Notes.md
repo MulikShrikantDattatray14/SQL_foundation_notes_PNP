@@ -2,7 +2,7 @@
 Supplementary interview preparation · SQLite. Synthetic examples. Reference: https://sqlite.org/lang_datefunc.html.
 
 ## 1. Storage and conversion
-SQLite has no dedicated date storage class. Use consistent ISO TEXT, Unix seconds INTEGER, or Julian day REAL. DATE, TIME, DATETIME return text; JULIANDAY returns real; UNIXEPOCH normally returns integer seconds. Explicit 'unixepoch' modifier interprets numeric seconds; avoid 'auto' for ambiguous early-1970 values. CAST AS DATE is not a date parser.
+SQLite has no dedicated date storage class. Use consistent ISO TEXT, Unix seconds INTEGER, or Julian day REAL. DATE, TIME, DATETIME return text; JULIANDAY returns real; UNIXEPOCH (SQLite 3.38+) normally returns integer seconds. Explicit 'unixepoch' modifier interprets numeric seconds; avoid 'auto' for ambiguous early-1970 values. CAST AS DATE is not a date parser.
 ## 2. Extraction and formatting
 STRFTIME('%Y','2026-11-30') -> '2026'; %m month, %d day, %H hour, %M minute, %S second, %w Sunday=0, %j day of year. %Y-%m preserves year. STRFTIME returns text; cast for arithmetic. %G/%V ISO week-year/week require SQLite 3.46+; %W is Monday-based week 00–53, not ISO week.
 ## 3. Current date and time
@@ -14,7 +14,7 @@ JULIANDAY(end)-JULIANDAY(start) gives fractional elapsed days. UNIXEPOCH(end)-UN
 ## 6. Calendar boundaries
 DATE(d,'start of month') first day; DATE(d,'start of month','+1 month','-1 day') last day; DATE(d,'start of year') first day of year. Week Monday: DATE(d,'-'||((CAST(STRFTIME('%w',d) AS INTEGER)+6)%7)||' days'). Quarter: DATE(d,'start of year','+'||(3*((CAST(STRFTIME('%m',d) AS INTEGER)-1)/3))||' months'). Integer division here intentional.
 ## 7. Half-open date filters
-Use order_ts >= '2026-11-01' AND order_ts < '2026-12-01' on consistent ISO timestamps. BETWEEN inclusive may omit final-day times if endpoint is midnight. Convert bounds to the same timezone and representation. For overlapping intervals [start,end): a.start < b.end AND b.start < a.end; touching endpoints do not overlap.
+Use order_ts >= '2026-11-01' AND order_ts < '2026-12-01' on consistent ISO timestamps. BETWEEN inclusive may omit final-day times if endpoint is midnight. Convert bounds to the same timezone and representation. For overlapping nonempty, valid intervals [start,end): a.start < b.end AND b.start < a.end; touching endpoints do not overlap. Require each start < end and non-NULL bounds before applying the overlap predicate.
 ## 8. Date spine
 WITH RECURSIVE calendar(d) AS (
  SELECT DATE('2026-01-01')
@@ -36,9 +36,9 @@ Deduplicate user-day activity, find first day per user, LEFT JOIN activity on fi
 ## 15. Interview: missing calendar dates
 Generate date spine for reporting bounds, LEFT JOIN daily aggregate, filter missing right-hand key; or NOT EXISTS. Distinguish no rows from NULL metric. See Practice.sql for Jan 2,4,6 missing in a seven-day example.
 ## 16. Interview: rolling active users
-For each calendar date count DISTINCT user_id from events whose date is between day-6 and day inclusive. Do not sum daily distinct users. SQLite does not support COUNT(DISTINCT) OVER. Use range join or correlated subquery. Include full prior lookback.
+For each calendar date count DISTINCT user_id from events whose date is between day-6 and day inclusive. Do not sum daily distinct users. SQLite does not support COUNT(DISTINCT) OVER. Use range join or correlated subquery. Include full prior lookback. In the synthetic fixture, assume source coverage starts on Jan 1 and continues through Jan 7 inclusive; early rolling dates are partial-history windows, while Jan 7 has a full seven-day lookback.
 ## 17. Interview: calendar age and completed months
-Year difference minus 1 if current month-day precedes birth month-day gives completed years under a March-1 leap-day convention. Define leap-day policy explicitly. For completed months, 12*(year difference)+month difference minus 1 if end day < start day for a day-of-month convention; month-end policies can differ. Do not use elapsed days/365 for exact age.
+Year difference minus 1 if current month-day precedes birth month-day gives completed years under a March-1 leap-day convention. Define leap-day policy explicitly. For completed months, 12*(year difference)+month difference minus 1 if end day < start day for a day-of-month convention; month-end policies can differ. Do not use elapsed days/365 for exact age. Practice.sql adds a completed-month boundary fixture using this day-of-month convention, including Jan 31 to Feb 29 = 0, Jan 31 to Mar 31 = 2, same date = 0, and reversed or missing dates = NULL. This convention deliberately differs from month-end clamping.
 ## 18. Timezone and timestamp pitfalls
 SQLite supports numeric offsets on input, normalizes to UTC; it has no built-in IANA named-zone rules. Host 'localtime' depends on environment. Never label a fixed offset as DST-aware. Unix milliseconds must be divided by 1000.0 before 'unixepoch'; subsecond output needs version-specific modifiers. Invalid formats may yield NULL, and some impossible dates can normalize, so validate input separately.
 ## 19. Dialect mapping
