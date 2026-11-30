@@ -1142,7 +1142,7 @@ Validate before parse, enforce object/array shape, preserve raw event ID and ord
 <details>
 <summary>162. Write the Practical event transformation practice query.</summary>
 
-WITH raw(id,j) AS (VALUES(1,'{"items":[{"sku":"A","qty":2,"price":100},{"sku":"B","qty":1,"price":50}]}'),(2,'invalid')),safe AS (SELECT id,CASE WHEN json_valid(j) THEN j ELSE '{}' END AS j FROM raw),items AS (SELECT id,e.key,CASE WHEN e.type='object' THEN e.value ELSE '{}' END AS item FROM safe CROSS JOIN json_each(CASE WHEN json_type(j,'$.items')='array' THEN json_extract(j,'$.items') ELSE '[]' END) e) SELECT id,SUM(json_extract(item,'$.qty')*json_extract(item,'$.price')) FROM items WHERE json_type(item,'$.qty')='integer' AND json_type(item,'$.price')='integer' GROUP BY id;
+WITH raw(id,j) AS (VALUES(1,'{"items":[{"sku":"A","qty":2,"price":100},{"sku":"B","qty":1,"price":50}]}'),(2,'invalid')),safe AS (SELECT id,CASE WHEN json_valid(j) THEN j ELSE '{}' END AS j FROM raw),items AS (SELECT safe.id,e.key,CASE WHEN e.type='object' THEN e.value ELSE '{}' END AS item FROM safe CROSS JOIN json_each(CASE WHEN json_type(j,'$.items')='array' THEN json_extract(j,'$.items') ELSE '[]' END) e) SELECT id,SUM(json_extract(item,'$.qty')*json_extract(item,'$.price')) FROM items WHERE json_type(item,'$.qty')='integer' AND json_type(item,'$.price')='integer' GROUP BY id;
 
 </details>
 
