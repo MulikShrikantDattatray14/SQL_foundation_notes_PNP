@@ -2,7 +2,7 @@
 CREATE TABLE customers(customer_id INTEGER PRIMARY KEY,first_name TEXT,last_name TEXT,email TEXT,date_entered TEXT);
 INSERT INTO customers VALUES
 (1,'Abhishek','Sharma','abc@xyz.in','2021-01-05'),
-(2,'Durgesh','Yadav','a@b.co','2021-01-10'),
+(2,'Mulik Shrikant','Dattatray','a@b.co','2021-01-10'),
 (3,'Ishita','Agarwal','ishita@gmail.com','2021-01-15'),
 (4,'Rahul','Patil','rahul@gmail.com','2021-02-01'),
 (5,'Omkar','Joshi','omkar@gmail.com','2021-02-05'),
