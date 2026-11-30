@@ -1,6 +1,6 @@
 -- Chapter 12: fresh SQLite database, reconstructed examples.
 CREATE TABLE employees(employee_id INTEGER PRIMARY KEY,employee_name TEXT,department TEXT,salary INTEGER);
-INSERT INTO employees VALUES(1,'Rahul','A',15000),(2,'Priya','A',19000),(3,'Amit','A',17000),(4,'Neha','B',16000),(5,'Omkar','B',17000),(6,'Esha','C',18000),(7,'Durgesh','C',20000);
+INSERT INTO employees VALUES(1,'Rahul','A',15000),(2,'Priya','A',19000),(3,'Amit','A',17000),(4,'Neha','B',16000),(5,'Omkar','B',17000),(6,'Esha','C',18000),(7,'Mulik Shrikant Dattatray','C',20000);
 SELECT department,MAX(salary) AS highest_salary FROM employees GROUP BY department;
 SELECT *,MAX(salary) OVER(PARTITION BY department) AS highest_salary FROM employees ORDER BY department,employee_id;
 SELECT *,SUM(salary) OVER() AS total_salary FROM employees;
