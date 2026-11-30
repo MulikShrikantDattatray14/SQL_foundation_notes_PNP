@@ -1,0 +1,45 @@
+{
+  "id": "BC-01-010",
+  "version": 1,
+  "provenance": "Source-reviewed independent synthetic SQLite adaptation; archive 3dc19a0ca467fc1cf9e3f1d47fcf322bd21c1399. Not original dataset. Synthetic rows.",
+  "task": "Return name, population and area for countries with area at least 3000000 or population at least 25000000; any order.",
+  "schema": "World(name TEXT PRIMARY KEY,continent TEXT,area INTEGER,population INTEGER,gdp INTEGER)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": false,
+  "columns": [
+    "name",
+    "population",
+    "area"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE World(name TEXT PRIMARY KEY,continent TEXT,area INTEGER,population INTEGER,gdp INTEGER); INSERT INTO World VALUES ('A','X',3000000,100,10),('B','X',100,25000000,20),('C','Y',2999999,24999999,30),('D','Y',4000000,30000000,40);",
+      "expected": [
+        [
+          "A",
+          100,
+          3000000
+        ],
+        [
+          "B",
+          25000000,
+          100
+        ],
+        [
+          "D",
+          30000000,
+          4000000
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE World(name TEXT PRIMARY KEY,continent TEXT,area INTEGER,population INTEGER,gdp INTEGER); INSERT INTO World VALUES ('E','X',1,2,3);",
+      "expected": []
+    }
+  ],
+  "hint": "Either inclusive threshold qualifies.",
+  "solution": "SELECT name,population,area FROM World WHERE area>=3000000 OR population>=25000000;",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer."
+}
