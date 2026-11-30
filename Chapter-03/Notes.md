@@ -50,7 +50,7 @@ Columns are defined using a name and a declared type, separated by commas.
 
 | Column | Traditional type | SQLite type |
 |---|---|---|
-| name | VARCHAR(20) | TEXT |
+| name | VARCHAR(20) (classroom); VARCHAR(30) (adapted example) | TEXT |
 | subject | VARCHAR | TEXT |
 | age | INT | INTEGER |
 | student_id | VARCHAR | TEXT |
@@ -64,7 +64,7 @@ CREATE TABLE students (
 );
 ```
 
-No constraints have been applied. Names and subjects are text; age is a numerical quantity; student IDs may contain letters or leading zeros. Student ID can also be an integer when the identifier design calls for it. Choose based on meaning and representation, not solely on whether arithmetic is required.
+The original SQL Server declaration was VARCHAR(20). The adapted illustrative full name contains 24 characters including spaces, so use VARCHAR(30) for that example in a rigidly typed system. SQLite TEXT needs no declared maximum. No constraints have been applied. Names and subjects are text; age is a numerical quantity; student IDs may contain letters or leading zeros. Student ID can also be an integer when the identifier design calls for it. Choose based on meaning and representation, not solely on whether arithmetic is required.
 
 ### 2.3 Structure versus records
 
@@ -103,19 +103,19 @@ INSERT INTO adds records to a table. Two methods: explicitly list target columns
 
 ```sql
 INSERT INTO students (name, subject, student_id, age)
-VALUES ('Durgesh', 'Data Analytics', 'ABC1001', 25);
+VALUES ('Mulik Shrikant Dattatray', 'Data Analytics', 'ABC1001', 25);
 SELECT * FROM students;
 ```
 
 | name | subject | age | student_id |
 |---|---|---:|---|
-| Durgesh | Data Analytics | 25 | ABC1001 |
+| Mulik Shrikant Dattatray | Data Analytics | 25 | ABC1001 |
 
 Strings use single quotes; integer literals do not require quotes. Values map to the explicit column list, not the table definition. SELECT * displays the original table column order.
 
 ```mermaid
 flowchart LR
- A[name] --> B["'Durgesh'"]
+ A[name] --> B["'Mulik Shrikant Dattatray'"]
  C[subject] --> D["'Data Analytics'"]
  E[student_id] --> F["'ABC1001'"]
  G[age] --> H[25]
@@ -145,20 +145,22 @@ Running the same INSERT repeatedly creates repeated records if no relevant const
 
 ```sql
 INSERT INTO students (name, subject, student_id, age)
-VALUES ('Durgesh', 'Data Analytics', 'ABC1001', 25);
+VALUES ('Mulik Shrikant Dattatray', 'Data Analytics', 'ABC1001', 25);
 ```
 
-Execute three times on an empty table:
+For this independent demonstration, start with an empty table and execute the INSERT three times. The classroom sequence subsequently included Abhishek as a fourth record (three identical rows plus one additional row):
 
 | name | subject | age | student_id |
 |---|---|---:|---|
-| Durgesh | Data Analytics | 25 | ABC1001 |
-| Durgesh | Data Analytics | 25 | ABC1001 |
-| Durgesh | Data Analytics | 25 | ABC1001 |
+| Mulik Shrikant Dattatray | Data Analytics | 25 | ABC1001 |
+| Mulik Shrikant Dattatray | Data Analytics | 25 | ABC1001 |
+| Mulik Shrikant Dattatray | Data Analytics | 25 | ABC1001 |
 
 ```sql
 SELECT COUNT(*) AS total_records FROM students;
 ```
+
+The table above displays only the three repeated records before the additional Abhishek insert. The consolidated practical in section 20 and Practice.sql instead inserts two identical rows and three other records, for five total. Do not run all independent examples consecutively and expect the same counts.
 
 There is no PRIMARY KEY or UNIQUE constraint on student_id. INSERT adds a row, not an automatic update. See [duplicate simulation](Flashcards.html#duplicates).
 
@@ -471,10 +473,10 @@ CREATE TABLE students (
 );
 
 INSERT INTO students (name, subject, student_id, age)
-VALUES ('Durgesh', 'Data Analytics', 'ABC1001', 25);
+VALUES ('Mulik Shrikant Dattatray', 'Data Analytics', 'ABC1001', 25);
 
 INSERT INTO students (name, subject, student_id, age)
-VALUES ('Durgesh', 'Data Analytics', 'ABC1001', 25);
+VALUES ('Mulik Shrikant Dattatray', 'Data Analytics', 'ABC1001', 25);
 
 INSERT INTO students VALUES
     ('Abhishek', 'Data Analytics', 26, 'ABC1002'),
@@ -514,7 +516,7 @@ SELECT * FROM department;
 PRAGMA foreign_key_check;
 ```
 
-Expected: 5 students (including a duplicate), 2 employees, 3 department rows, zero foreign key violations.
+Expected on a fresh database: 5 students (two identical rows, i.e. one extra duplicate copy, and three other records), 2 employees, 3 department rows, zero foreign key violations. This consolidated script is separate from the classroom three-copy demonstration in section 6.
 
 ## 21. Thinking approach for practical questions
 
