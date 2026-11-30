@@ -49,13 +49,13 @@ The transcript identifies id, rank, name, score, time, currency and country. The
 TRIM removes ordinary spaces from both ends by default in SQLite. Internal spaces stay unchanged.
 
 ```sql
-SELECT TRIM('   Durgesh    '); -- Durgesh
-SELECT TRIM('   Durgesh Yadav   '); -- Durgesh Yadav
-SELECT '  Durgesh  ' = 'Durgesh'; -- 0
-SELECT TRIM('  Durgesh  ') = 'Durgesh'; -- 1
+SELECT TRIM('   Mulik Shrikant Dattatray    '); -- Mulik Shrikant Dattatray
+SELECT TRIM('   Mulik Shrikant Dattatray   '); -- Mulik Shrikant Dattatray
+SELECT '  Mulik Shrikant Dattatray  ' = 'Mulik Shrikant Dattatray'; -- 0
+SELECT TRIM('  Mulik Shrikant Dattatray  ') = 'Mulik Shrikant Dattatray'; -- 1
 ```
 
-For a hypothetical table containing name values, WHERE name = 'Durgesh' does not match a value with extra surrounding spaces in ordinary SQLite comparison; WHERE TRIM(name) = 'Durgesh' does. SQL Server comparisons can differ for trailing spaces. LTRIM and RTRIM remove characters from left and right respectively. SQLite also accepts a second argument specifying a set of characters to remove; tabs are not automatically removed by default. SELECT transformations do not permanently modify data.
+For a hypothetical table containing name values, WHERE name = 'Mulik Shrikant Dattatray' does not match a value with extra surrounding spaces in ordinary SQLite comparison; WHERE TRIM(name) = 'Mulik Shrikant Dattatray' does. SQL Server comparisons can differ for trailing spaces. LTRIM and RTRIM remove characters from left and right respectively. SQLite also accepts a second argument specifying a set of characters to remove; tabs are not automatically removed by default. SELECT transformations do not permanently modify data.
 
 ## 4. UPPER and LOWER
 
@@ -219,9 +219,9 @@ Sample matches IDs 4, 6 and 8 (Aasha987, Aaron56, Saara42). The transcript rende
 
 SQL Server SUBSTRING(string,start,length) extracts a portion of a string. SQLite SUBSTR is equivalent for the positive positions demonstrated, and SUBSTRING is an alias in SQLite 3.34+.
 ```sql
-SELECT SUBSTR('Durgesh123',1,7); -- Durgesh
-SELECT SUBSTR('Durgesh123',8,1); -- 1
-SELECT SUBSTR('Durgesh123',-3); -- 123
+SELECT SUBSTR('Mulik Shrikant Dattatray123',1,24); -- Mulik Shrikant Dattatray
+SELECT SUBSTR('Mulik Shrikant Dattatray123',25,1); -- 1
+SELECT SUBSTR('Mulik Shrikant Dattatray123',-3); -- 123
 ```
 SQLite uses one-based positive positions; negative starts count from the end. Omitted length extracts to the end. Three arguments are used in the lecture.
 
@@ -229,24 +229,24 @@ SQLite uses one-based positive positions; negative starts count from the end. Om
 
 PATINDEX returns the one-based position of the first occurrence of a pattern (zero if no match). SQL Server example:
 ```sql
-SELECT name, PATINDEX('%[0-9]%', name) AS first_digit_position
+SELECT name, PATINDEX('%[0-9]%', COALESCE(name,'')) AS first_digit_position
 FROM hackers;
 ```
-[0-9] is a character range, matching any single ASCII digit. For Durgesh123, the first digit occurs at position 8. This is a position, not the digit itself, count or string length.
+[0-9] is a character range, matching any single ASCII digit. For Mulik Shrikant Dattatray123, the first digit occurs at position 25. This is a position, not the digit itself, count or string length.
 ```sql
 -- SQL Server
-SELECT SUBSTRING(name, PATINDEX('%[0-9]%', name), 1)
+SELECT SUBSTRING(name, PATINDEX('%[0-9]%', COALESCE(name,'')), 1)
 FROM hackers
-WHERE PATINDEX('%[0-9]%', name) > 0;
+WHERE PATINDEX('%[0-9]%', COALESCE(name,'')) > 0;
 ```
-The substring extracts the first matched digit as a text character. No-digit and NULL cases need explicit handling. SQLite has no built-in PATINDEX.
+The substring extracts the first matched digit as a text character. COALESCE protects PATINDEX against a NULL source; NULL and no-digit values yield position zero in this guarded expression. Preserve NULL separately if distinguishing missing names from names without digits. SQLite has no built-in PATINDEX.
 
 ## 16. CHARINDEX / INSTR
 
 SQL Server CHARINDEX(search_string, source_string) returns first occurrence position, zero if absent. SQLite INSTR reverses the argument order: INSTR(source, search).
 ```sql
-SELECT INSTR('Durgesh123','1'); -- 8
-SELECT INSTR('Durgesh123','9'); -- 0
+SELECT INSTR('Mulik Shrikant Dattatray123','1'); -- 25
+SELECT INSTR('Mulik Shrikant Dattatray123','9'); -- 0
 SELECT INSTR('Anita Rao1008','1'); -- 10
 ```
 CHARINDEX/INSTR searches literal substrings, not wildcard patterns. NULL arguments return NULL in SQLite. One-based position means the prefix length is position minus one.
@@ -268,7 +268,7 @@ SELECT id, name,
 FROM positions
 GROUP BY id, name;
 ```
-For Anita Rao1008 the result is 10; for Durgesh123 it would be 8. A name with no digits yields NULL; empty or NULL names do not enter this CTE. A nonrecursive alternative is shown in section 19. The lecture's nested PATINDEX → SUBSTRING → CHARINDEX demonstration locates the digit and then finds its index, but PATINDEX already provides that position directly.
+For Anita Rao1008 the result is 10; for Mulik Shrikant Dattatray123 it would be 25. A name with no digits yields NULL; empty or NULL names do not enter this CTE. A nonrecursive alternative is shown in section 19. The lecture's nested PATINDEX → SUBSTRING → CHARINDEX demonstration locates the digit and then finds its index, but PATINDEX already provides that position directly.
 
 ## 18. Lecture interview exercise — clean names ending in vowels
 
@@ -279,8 +279,8 @@ Original SQL Server approach:
 -- SQL Server (illustrative reconstruction, not SQLite)
 WITH cleaned AS (
  SELECT *,
-   CASE WHEN PATINDEX('%[0-9]%', name) > 0
-        THEN LTRIM(RTRIM(SUBSTRING(name,1,PATINDEX('%[0-9]%',name)-1)))
+   CASE WHEN PATINDEX('%[0-9]%', COALESCE(name,'')) > 0
+        THEN LTRIM(RTRIM(SUBSTRING(name,1,PATINDEX('%[0-9]%',COALESCE(name,''))-1)))
         ELSE LTRIM(RTRIM(name)) END AS clean_name
  FROM hackers
 )
@@ -403,18 +403,18 @@ Concatenation is not arithmetic addition. SQLite || automatically converts non-N
 
 ### REVERSE
 
-SQL Server REVERSE('Durgesh') returns 'hsegruD'. SQLite has no standard built-in REVERSE; an extension or application-defined function can provide it. A recursive CTE can reverse ordinary text by code points:
+SQL Server REVERSE('Mulik Shrikant Dattatray') returns 'yartattaD tnakirhS kiluM'. SQLite has no standard built-in REVERSE; an extension or application-defined function can provide it. A recursive CTE can reverse ordinary text by code points:
 
 ```sql
 WITH RECURSIVE rev(rest,result) AS (
- SELECT 'Durgesh',''
+ SELECT 'Mulik Shrikant Dattatray',''
  UNION ALL
  SELECT SUBSTR(rest,2),SUBSTR(rest,1,1)||result FROM rev WHERE LENGTH(rest)>0
 )
 SELECT result FROM rev WHERE rest='';
 ```
 
-Result: hsegruD. This is a SQLite workaround, not the instructor's original syntax. It does not preserve complex Unicode grapheme clusters.
+Result: yartattaD tnakirhS kiluM. This is a SQLite workaround, not the instructor's original syntax. It does not preserve complex Unicode grapheme clusters.
 
 > Quick revision: Nested CAST can convert a concatenated text result back to numeric; REVERSE is dialect-specific.
 
