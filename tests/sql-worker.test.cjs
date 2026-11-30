@@ -30,6 +30,8 @@ const source = fs.readFileSync('portal/sql-worker.js','utf8');
  }
  const quoted=await run("SELECT 'a;b' AS value; -- trailing comment");
  assert.equal(quoted.ok,true);assert.deepEqual(quoted.rows,[['a;b']]);
+ const article=JSON.parse(fs.readFileSync('portal/data/practice/BC-01-011.json','utf8'));
+ for(const f of article.fixtures){const r=await run(article.solution,f.setup);assert.equal(r.ok,true,JSON.stringify(r));assert.deepEqual(r.columns,article.columns);assert.deepEqual(r.rows,f.expected);console.log('PASS Article Views:',f.name);}
  const reset=await run(p.solution);assert.equal(reset.ok,true);assert.deepEqual(reset.rows,p.fixtures[0].expected);
  console.log('PASS quoted semicolon and fresh database');
 })().catch(e=>{console.error(e);process.exitCode=1;});
