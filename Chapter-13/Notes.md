@@ -31,7 +31,7 @@ Same marks give 1,2,2,3,3; next 35 receives 4. Dense rank = 1 + number of distin
 Same marks receive sequential 1,2,3,4,5. Equal marks receive distinct positions; their assignment is unspecified without a tie-breaker. Use record_id or another stable unique key for deterministic numbering.
 
 ## 7. Side-by-side classroom demonstration
-Reconstructed students: Abhigyan 98, Himanshu 78, Kartik 78, Sakshi 45, Durgesh 45. Names are phonetic interpretations; marks and ties follow lecture.
+Reconstructed students: Abhigyan 98, Himanshu 78, Kartik 78, Sakshi 45, Mulik Shrikant Dattatray 45. Other names are phonetic interpretations; the approved illustrative name is adapted. Marks and ties follow the lecture.
 ```sql
 SELECT *,RANK() OVER(ORDER BY marks DESC) AS competition_rank,
  DENSE_RANK() OVER(ORDER BY marks DESC) AS dense_rank_value,
@@ -75,7 +75,7 @@ SQL Server requires ORDER BY for these ranking functions. SQLite permits ROW_NUM
 The instructor starts with a table in ID order, then jumbles IDs while wanting to retain the previously displayed sequence. Reconstructed sequence:
 | source_seq | student | id | marks |
 |---:|---|---:|---:|
-| 1 | Durgesh | 5 | 45 |
+| 1 | Mulik Shrikant Dattatray | 5 | 45 |
 | 2 | Himanshu | 9 | 78 |
 | 3 | Kartik | 3 | 78 |
 | 4 | Abhigyan | 2 | 98 |
