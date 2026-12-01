@@ -1,0 +1,45 @@
+{
+  "id": "BC-0A-006",
+  "version": 1,
+  "provenance": "Independent synthetic SQLite adaptation; archived source blob 16b7268f92facff08a1f7d705f49b15bc211b99e. Relevant columns only; full Chinook database and original question image not independently verified. Fixtures avoid unspecified sorting ties.",
+  "task": "Select FirstName, LastName and Email for customers whose Country is exactly Brazil; sort by LastName then FirstName ascending.",
+  "schema": "Customer(CustomerId INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,Country TEXT,Email TEXT)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "FirstName",
+    "LastName",
+    "Email"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Customer(CustomerId INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,Country TEXT,Email TEXT); INSERT INTO Customer VALUES (1,'Rui','Santos','Brazil','r@example.com'),(2,'Bea','Santos','Brazil','b@example.com'),(3,'Lia','Dias','Brazil','l@example.com'),(4,'Ari','Costa','Portugal','a@example.com');",
+      "expected": [
+        [
+          "Lia",
+          "Dias",
+          "l@example.com"
+        ],
+        [
+          "Bea",
+          "Santos",
+          "b@example.com"
+        ],
+        [
+          "Rui",
+          "Santos",
+          "r@example.com"
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE Customer(CustomerId INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,Country TEXT,Email TEXT); INSERT INTO Customer VALUES (1,'Nia','Melo','Argentina','n@example.com'),(2,'Ivo','Melo','brazil','i@example.com');",
+      "expected": []
+    }
+  ],
+  "hint": "Filter on Country, then sort by surname before given name.",
+  "solution": "SELECT FirstName,LastName,Email FROM Customer WHERE Country='Brazil' ORDER BY LastName,FirstName;",
+  "solutionProvenance": "Adapted reference query consistent with archived answer; provider authenticity not independently verified."
+}
