@@ -1,0 +1,40 @@
+{
+  "id": "BC-0A-008",
+  "version": 1,
+  "provenance": "Independent synthetic SQLite adaptation; archived source blob 8c92f0421a4bac472754c85f52181a358f3c9a92. Relevant columns only; full Chinook database and original question image not independently verified. Fixtures avoid unspecified sorting ties.",
+  "task": "Return FirstName, LastName and HireDate for hires from 2004-01-01 00:00:00 inclusive, sorted by HireDate ascending. Dates use YYYY-MM-DD HH:MM:SS text.",
+  "schema": "Employee(EmployeeId INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,HireDate TEXT)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "FirstName",
+    "LastName",
+    "HireDate"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Employee(EmployeeId INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,HireDate TEXT); INSERT INTO Employee VALUES (1,'Asha','Rao','2006-02-01 08:00:00'),(2,'Dev','Patil','2003-12-31 23:59:59'),(3,'Mina','Shah','2004-01-01 00:00:00');",
+      "expected": [
+        [
+          "Mina",
+          "Shah",
+          "2004-01-01 00:00:00"
+        ],
+        [
+          "Asha",
+          "Rao",
+          "2006-02-01 08:00:00"
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE Employee(EmployeeId INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,HireDate TEXT); INSERT INTO Employee VALUES (1,'Eli','Ray','2003-01-01 00:00:00'),(2,'Noa','Ray',NULL);",
+      "expected": []
+    }
+  ],
+  "hint": "Include the exact midnight boundary.",
+  "solution": "SELECT FirstName,LastName,HireDate FROM Employee WHERE HireDate>='2004-01-01 00:00:00' ORDER BY HireDate;",
+  "solutionProvenance": "Adapted reference query consistent with archived answer; provider authenticity not independently verified."
+}
