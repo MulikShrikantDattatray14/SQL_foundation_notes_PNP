@@ -1,0 +1,50 @@
+{
+  "id": "PNP-A019",
+  "task": "Return category and revenue (sum of qty times unit_price) for categories with matched order lines, alphabetically, followed by a grand-total row labeled Total. Include all recorded lines with a matched product. Empty input produces Total with zero revenue.",
+  "schema": "products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL)",
+  "columns": [
+    "category",
+    "revenue"
+  ],
+  "solution": "WITH a AS (SELECT p.category,SUM(i.qty*i.unit_price) AS revenue FROM order_items i JOIN products p ON p.product_id=i.product_id GROUP BY p.category), b AS (SELECT category,revenue,0 AS sort_key FROM a UNION ALL SELECT 'Total',COALESCE(SUM(revenue),0),1 FROM a) SELECT category,revenue FROM b ORDER BY sort_key,category;",
+  "hint": "Use UNION ALL to append a total and an explicit sort key to place it last.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 82fccf042cbe4093ffc65c9af78ceb2ee07e6223. Alphabetical category ordering, matched-line scope and zero empty total are adaptation choices.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Historical price and total label collision",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO products VALUES (1,'A','Audio',99),(2,'B','Home',99),(3,'C','Total',99); INSERT INTO order_items VALUES (1,1,1,2,5),(2,1,2,1,30),(3,2,3,1,7),(4,2,1,1,3);",
+      "expected": [
+        [
+          "Audio",
+          13
+        ],
+        [
+          "Home",
+          30
+        ],
+        [
+          "Total",
+          7
+        ],
+        [
+          "Total",
+          50
+        ]
+      ]
+    },
+    {
+      "name": "Empty sales",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO products VALUES (1,'A','Audio',99);",
+      "expected": [
+        [
+          "Total",
+          0
+        ]
+      ]
+    }
+  ]
+}
