@@ -1,0 +1,41 @@
+{
+  "id": "PNP-A024",
+  "task": "For each non-NULL customer ID with orders, return cust_id and cancellation_rate_pct, the percentage of all their orders marked cancelled (case insensitive), rounded to two decimals. NULL statuses count in the denominator. Sort cust_id ascending.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "cust_id",
+    "cancellation_rate_pct"
+  ],
+  "solution": "SELECT cust_id,ROUND(100.0*COUNT(CASE WHEN lower(status)='cancelled' THEN 1 END)/COUNT(*),2) AS cancellation_rate_pct FROM orders WHERE cust_id IS NOT NULL GROUP BY cust_id ORDER BY cust_id;",
+  "hint": "Use conditional counting for the numerator and all order rows for the denominator.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 9ee7fe4ccc0fddad0445f3c826d2da066378f521. Rounding, case-insensitive status, NULL handling and sorting explicitly added.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Mixed statuses and unknown customer",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,status) VALUES (1,1,'cancelled'),(2,1,'completed'),(3,1,NULL),(4,2,'CANCELLED'),(5,3,'completed'),(6,NULL,'cancelled');",
+      "expected": [
+        [
+          1,
+          33.33
+        ],
+        [
+          2,
+          100
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Empty orders",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); ",
+      "expected": []
+    }
+  ]
+}
