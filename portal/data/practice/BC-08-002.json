@@ -1,0 +1,54 @@
+{
+  "id": "BC-08-002",
+  "task": "Return user_id and name with first character uppercase and remaining characters lowercase. Names consist of nonempty ASCII letters. Sort user_id ascending.",
+  "schema": "Users(user_id INTEGER PRIMARY KEY,name TEXT NOT NULL)",
+  "columns": [
+    "user_id",
+    "name"
+  ],
+  "ordered": true,
+  "solution": "SELECT user_id,UPPER(SUBSTR(name,1,1))||LOWER(SUBSTR(name,2)) AS name FROM Users ORDER BY user_id;",
+  "hint": "Extract the first character separately from the remainder.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 2d9a490090da16e25cac91371f7e4e8ee4c8d66a. ASCII letters assumed because built-in SQLite case conversion is ASCII-only.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Mixed cases and single letters",
+      "setup": "CREATE TABLE Users(user_id INTEGER PRIMARY KEY,name TEXT NOT NULL); INSERT INTO Users VALUES (3,'a'),(1,'aLEx'),(2,'BOB'),(4,'alice');",
+      "expected": [
+        [
+          1,
+          "Alex"
+        ],
+        [
+          2,
+          "Bob"
+        ],
+        [
+          3,
+          "A"
+        ],
+        [
+          4,
+          "Alice"
+        ]
+      ]
+    },
+    {
+      "name": "Already normalized and empty table alternative",
+      "setup": "CREATE TABLE Users(user_id INTEGER PRIMARY KEY,name TEXT NOT NULL); INSERT INTO Users VALUES (9,'Zoe'),(2,'I');",
+      "expected": [
+        [
+          2,
+          "I"
+        ],
+        [
+          9,
+          "Zoe"
+        ]
+      ]
+    }
+  ]
+}
