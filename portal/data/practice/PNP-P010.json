@@ -1,0 +1,64 @@
+{
+  "id": "PNP-P010",
+  "task": "Return a single row with total_orders, ordering_customers (distinct non-NULL customer IDs), total_order_value, avg_order_value rounded to two decimals, first_order_date and last_order_date. Count all orders; use standard SQL NULL handling for sums, averages and date extrema.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT)",
+  "columns": [
+    "total_orders",
+    "ordering_customers",
+    "total_order_value",
+    "avg_order_value",
+    "first_order_date",
+    "last_order_date"
+  ],
+  "solution": "SELECT COUNT(*) AS total_orders,COUNT(DISTINCT CustomerID) AS ordering_customers,SUM(Total_Order_Amount) AS total_order_value,ROUND(AVG(Total_Order_Amount),2) AS avg_order_value,MIN(OrderDate) AS first_order_date,MAX(OrderDate) AS last_order_date FROM Orders;",
+  "hint": "Use scalar aggregates without GROUP BY; distinct customers are not the same as orders.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 00d89791c3250cc2667bdda00964cfb6a674e9bc. Original full dataset not tested. Standard SQL NULL and empty-table behavior explicitly specified.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Repeated customers and decimal average",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); INSERT INTO Orders(OrderID,CustomerID,OrderDate,Total_Order_Amount) VALUES (1,10,'2026-02-03',10),(2,10,'2026-01-01',20),(3,20,'2026-02-01',20);",
+      "expected": [
+        [
+          3,
+          2,
+          50,
+          16.67,
+          "2026-01-01",
+          "2026-02-03"
+        ]
+      ]
+    },
+    {
+      "name": "Missing values",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); INSERT INTO Orders(OrderID,CustomerID,OrderDate,Total_Order_Amount) VALUES (1,NULL,NULL,0),(2,1,'2026-01-01',NULL);",
+      "expected": [
+        [
+          2,
+          1,
+          0,
+          0,
+          "2026-01-01",
+          "2026-01-01"
+        ]
+      ]
+    },
+    {
+      "name": "Empty orders",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); ",
+      "expected": [
+        [
+          0,
+          0,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    }
+  ]
+}
