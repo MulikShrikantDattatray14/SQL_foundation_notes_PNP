@@ -1,0 +1,42 @@
+{
+  "id": "PNP-A021",
+  "task": "Return weekday (English name) and order_count for all weekdays tied for the most orders. Count all recorded orders with valid ISO dates; exclude NULL dates. Sort tied weekdays alphabetically.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "weekday",
+    "order_count"
+  ],
+  "solution": "WITH a AS (SELECT CASE strftime('%w',order_date) WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' WHEN '6' THEN 'Saturday' END AS weekday,COUNT(*) AS order_count FROM orders WHERE order_date IS NOT NULL GROUP BY weekday) SELECT weekday,order_count FROM a WHERE order_count=(SELECT MAX(order_count) FROM a) ORDER BY weekday;",
+  "hint": "Group by weekday rather than calendar date, then compare to the maximum count.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob ecbffb7cdd43adf69c8b08a861e0e00efe4c5964. All maximum ties retained; source does not specify tie behavior. Dates assumed valid or NULL.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Across weeks and tied leaders",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,order_date) VALUES (1,'2026-01-05'),(2,'2026-01-12'),(3,'2026-01-06'),(4,'2026-01-13'),(5,'2026-01-07'),(6,NULL);",
+      "expected": [
+        [
+          "Monday",
+          2
+        ],
+        [
+          "Tuesday",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Sunday and empty dates",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,order_date) VALUES (1,'2026-01-04'),(2,'2026-01-11'),(3,'2026-01-05');",
+      "expected": [
+        [
+          "Sunday",
+          2
+        ]
+      ]
+    }
+  ]
+}
