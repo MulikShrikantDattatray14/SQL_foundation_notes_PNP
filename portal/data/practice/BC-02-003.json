@@ -1,0 +1,56 @@
+{
+  "id": "BC-02-003",
+  "task": "For each sale, return product_name, year and price per unit. Do not multiply by quantity or collapse sales. Any order.",
+  "schema": "Product(product_id INTEGER PRIMARY KEY,product_name TEXT); Sales(sale_id INTEGER NOT NULL,product_id INTEGER NOT NULL REFERENCES Product(product_id),year INTEGER NOT NULL,quantity INTEGER,price INTEGER,PRIMARY KEY(sale_id,year))",
+  "solution": "SELECT p.product_name,s.year,s.price FROM Sales s JOIN Product p ON s.product_id=p.product_id;",
+  "columns": [
+    "product_name",
+    "year",
+    "price"
+  ],
+  "hint": "Join on product_id and return the stored unit price, not revenue.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived source blob b45acc8bcc15268fbe48fe97e15ecf4c4fe66850. Valid non-NULL product references assumed; inner and left joins are equivalent on these fixtures. Archived lecture uses inner join, learner uses left join.",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated product sales and unsold product",
+      "setup": "CREATE TABLE Product(product_id INTEGER PRIMARY KEY,product_name TEXT); CREATE TABLE Sales(sale_id INTEGER NOT NULL,product_id INTEGER NOT NULL REFERENCES Product(product_id),year INTEGER NOT NULL,quantity INTEGER,price INTEGER,PRIMARY KEY(sale_id,year)); INSERT INTO Product VALUES (10,'Atlas'),(20,'Birch'),(30,'Cedar'); INSERT INTO Sales VALUES (1,10,2024,5,70),(2,10,2025,3,80),(3,20,2025,2,90);",
+      "expected": [
+        [
+          "Atlas",
+          2024,
+          70
+        ],
+        [
+          "Atlas",
+          2025,
+          80
+        ],
+        [
+          "Birch",
+          2025,
+          90
+        ]
+      ]
+    },
+    {
+      "name": "Duplicate projected rows",
+      "setup": "CREATE TABLE Product(product_id INTEGER PRIMARY KEY,product_name TEXT); CREATE TABLE Sales(sale_id INTEGER NOT NULL,product_id INTEGER NOT NULL REFERENCES Product(product_id),year INTEGER NOT NULL,quantity INTEGER,price INTEGER,PRIMARY KEY(sale_id,year)); INSERT INTO Product VALUES (1,'Leaf'); INSERT INTO Sales VALUES (1,1,2026,1,15),(2,1,2026,8,15);",
+      "expected": [
+        [
+          "Leaf",
+          2026,
+          15
+        ],
+        [
+          "Leaf",
+          2026,
+          15
+        ]
+      ]
+    }
+  ]
+}
