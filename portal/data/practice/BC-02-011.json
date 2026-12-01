@@ -1,0 +1,41 @@
+{
+  "id": "BC-02-011",
+  "task": "Return id for dates whose temperature is strictly higher than the preceding calendar day's recorded temperature. Dates are unique ISO YYYY-MM-DD values. Any order.",
+  "schema": "Weather(id INTEGER PRIMARY KEY,recordDate TEXT UNIQUE,temperature INTEGER)",
+  "columns": [
+    "id"
+  ],
+  "ordered": false,
+  "solution": "SELECT t.id FROM Weather t JOIN Weather y ON y.recordDate=date(t.recordDate,'-1 day') WHERE t.temperature>y.temperature;",
+  "hint": "Compare exact adjacent calendar dates, not just adjacent stored rows.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 3f2cabeae85975191d1daea0c14977a1952b55c4. Includes a leap-day boundary and gaps; no official answer supplied.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Gaps, ties and rising temperature",
+      "setup": "CREATE TABLE Weather(id INTEGER PRIMARY KEY,recordDate TEXT UNIQUE,temperature INTEGER); INSERT INTO Weather VALUES (8,'2026-01-01',10),(2,'2026-01-02',12),(5,'2026-01-04',30),(3,'2026-01-05',30),(6,'2026-01-06',31);",
+      "expected": [
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ]
+    },
+    {
+      "name": "Leap day and negative temperatures",
+      "setup": "CREATE TABLE Weather(id INTEGER PRIMARY KEY,recordDate TEXT UNIQUE,temperature INTEGER); INSERT INTO Weather VALUES (1,'2024-02-28',-5),(2,'2024-02-29',-3),(3,'2024-03-01',-4),(4,'2024-03-02',-2);",
+      "expected": [
+        [
+          2
+        ],
+        [
+          4
+        ]
+      ]
+    }
+  ]
+}
