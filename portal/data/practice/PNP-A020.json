@@ -1,0 +1,46 @@
+{
+  "id": "PNP-A020",
+  "task": "Return cust_id, order_count and avg_order_value for customers with at least three recorded orders. Exclude unknown customer IDs; count every order regardless of status; average non-NULL amounts without rounding. Any order.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "cust_id",
+    "order_count",
+    "avg_order_value"
+  ],
+  "ordered": false,
+  "solution": "SELECT cust_id,COUNT(*) AS order_count,AVG(amount) AS avg_order_value FROM orders WHERE cust_id IS NOT NULL GROUP BY cust_id HAVING COUNT(*)>=3;",
+  "hint": "Use COUNT(*) for the threshold and AVG(amount) for order value.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob f3b7856077cf2ca55e7727e2bc51bd8450cc8cc8. Output follows illustrative archive. All statuses counted, NULL customer IDs excluded and NULL amounts ignored in average; explicit adaptation.",
+  "solutionProvenance": "Independently adapted reference; no authenticated official answer claimed. PNP archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Two versus three orders",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,amount) VALUES (1,1,10),(2,1,20),(3,1,30),(4,2,100),(5,2,100),(6,3,0),(7,3,10),(8,3,20),(9,3,30);",
+      "expected": [
+        [
+          1,
+          3,
+          20
+        ],
+        [
+          3,
+          4,
+          15
+        ]
+      ]
+    },
+    {
+      "name": "NULL amounts and status",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,status,amount) VALUES (1,1,'DELIVERED',10),(2,1,'CANCELLED',30),(3,1,'PLACED',NULL),(4,NULL,'PLACED',100),(5,NULL,'PLACED',100),(6,NULL,'PLACED',100);",
+      "expected": [
+        [
+          1,
+          3,
+          20
+        ]
+      ]
+    }
+  ]
+}
