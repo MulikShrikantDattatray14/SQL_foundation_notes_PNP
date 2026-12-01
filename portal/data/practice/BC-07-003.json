@@ -1,0 +1,42 @@
+{
+  "id": "BC-07-003",
+  "task": "Return customer_id and count_no_trans for customers with at least one visit without any matching transaction. Count qualifying visits, not transaction rows. Any order.",
+  "schema": "Visits(visit_id INTEGER PRIMARY KEY,customer_id INTEGER); Transactions(transaction_id INTEGER PRIMARY KEY,visit_id INTEGER,amount INTEGER)",
+  "columns": [
+    "customer_id",
+    "count_no_trans"
+  ],
+  "ordered": false,
+  "solution": "SELECT v.customer_id,COUNT(*) AS count_no_trans FROM Visits v WHERE NOT EXISTS (SELECT 1 FROM Transactions t WHERE t.visit_id=v.visit_id) GROUP BY v.customer_id;",
+  "hint": "Filter unmatched visits first, then count by customer.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 2a665c1e0b273fff6537e0794437778ae08ecb38. Equivalent anti-join to archived learner query.",
+  "solutionProvenance": "Independently adapted reference query; not authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Mixed visits and multiple transactions",
+      "setup": "CREATE TABLE Visits(visit_id INTEGER PRIMARY KEY,customer_id INTEGER); CREATE TABLE Transactions(transaction_id INTEGER PRIMARY KEY,visit_id INTEGER,amount INTEGER); INSERT INTO Visits VALUES (1,10),(2,10),(3,10),(4,20),(5,30); INSERT INTO Transactions VALUES (1,1,20),(2,1,30),(3,5,0);",
+      "expected": [
+        [
+          10,
+          2
+        ],
+        [
+          20,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "NULL transaction reference",
+      "setup": "CREATE TABLE Visits(visit_id INTEGER PRIMARY KEY,customer_id INTEGER); CREATE TABLE Transactions(transaction_id INTEGER PRIMARY KEY,visit_id INTEGER,amount INTEGER); INSERT INTO Visits VALUES (1,5),(2,5); INSERT INTO Transactions VALUES (1,NULL,100);",
+      "expected": [
+        [
+          5,
+          2
+        ]
+      ]
+    }
+  ]
+}
