@@ -1,0 +1,80 @@
+{
+  "id": "PNP-P008",
+  "task": "Label every product: Budget below 200, Mid from 200 inclusive to below 700, Premium at 700 or above, Unknown for NULL. Return ProductID, Product, Sale_Price, price_band sorted by ProductID.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Sale_Price REAL)",
+  "columns": [
+    "ProductID",
+    "Product",
+    "Sale_Price",
+    "price_band"
+  ],
+  "solution": "SELECT ProductID,Product,Sale_Price,CASE WHEN Sale_Price IS NULL THEN 'Unknown' WHEN Sale_Price<200 THEN 'Budget' WHEN Sale_Price<700 THEN 'Mid' ELSE 'Premium' END AS price_band FROM Products ORDER BY ProductID;",
+  "hint": "Check NULL before the ascending thresholds; do not use <=699 for Mid.",
+  "fixtures": [
+    {
+      "name": "Decimal thresholds",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Sale_Price REAL); INSERT INTO Products VALUES (5,'E',NULL),(3,'C',699.99),(1,'A',199.99),(4,'D',700),(2,'B',200);",
+      "expected": [
+        [
+          1,
+          "A",
+          199.99,
+          "Budget"
+        ],
+        [
+          2,
+          "B",
+          200,
+          "Mid"
+        ],
+        [
+          3,
+          "C",
+          699.99,
+          "Mid"
+        ],
+        [
+          4,
+          "D",
+          700,
+          "Premium"
+        ],
+        [
+          5,
+          "E",
+          null,
+          "Unknown"
+        ]
+      ]
+    },
+    {
+      "name": "Zero and high price",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Sale_Price REAL); INSERT INTO Products VALUES (9,'Gift',0),(6,'Lux',1200),(8,'Unavailable',NULL);",
+      "expected": [
+        [
+          6,
+          "Lux",
+          1200,
+          "Premium"
+        ],
+        [
+          8,
+          "Unavailable",
+          null,
+          "Unknown"
+        ],
+        [
+          9,
+          "Gift",
+          0,
+          "Budget"
+        ]
+      ]
+    }
+  ],
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob a7821e2ffaa2dca14311e87f2faa042350ad3705. Relevant columns only; original full dataset not tested. ",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer."
+}
