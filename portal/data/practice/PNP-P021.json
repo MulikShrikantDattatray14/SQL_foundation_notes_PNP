@@ -1,0 +1,76 @@
+{
+  "id": "PNP-P021",
+  "task": "Return CustomerID, customer_name and orders_placed for the top five ordering customer IDs, including ties at fifth place. Group unmatched IDs separately and label them Unknown customer. Join available name parts with a single space; if both missing use Unknown customer. Sort count descending then CustomerID ascending.",
+  "schema": "Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT)",
+  "columns": [
+    "CustomerID",
+    "customer_name",
+    "orders_placed"
+  ],
+  "solution": "WITH counts AS (SELECT CustomerID,COUNT(*) AS orders_placed FROM Orders GROUP BY CustomerID), ranked AS (SELECT *,RANK() OVER (ORDER BY orders_placed DESC) AS r FROM counts) SELECT r.CustomerID,CASE WHEN c.CustomerID IS NULL THEN 'Unknown customer' ELSE COALESCE(NULLIF(TRIM(COALESCE(c.FirstName,'')||' '||COALESCE(c.LastName,'')),''),'Unknown customer') END AS customer_name,r.orders_placed FROM ranked r LEFT JOIN Customers c ON c.CustomerID=r.CustomerID WHERE r.r<=5 ORDER BY r.orders_placed DESC,r.CustomerID;",
+  "hint": "Rank by order count only; use CustomerID for final ordering, not ranking.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 3c16327cc3d4ab6b5c16d6b5a8bd29b1a5fff499. Original dataset not executed. Explicit additional NULL-ID and partial-name behavior; unmatched IDs grouped independently.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Fifth-place ties and unmatched ID",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); INSERT INTO Customers(CustomerID,FirstName,LastName) VALUES (1,'A','One'),(2,'B','Two'),(3,'C','Three'),(4,'D','Four'),(5,'E','Five'),(7,'G','Seven'); INSERT INTO Orders(OrderID,CustomerID) VALUES (100,1),(101,1),(102,1),(103,1),(104,1),(105,1),(200,2),(201,2),(202,2),(203,2),(204,2),(300,3),(301,3),(302,3),(303,3),(400,4),(401,4),(402,4),(500,5),(501,5),(600,6),(601,6),(700,7);",
+      "expected": [
+        [
+          1,
+          "A One",
+          6
+        ],
+        [
+          2,
+          "B Two",
+          5
+        ],
+        [
+          3,
+          "C Three",
+          4
+        ],
+        [
+          4,
+          "D Four",
+          3
+        ],
+        [
+          5,
+          "E Five",
+          2
+        ],
+        [
+          6,
+          "Unknown customer",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Missing names and IDs",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); INSERT INTO Customers(CustomerID,FirstName,LastName) VALUES (1,NULL,'Sen'); INSERT INTO Orders(OrderID,CustomerID) VALUES (1,1),(2,NULL),(3,99);",
+      "expected": [
+        [
+          null,
+          "Unknown customer",
+          1
+        ],
+        [
+          1,
+          "Sen",
+          1
+        ],
+        [
+          99,
+          "Unknown customer",
+          1
+        ]
+      ]
+    }
+  ]
+}
