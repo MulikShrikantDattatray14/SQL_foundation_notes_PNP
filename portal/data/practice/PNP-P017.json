@@ -1,0 +1,55 @@
+{
+  "id": "PNP-P017",
+  "task": "Return OrderID, OrderDate, payment_type and shipper_name for the seven calendar dates ending on the latest order date in the data. Use Unknown for missing lookup values. Sort OrderDate descending then OrderID descending.",
+  "schema": "Payments(PaymentID INTEGER PRIMARY KEY,PaymentType TEXT,Allowed INTEGER); Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL)",
+  "columns": [
+    "OrderID",
+    "OrderDate",
+    "payment_type",
+    "shipper_name"
+  ],
+  "solution": "SELECT o.OrderID,o.OrderDate,COALESCE(p.PaymentType,'Unknown') AS payment_type,COALESCE(s.CompanyName,'Unknown') AS shipper_name FROM Orders o LEFT JOIN Payments p ON p.PaymentID=o.PaymentID LEFT JOIN Shippers s ON s.ShipperID=o.ShipperID WHERE DATE(o.OrderDate) BETWEEN DATE((SELECT MAX(DATE(OrderDate)) FROM Orders),'-6 days') AND (SELECT MAX(DATE(OrderDate)) FROM Orders) ORDER BY o.OrderDate DESC,o.OrderID DESC;",
+  "hint": "Anchor to the dataset maximum, not today's date; subtract six days and preserve orders with two left joins.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob ef18f202ba1b0f9c5a67eeadffb2e1edbbd92855. Relevant columns only; original full dataset not tested. ",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Seven dates and unmatched codes",
+      "setup": "CREATE TABLE Payments(PaymentID INTEGER PRIMARY KEY,PaymentType TEXT,Allowed INTEGER); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL); INSERT INTO Payments VALUES (1,'Card',1); INSERT INTO Shippers VALUES (1,'Swift',NULL); INSERT INTO Orders(OrderID,PaymentID,ShipperID,OrderDate) VALUES (1,1,1,'2026-02-21'),(2,1,1,'2026-02-22'),(3,99,1,'2026-02-28 18:00:00'),(4,NULL,99,'2026-02-28 18:00:00'),(5,1,NULL,'2026-02-25');",
+      "expected": [
+        [
+          4,
+          "2026-02-28 18:00:00",
+          "Unknown",
+          "Unknown"
+        ],
+        [
+          3,
+          "2026-02-28 18:00:00",
+          "Unknown",
+          "Swift"
+        ],
+        [
+          5,
+          "2026-02-25",
+          "Card",
+          "Unknown"
+        ],
+        [
+          2,
+          "2026-02-22",
+          "Card",
+          "Swift"
+        ]
+      ]
+    },
+    {
+      "name": "Empty orders",
+      "setup": "CREATE TABLE Payments(PaymentID INTEGER PRIMARY KEY,PaymentType TEXT,Allowed INTEGER); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL); ",
+      "expected": []
+    }
+  ]
+}
