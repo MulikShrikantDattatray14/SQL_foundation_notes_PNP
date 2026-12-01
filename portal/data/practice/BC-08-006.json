@@ -1,0 +1,50 @@
+{
+  "id": "BC-08-006",
+  "version": 1,
+  "task": "Return product_name and unit (total units) for each product with at least 100 units ordered during February 2020. Retain duplicate order rows and separate product identities. Any row order.",
+  "schema": "Products(product_id INTEGER PRIMARY KEY,product_name TEXT,product_category TEXT); Orders(product_id INTEGER,order_date TEXT,unit INTEGER)",
+  "columns": [
+    "product_name",
+    "unit"
+  ],
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "hint": "Filter February before summing units by product identity.",
+  "solution": "SELECT p.product_name,SUM(o.unit) AS unit FROM Products p JOIN Orders o ON o.product_id=p.product_id WHERE o.order_date>='2020-02-01' AND o.order_date<'2020-03-01' GROUP BY p.product_id,p.product_name HAVING SUM(o.unit)>=100;",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 0a8bfafa37806634af80853806b7d5fda4f5b819. Separate assignment variant retained because source ordering differs. ISO dates assumed; half-open February interval.",
+  "solutionProvenance": "Adapted reference, not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Leap month and tied totals",
+      "setup": "CREATE TABLE Products(product_id INTEGER PRIMARY KEY,product_name TEXT,product_category TEXT); CREATE TABLE Orders(product_id INTEGER,order_date TEXT,unit INTEGER); INSERT INTO Products VALUES (1,'Alpha','A'),(2,'Zulu','A'),(3,'Other','B'),(4,'Big','B'); INSERT INTO Orders VALUES (1,'2020-02-01',50),(1,'2020-02-01',50),(2,'2020-02-29',100),(3,'2020-02-10',99),(3,'2020-03-01',10),(4,'2020-02-10',120),(4,'2020-01-31',100);",
+      "expected": [
+        [
+          "Big",
+          120
+        ],
+        [
+          "Zulu",
+          100
+        ],
+        [
+          "Alpha",
+          100
+        ]
+      ]
+    },
+    {
+      "name": "Same name separate products",
+      "setup": "CREATE TABLE Products(product_id INTEGER PRIMARY KEY,product_name TEXT,product_category TEXT); CREATE TABLE Orders(product_id INTEGER,order_date TEXT,unit INTEGER); INSERT INTO Products VALUES (1,'Same','A'),(2,'Same','B'); INSERT INTO Orders VALUES (1,'2020-02-01',100),(2,'2020-02-02',100);",
+      "expected": [
+        [
+          "Same",
+          100
+        ],
+        [
+          "Same",
+          100
+        ]
+      ]
+    }
+  ]
+}
