@@ -1,0 +1,46 @@
+{
+  "id": "BC-05-001",
+  "version": 1,
+  "task": "Return query_name, quality (mean of rating divided by position) and poor_query_percentage (percentage of rows rated below 3), both rounded to two decimals. Preserve duplicate input rows. Query names are non-NULL. Sort query_name ascending.",
+  "schema": "Queries(query_name TEXT NOT NULL,result TEXT,position INTEGER NOT NULL CHECK(position BETWEEN 1 AND 500),rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5))",
+  "columns": [
+    "query_name",
+    "quality",
+    "poor_query_percentage"
+  ],
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "hint": "Average individual ratios and count poor rows without removing duplicates.",
+  "solution": "SELECT query_name,ROUND(AVG(1.0*rating/position),2) AS quality,ROUND(100.0*COUNT(CASE WHEN rating<3 THEN 1 END)/COUNT(*),2) AS poor_query_percentage FROM Queries GROUP BY query_name ORDER BY query_name;",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob a5ee7282960fbb86c654d4a89b46540d1bb12d44. Separate assignment variant retained because source ordering differs. Non-NULL query names assumed, consistent with archived learner logic.",
+  "solutionProvenance": "Adapted reference, not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Duplicate rows and rating boundary",
+      "setup": "CREATE TABLE Queries(query_name TEXT NOT NULL,result TEXT,position INTEGER NOT NULL CHECK(position BETWEEN 1 AND 500),rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5)); INSERT INTO Queries VALUES ('Z','a',2,1),('Z','a',2,1),('Z','b',1,5),('A','c',2,3),('A','d',4,4);",
+      "expected": [
+        [
+          "A",
+          1.25,
+          0
+        ],
+        [
+          "Z",
+          2,
+          66.67
+        ]
+      ]
+    },
+    {
+      "name": "All poor and fractional ratios",
+      "setup": "CREATE TABLE Queries(query_name TEXT NOT NULL,result TEXT,position INTEGER NOT NULL CHECK(position BETWEEN 1 AND 500),rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5)); INSERT INTO Queries VALUES ('X','a',3,1),('X','b',4,2);",
+      "expected": [
+        [
+          "X",
+          0.42,
+          100
+        ]
+      ]
+    }
+  ]
+}
