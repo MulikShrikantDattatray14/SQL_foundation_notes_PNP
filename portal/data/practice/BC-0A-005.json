@@ -1,0 +1,37 @@
+{
+  "id": "BC-0A-005",
+  "task": "Return unique BillingCountry values from Invoice, sorted alphabetically ascending. BillingCountry is non-NULL in these fixtures.",
+  "schema": "Invoice(InvoiceId INTEGER PRIMARY KEY,BillingCountry TEXT NOT NULL)",
+  "columns": [
+    "BillingCountry"
+  ],
+  "solution": "SELECT DISTINCT BillingCountry FROM Invoice ORDER BY BillingCountry;",
+  "hint": "Select only the country column before removing duplicates.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob a7d795aba6c97b8395ee6b70733d0dddabcd570e. Relevant columns only; full original database and question image not verified. Unique dimension names assumed where applicable; matched categories/media types only, following archived learner joins.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated billing countries",
+      "setup": "CREATE TABLE Invoice(InvoiceId INTEGER PRIMARY KEY,BillingCountry TEXT NOT NULL); INSERT INTO Invoice VALUES (1,'India'),(2,'Brazil'),(3,'India'),(4,'Canada'),(5,'Brazil');",
+      "expected": [
+        [
+          "Brazil"
+        ],
+        [
+          "Canada"
+        ],
+        [
+          "India"
+        ]
+      ]
+    },
+    {
+      "name": "Empty invoices",
+      "setup": "CREATE TABLE Invoice(InvoiceId INTEGER PRIMARY KEY,BillingCountry TEXT NOT NULL); ",
+      "expected": []
+    }
+  ]
+}
