@@ -32,7 +32,7 @@ const source = fs.readFileSync('portal/sql-worker.js','utf8');
  assert.equal(quoted.ok,true);assert.deepEqual(quoted.rows,[['a;b']]);
  const article=JSON.parse(fs.readFileSync('portal/data/practice/BC-01-011.json','utf8'));
  for(const f of article.fixtures){const r=await run(article.solution,f.setup);assert.equal(r.ok,true,JSON.stringify(r));assert.deepEqual(r.columns,article.columns);assert.deepEqual(r.rows,f.expected);console.log('PASS Article Views:',f.name);}
- for(const id of ["BC-01-001","BC-01-002","BC-01-005","BC-01-006","BC-01-007","BC-01-008","BC-01-010","BC-0A-004"]){
+ for(const id of fs.readdirSync('portal/data/practice').filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).filter(id=>!['PNP-P001','BC-01-011'].includes(id)).sort()){
  const pack=JSON.parse(fs.readFileSync('portal/data/practice/'+id+'.json','utf8'));
  for(const f of pack.fixtures){const r=await run(pack.solution,f.setup);assert.equal(r.ok,true,JSON.stringify(r));assert.deepEqual(r.columns,pack.columns);const norm=rows=>pack.ordered?rows:rows.map(x=>JSON.stringify(x)).sort();assert.deepEqual(norm(r.rows),norm(f.expected));console.log('PASS',id,f.name);}
  }
