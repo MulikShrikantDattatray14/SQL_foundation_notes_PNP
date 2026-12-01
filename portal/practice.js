@@ -22,7 +22,7 @@ async function init(){
  el('practice-title').textContent=r.title;el('practice-status').textContent=id===r.id?'Question '+r.id:'Source alias '+id+' resolves to '+r.id;
  el('detail-meta').textContent=r.id+' · '+label(r.topic)+' · '+r.difficulty+' · '+r.provider;
  for(const s of groups.get(r.id)){const a=node('article');a.append(node('strong',s.id+' · '+s.provider),node('p','Archived status (not personal progress): '+s.historicalStatus));el('source-links').append(a);}
- el('detail-view').hidden=false;window.openPracticeWorkspace(r.id);
+ document.body.classList.add('practice-detail');el('detail-view').hidden=false;window.openPracticeWorkspace(r.id);
  }else{
  const search=el('question-search'),topic=el('topic-filter'),difficulty=el('difficulty-filter'),provider=el('provider-filter');
  options(topic,topics,'All topics');options(difficulty,difficulties,'All difficulties');options(provider,providers,'All sources');

@@ -87,3 +87,5 @@ figure.mermaid figcaption{font-size:12px;color:#596576;margin-top:12px;letter-sp
 
 /* Academy internal navigation and all-chapter reading layout */
 .practice-nav{display:inline-block;background:var(--active);color:var(--accent);border-radius:8px;padding:8px 12px;font-weight:650}.academy-intro .practice-nav{margin-top:8px}.reference-label{color:var(--muted)}.academy-lesson>h1{font-size:26px;margin:0 0 18px}.academy-lesson>.academy-reference{margin:10px 0}.academy-lesson>p{max-width:75ch}.academy-lesson>h3{scroll-margin-top:90px}.academy-lesson>pre{margin:16px 0}
+
+.academy-lab{margin:24px 0 36px;background:var(--surface)}.academy-lab textarea{box-sizing:border-box;display:block}.academy-lab select{background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:8px}.academy-lab .academy-table{background:var(--bg)}.academy-lab .academy-table td{white-space:pre-wrap}.academy-lab .academy-scroll{max-width:100%}.academy-lab button{margin-right:8px}.academy-lab button:focus-visible,.practice-nav:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

@@ -32,17 +32,17 @@ async function fixtureTables(target,p){
  select.onchange=paint;await paint();
 }
 window.openPracticeWorkspace=async id=>{
- const target=el('practice-workspace');if(!["PNP-P001","BC-01-011","BC-01-001","BC-01-002","BC-01-005","BC-01-006","BC-01-007","BC-01-008","BC-01-010","BC-0A-004","BC-0A-006","BC-0A-007","BC-0A-008","BC-0A-009","BC-0A-013","PNP-P002","PNP-P008","BC-01-013","BC-02-001","BC-02-002","BC-02-003","BC-02-006","BC-02-007","BC-02-008","BC-02-011","BC-02-012","BC-0A-010","BC-0A-011","BC-0A-015","BC-0A-016","BC-0A-021","PNP-A001","PNP-A004","PNP-A005","PNP-A010","PNP-A012","PNP-A014","PNP-P015","PNP-P016","PNP-P017","PNP-P018","PNP-P019","BC-02-004","BC-02-009","BC-07-005","PNP-A006","PNP-A008","PNP-A009","PNP-A011","PNP-A013","PNP-P026","PNP-P027","PNP-P029","PNP-P038","PNP-P039","PNP-P046","PNP-P053","PNP-P070","PNP-P077","BC-05-008","BC-07-003","BC-07-004","BC-07-006","BC-03-001","BC-03-002","BC-03-003","BC-03-006","BC-03-007","BC-03-008","BC-03-009","BC-03-011","BC-04-001","BC-04-002","BC-04-003","BC-04-007","BC-04-008","BC-04-009","BC-04-010","BC-0A-001","BC-0A-002","BC-0A-003","BC-0A-005","BC-0A-012","BC-0A-014","BC-0A-022","BC-0A-023","BC-0A-024","BC-0A-025","PNP-A016","PNP-A020","PNP-P009","PNP-P010","PNP-P011","PNP-P012","PNP-P013","PNP-P014","PNP-P021","PNP-P022","PNP-P025","BC-03-004","BC-03-005","BC-03-010","BC-04-004","BC-04-005","BC-04-006","PNP-A017","PNP-A018","PNP-A019","PNP-A021","PNP-A022","PNP-A023","PNP-A024","PNP-A025","PNP-A027","PNP-A039","PNP-P035","PNP-P036","PNP-P047","PNP-P048","PNP-P050","PNP-P051","PNP-P052","PNP-P054","PNP-P055","PNP-P059","PNP-P084","BC-08-003","BC-08-004","BC-08-006","BC-08-007","BC-05-001","BC-05-002","BC-05-003","BC-05-006","BC-05-009","BC-05-010","BC-07-001","BC-01-012","BC-08-001","BC-08-002","BC-08-005"].includes(id))return;
+ const target=el('practice-workspace');if(!/^(?:PNP-[AP]\d{3}|BC-[0-9A-F]{2}-\d{3})$/.test(id))return;
  try{
-  const res=await fetch('portal/data/practice/'+encodeURIComponent(id)+'.json');if(!res.ok)throw Error('Fixture unavailable');
+  const res=await fetch('portal/data/practice/'+encodeURIComponent(id)+'.json');if(res.status===404)return;if(!res.ok)throw Error('Fixture unavailable');
   const p=await res.json();if(p.id!==id||p.version!==1||!p.fixtures.length)throw Error('Invalid fixture');
   target.replaceChildren(create('p',p.task));const provenance=create('details');provenance.append(create('summary','Dataset notes'),create('p',p.provenance));target.append(provenance);
-  await fixtureTables(target,p);
-  const label=create('label','Your SQL query');const editor=create('textarea');editor.rows=8;editor.spellcheck=false;editor.value=p.starter;label.append(editor);target.append(label);
+  const dataPanel=create('div');dataPanel.className='practice-data-panel';const editorPanel=create('div');editorPanel.className='practice-editor-panel';const layout=create('div');layout.className='practice-split';layout.append(dataPanel,editorPanel);target.append(layout);const tablesReady=fixtureTables(dataPanel,p);
+  const label=create('label','Your SQL query');const editor=create('textarea');editor.rows=8;editor.spellcheck=false;editor.value=p.starter;label.append(editor);editorPanel.append(label);
   const controls=create('div');controls.className='sql-controls';
-  const run=create('button','Run sample'),check=create('button','Check all public fixtures'),reset=create('button','Reset editor');for(const b of [run,check,reset])b.type='button';controls.append(run,check,reset);target.append(controls);
-  const status=create('p');status.setAttribute('role','status');target.append(status);const output=create('div');target.append(output);
-  const hint=create('details');hint.append(create('summary','Hint'),create('p',p.hint));const solution=create('details');solution.append(create('summary','Show adapted solution'),create('p',p.solutionProvenance),create('pre',p.solution));target.append(hint,solution);
+  const run=create('button','Run sample'),check=create('button','Check all public fixtures'),reset=create('button','Reset editor');for(const b of [run,check,reset])b.type='button';controls.append(run,check,reset);editorPanel.append(controls);
+  const status=create('p');status.setAttribute('role','status');editorPanel.append(status);const output=create('div');editorPanel.append(output);
+  const hint=create('details');hint.append(create('summary','Hint'),create('p',p.hint));const solution=create('details');solution.append(create('summary','Show adapted solution'),create('p',p.solutionProvenance),create('pre',p.solution));editorPanel.append(hint,solution);
   reset.onclick=()=>{editor.value=p.starter;output.replaceChildren();status.textContent='Editor reset.';};
   async function execute(all){
    const sql=editor.value;for(const b of [run,check,reset])b.disabled=true;editor.disabled=true;output.replaceChildren();status.textContent='Executing in isolated SQLite worker…';
@@ -55,7 +55,7 @@ window.openPracticeWorkspace=async id=>{
    }status.textContent=passed+' / '+fixtures.length+' public fixtures matched. No personal solve credit saved.';
    }finally{for(const b of [run,check,reset])b.disabled=false;editor.disabled=false;}
   }
-  run.onclick=()=>execute(false);check.onclick=()=>execute(true);
+  run.onclick=()=>execute(false);check.onclick=()=>execute(true);await tablesReady;
  }catch(e){target.textContent='Practice fixture could not be loaded: '+e.message;}
 };
 })();

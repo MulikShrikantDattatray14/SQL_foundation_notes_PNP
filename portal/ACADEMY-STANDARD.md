@@ -5,3 +5,6 @@ Approved by learner 2026-12-01. Beginner-first, concise visible theory, playful 
 
 ## All-chapter rollout authorization
 Learner approved all 16 chapters. All learner-facing links must remain within the website; external references may be recorded as non-clickable provenance. Practice navigation must be visible from every chapter. Preserve original Markdown, SQL, flashcards and checklist files. Generic source-preserving layout is the first rollout; individually authored interactive examples and full concept audits are still required. Do not represent unavailable fixtures as executable.
+
+
+Implementation-first rollout: each of Chapters 2–16 receives a real SQLite topic lab, retained source sections and recall; this is a first interactive pass, not exhaustive concept-level teaching. The universal practice layout applies to available fixtures; missing fixtures remain explicitly unavailable. Full site audit follows implementation.
