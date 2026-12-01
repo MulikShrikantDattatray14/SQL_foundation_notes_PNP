@@ -1,0 +1,40 @@
+{
+  "id": "PNP-A023",
+  "task": "Return category, revenue_2025 and revenue_2026 for categories with matched sales in either year. Sum qty times unit_price separately for each year, using zero for a year with no priced sales. Include all recorded statuses. Sort category ascending.",
+  "schema": "products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL)",
+  "columns": [
+    "category",
+    "revenue_2025",
+    "revenue_2026"
+  ],
+  "solution": "SELECT p.category,COALESCE(SUM(CASE WHEN o.order_date<'2026-01-01' THEN i.qty*i.unit_price END),0) AS revenue_2025,COALESCE(SUM(CASE WHEN o.order_date>='2026-01-01' THEN i.qty*i.unit_price END),0) AS revenue_2026 FROM order_items i JOIN orders o ON o.order_id=i.order_id JOIN products p ON p.product_id=i.product_id WHERE o.order_date>='2025-01-01' AND o.order_date<'2027-01-01' GROUP BY p.category ORDER BY p.category;",
+  "hint": "Filter both years, then pivot separate year totals using CASE inside SUM.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 80ff729583250f12a84a21948d7b579748c74385. Observed categories only, all statuses, chronological half-open ISO date intervals, zero for missing yearly revenue and alphabetical order are adaptation choices.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Year boundaries and missing year",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO products VALUES (1,'A','Audio',99),(2,'B','Home',99),(3,'C','Old',99); INSERT INTO orders(order_id,order_date) VALUES (1,'2025-01-01'),(2,'2025-12-31 23:59:59'),(3,'2026-01-01'),(4,'2026-12-31'),(5,'2027-01-01'),(6,'2024-12-31'); INSERT INTO order_items VALUES (1,1,1,2,10),(2,2,1,1,5),(3,3,1,1,15),(4,4,2,2,8),(5,5,3,1,99),(6,6,1,1,99);",
+      "expected": [
+        [
+          "Audio",
+          25,
+          15
+        ],
+        [
+          "Home",
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "name": "No matched sales",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO products VALUES (1,'A','Audio',99);",
+      "expected": []
+    }
+  ]
+}
