@@ -1,0 +1,54 @@
+{
+  "id": "BC-02-002",
+  "task": "Return unique_id and name for every employee, using NULL when there is no mapping. Any order.",
+  "schema": "Employees(id INTEGER PRIMARY KEY,name TEXT); EmployeeUNI(id INTEGER NOT NULL,unique_id INTEGER NOT NULL,PRIMARY KEY(id,unique_id))",
+  "solution": "SELECT u.unique_id,e.name FROM Employees e LEFT JOIN EmployeeUNI u ON e.id=u.id;",
+  "columns": [
+    "unique_id",
+    "name"
+  ],
+  "hint": "Join ordinary employee IDs, not the unique identifier column.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived source blob c2aac167cf70456d30bd326a036d0e7d6174091d. The stated composite key permits multiple mappings; the fixture retains them rather than inventing a selection rule.",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Partial mappings",
+      "setup": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE EmployeeUNI(id INTEGER NOT NULL,unique_id INTEGER NOT NULL,PRIMARY KEY(id,unique_id)); INSERT INTO Employees VALUES (4,'Asha'),(8,'Dev'),(12,'Nila'); INSERT INTO EmployeeUNI VALUES (8,4),(12,50);",
+      "expected": [
+        [
+          null,
+          "Asha"
+        ],
+        [
+          4,
+          "Dev"
+        ],
+        [
+          50,
+          "Nila"
+        ]
+      ]
+    },
+    {
+      "name": "Multiple mappings",
+      "setup": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE EmployeeUNI(id INTEGER NOT NULL,unique_id INTEGER NOT NULL,PRIMARY KEY(id,unique_id)); INSERT INTO Employees VALUES (1,'Ira'),(2,'Lee'); INSERT INTO EmployeeUNI VALUES (1,7),(1,9);",
+      "expected": [
+        [
+          7,
+          "Ira"
+        ],
+        [
+          9,
+          "Ira"
+        ],
+        [
+          null,
+          "Lee"
+        ]
+      ]
+    }
+  ]
+}
