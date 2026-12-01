@@ -1,0 +1,46 @@
+{
+  "id": "BC-0A-021",
+  "task": "Return PlaylistId and PlaylistName (Name) for playlists without any track association. Sort by PlaylistId ascending.",
+  "schema": "Playlist(PlaylistId INTEGER PRIMARY KEY,Name TEXT); PlaylistTrack(PlaylistId INTEGER NOT NULL,TrackId INTEGER NOT NULL,PRIMARY KEY(PlaylistId,TrackId))",
+  "columns": [
+    "PlaylistId",
+    "PlaylistName"
+  ],
+  "ordered": true,
+  "solution": "SELECT p.PlaylistId,p.Name AS PlaylistName FROM Playlist p LEFT JOIN PlaylistTrack t ON t.PlaylistId=p.PlaylistId WHERE t.PlaylistId IS NULL ORDER BY p.PlaylistId;",
+  "hint": "Preserve playlists first; test for absence of a matching association.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 350e4dde865f63a3cefd25c4ca03f81d43c501cc. Composite association key assumed non-NULL. Original Chinook four-row count not tested.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Mixed empty and populated playlists",
+      "setup": "CREATE TABLE Playlist(PlaylistId INTEGER PRIMARY KEY,Name TEXT); CREATE TABLE PlaylistTrack(PlaylistId INTEGER NOT NULL,TrackId INTEGER NOT NULL,PRIMARY KEY(PlaylistId,TrackId)); INSERT INTO Playlist VALUES (8,'Quiet'),(2,'Road'),(4,'Quiet'),(1,'Work'); INSERT INTO PlaylistTrack VALUES (2,10),(2,11),(1,10);",
+      "expected": [
+        [
+          4,
+          "Quiet"
+        ],
+        [
+          8,
+          "Quiet"
+        ]
+      ]
+    },
+    {
+      "name": "All playlists empty",
+      "setup": "CREATE TABLE Playlist(PlaylistId INTEGER PRIMARY KEY,Name TEXT); CREATE TABLE PlaylistTrack(PlaylistId INTEGER NOT NULL,TrackId INTEGER NOT NULL,PRIMARY KEY(PlaylistId,TrackId)); INSERT INTO Playlist VALUES (3,'Evening'),(1,'Morning');",
+      "expected": [
+        [
+          1,
+          "Morning"
+        ],
+        [
+          3,
+          "Evening"
+        ]
+      ]
+    }
+  ]
+}
