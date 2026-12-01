@@ -1,0 +1,50 @@
+{
+  "id": "BC-05-002",
+  "task": "Return contest_id and percentage of all users registered in each observed contest, rounded to two decimals. Sort percentage descending then contest_id ascending. Registrations refer to existing users.",
+  "schema": "Users(user_id INTEGER PRIMARY KEY,user_name TEXT); Register(contest_id INTEGER NOT NULL,user_id INTEGER NOT NULL,PRIMARY KEY(contest_id,user_id))",
+  "columns": [
+    "contest_id",
+    "percentage"
+  ],
+  "ordered": true,
+  "solution": "SELECT contest_id,ROUND(100.0*COUNT(*)/NULLIF((SELECT COUNT(*) FROM Users),0),2) AS percentage FROM Register GROUP BY contest_id ORDER BY percentage DESC,contest_id;",
+  "hint": "The denominator is the entire Users table, including users who never registered.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 0fd1561811bb1c7f77a61367ff4b14e5ef5e6ec2. Source constraints retained; relevant data assumptions stated in task.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Unregistered users and tied contests",
+      "setup": "CREATE TABLE Users(user_id INTEGER PRIMARY KEY,user_name TEXT); CREATE TABLE Register(contest_id INTEGER NOT NULL,user_id INTEGER NOT NULL,PRIMARY KEY(contest_id,user_id)); INSERT INTO Users VALUES (1,'A'),(2,'B'),(3,'C'),(4,'D'); INSERT INTO Register VALUES (10,1),(10,2),(20,1),(20,2),(30,3);",
+      "expected": [
+        [
+          10,
+          50
+        ],
+        [
+          20,
+          50
+        ],
+        [
+          30,
+          25
+        ]
+      ]
+    },
+    {
+      "name": "Fractional percentage",
+      "setup": "CREATE TABLE Users(user_id INTEGER PRIMARY KEY,user_name TEXT); CREATE TABLE Register(contest_id INTEGER NOT NULL,user_id INTEGER NOT NULL,PRIMARY KEY(contest_id,user_id)); INSERT INTO Users VALUES (1,'A'),(2,'B'),(3,'C'); INSERT INTO Register VALUES (10,1),(10,2),(20,3);",
+      "expected": [
+        [
+          10,
+          66.67
+        ],
+        [
+          20,
+          33.33
+        ]
+      ]
+    }
+  ]
+}
