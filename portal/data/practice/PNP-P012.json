@@ -1,0 +1,62 @@
+{
+  "id": "PNP-P012",
+  "task": "Return CategoryID, products, min_price, max_price, avg_price, full_price_products and avg_discount_pct for each CategoryID, sorted ascending. Round averages to two decimals. Count equal sale and market prices as full price, including equal zeros. For discount averages use only positive Market_Price and non-NULL Sale_Price; retain negative discounts when sale exceeds market.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL)",
+  "columns": [
+    "CategoryID",
+    "products",
+    "min_price",
+    "max_price",
+    "avg_price",
+    "full_price_products",
+    "avg_discount_pct"
+  ],
+  "solution": "SELECT CategoryID,COUNT(*) AS products,MIN(Sale_Price) AS min_price,MAX(Sale_Price) AS max_price,ROUND(AVG(Sale_Price),2) AS avg_price,COUNT(CASE WHEN Sale_Price=Market_Price THEN 1 END) AS full_price_products,ROUND(AVG(CASE WHEN Market_Price>0 THEN 100.0*(Market_Price-Sale_Price)/Market_Price END),2) AS avg_discount_pct FROM Products GROUP BY CategoryID ORDER BY CategoryID;",
+  "hint": "Average individual discount percentages, not the ratio of total prices; guard unusable denominators.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 603612b78b5012fab45736509e900be6b449b19c. Original full dataset not tested. Positive market price defines usable denominator; equality of zero prices counts as full price, per source equality rule.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Mixed prices and invalid denominators",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); INSERT INTO Products(ProductID,CategoryID,Sale_Price,Market_Price) VALUES (1,10,80,100),(2,10,100,100),(3,10,120,100),(4,10,0,0),(5,10,50,NULL),(6,20,NULL,100),(7,20,10,-20);",
+      "expected": [
+        [
+          10,
+          5,
+          0,
+          120,
+          70,
+          2,
+          0
+        ],
+        [
+          20,
+          2,
+          10,
+          10,
+          10,
+          0,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Average individual percentages",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); INSERT INTO Products(ProductID,CategoryID,Sale_Price,Market_Price) VALUES (1,1,50,100),(2,1,180,200);",
+      "expected": [
+        [
+          1,
+          2,
+          50,
+          180,
+          115,
+          0,
+          30
+        ]
+      ]
+    }
+  ]
+}
