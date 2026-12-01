@@ -1,0 +1,41 @@
+{
+  "id": "BC-02-012",
+  "task": "Return seller_name for sellers without any sale during calendar year 2020, including sellers with no orders. Sort seller_name ascending.",
+  "schema": "Customer(customer_id INTEGER PRIMARY KEY,customer_name TEXT); Seller(seller_id INTEGER PRIMARY KEY,seller_name TEXT); Orders(order_id INTEGER PRIMARY KEY,sale_date TEXT,order_cost INTEGER,customer_id INTEGER,seller_id INTEGER)",
+  "columns": [
+    "seller_name"
+  ],
+  "solution": "SELECT s.seller_name FROM Seller s WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.seller_id=s.seller_id AND o.sale_date >= '2020-01-01' AND o.sale_date < '2021-01-01') ORDER BY s.seller_name;",
+  "hint": "Exclude only matching orders in 2020; a half-open date interval avoids boundary mistakes.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 6d3779e56636dfe19c5684389a964b049d965ae0. NOT EXISTS is a NULL-safe alternative to the archived filtered NOT IN; no official answer supplied.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Year boundaries and absent orders",
+      "setup": "CREATE TABLE Customer(customer_id INTEGER PRIMARY KEY,customer_name TEXT); CREATE TABLE Seller(seller_id INTEGER PRIMARY KEY,seller_name TEXT); CREATE TABLE Orders(order_id INTEGER PRIMARY KEY,sale_date TEXT,order_cost INTEGER,customer_id INTEGER,seller_id INTEGER); INSERT INTO Seller VALUES (1,'Zara'),(2,'Ben'),(3,'Asha'),(4,'Dev'),(5,'Ira'); INSERT INTO Orders VALUES (1,'2020-01-01',10,1,1),(2,'2020-12-31',20,1,2),(3,'2019-12-31',30,1,3),(4,'2021-01-01',40,1,4);",
+      "expected": [
+        [
+          "Asha"
+        ],
+        [
+          "Dev"
+        ],
+        [
+          "Ira"
+        ]
+      ]
+    },
+    {
+      "name": "NULL seller reference and repeated sales",
+      "setup": "CREATE TABLE Customer(customer_id INTEGER PRIMARY KEY,customer_name TEXT); CREATE TABLE Seller(seller_id INTEGER PRIMARY KEY,seller_name TEXT); CREATE TABLE Orders(order_id INTEGER PRIMARY KEY,sale_date TEXT,order_cost INTEGER,customer_id INTEGER,seller_id INTEGER); INSERT INTO Seller VALUES (1,'Nia'),(2,'Omar'); INSERT INTO Orders VALUES (1,'2020-06-01',10,1,NULL),(2,'2020-02-01',10,1,1),(3,'2020-03-01',20,1,1);",
+      "expected": [
+        [
+          "Omar"
+        ]
+      ]
+    }
+  ]
+}
