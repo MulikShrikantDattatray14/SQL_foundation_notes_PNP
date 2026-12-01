@@ -1,0 +1,121 @@
+{
+  "id": "PNP-P070",
+  "task": "Return sub_category_a, sub_category_b and orders_together for the ten most frequent distinct sub-category pairs, including ties at tenth place. Put the alphabetically smaller category first; count each order once. Exclude NULL categories and NULL order IDs. Sort count descending then both category names ascending.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Sub_Category TEXT,Sale_Price REAL); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "sub_category_a",
+    "sub_category_b",
+    "orders_together"
+  ],
+  "ordered": true,
+  "solution": "WITH baskets AS (SELECT DISTINCT d.OrderID,p.Sub_Category FROM OrderDetails d JOIN Products p ON p.ProductID=d.ProductID WHERE d.OrderID IS NOT NULL AND p.Sub_Category IS NOT NULL), pairs AS (SELECT a.Sub_Category AS sub_category_a,b.Sub_Category AS sub_category_b,COUNT(*) AS orders_together FROM baskets a JOIN baskets b ON a.OrderID=b.OrderID AND a.Sub_Category<b.Sub_Category GROUP BY a.Sub_Category,b.Sub_Category), ranked AS (SELECT *,RANK() OVER (ORDER BY orders_together DESC) AS r FROM pairs) SELECT sub_category_a,sub_category_b,orders_together FROM ranked WHERE r<=10 ORDER BY orders_together DESC,sub_category_a,sub_category_b;",
+  "hint": "Deduplicate order-category combinations, pair them once, and use RANK rather than DENSE_RANK or LIMIT.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 17ae031a4000d0974a5c1043c684732cc8ae136a. Secondary alphabetical ordering added; NULL categories and order IDs excluded.",
+  "solutionProvenance": "Independently adapted reference query; not authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated categories in baskets",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Sub_Category TEXT,Sale_Price REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products(ProductID,Sub_Category) VALUES (1,'A'),(2,'A'),(3,'B'),(4,'C'); INSERT INTO OrderDetails(OrderDetailID,OrderID,ProductID) VALUES (1,1,1),(2,1,2),(3,1,3),(4,2,1),(5,2,3),(6,2,4);",
+      "expected": [
+        [
+          "A",
+          "B",
+          2
+        ],
+        [
+          "A",
+          "C",
+          1
+        ],
+        [
+          "B",
+          "C",
+          1
+        ]
+      ]
+    },
+    {
+      "name": "All fifteen pairs tied at cutoff",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Sub_Category TEXT,Sale_Price REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products(ProductID,Sub_Category) VALUES (1,'A'),(2,'B'),(3,'C'),(4,'D'),(5,'E'),(6,'F'); INSERT INTO OrderDetails(OrderDetailID,OrderID,ProductID) VALUES (1,1,1),(2,1,2),(3,1,3),(4,1,4),(5,1,5),(6,1,6);",
+      "expected": [
+        [
+          "A",
+          "B",
+          1
+        ],
+        [
+          "A",
+          "C",
+          1
+        ],
+        [
+          "A",
+          "D",
+          1
+        ],
+        [
+          "A",
+          "E",
+          1
+        ],
+        [
+          "A",
+          "F",
+          1
+        ],
+        [
+          "B",
+          "C",
+          1
+        ],
+        [
+          "B",
+          "D",
+          1
+        ],
+        [
+          "B",
+          "E",
+          1
+        ],
+        [
+          "B",
+          "F",
+          1
+        ],
+        [
+          "C",
+          "D",
+          1
+        ],
+        [
+          "C",
+          "E",
+          1
+        ],
+        [
+          "C",
+          "F",
+          1
+        ],
+        [
+          "D",
+          "E",
+          1
+        ],
+        [
+          "D",
+          "F",
+          1
+        ],
+        [
+          "E",
+          "F",
+          1
+        ]
+      ]
+    }
+  ]
+}
