@@ -1,0 +1,70 @@
+{
+  "id": "PNP-A009",
+  "task": "Use a non-equi join to return product_id and band for every product. Bands are non-overlapping half-open intervals: min_price inclusive, max_price exclusive. Preserve prices outside all bands or NULL prices with SQL NULL band. Any order.",
+  "schema": "products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); price_bands(band TEXT PRIMARY KEY,min_price REAL,max_price REAL)",
+  "columns": [
+    "product_id",
+    "band"
+  ],
+  "solution": "SELECT p.product_id,b.band FROM products p LEFT JOIN price_bands b ON p.price>=b.min_price AND p.price<b.max_price;",
+  "hint": "Match both inequalities in ON and preserve every product.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 6bcfa001f4a28934d4e06d277463eb242822a4de. Band relation and half-open boundaries follow archived illustrative assumptions. NULL band for unmatched prices is an explicit additional adaptation, not a supplied source rule.",
+  "solutionProvenance": "Independently authored reference; archived learner and official solutions pending. No learner solve credit.",
+  "fixtures": [
+    {
+      "name": "Half-open boundaries and unmatched prices",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE price_bands(band TEXT PRIMARY KEY,min_price REAL,max_price REAL); INSERT INTO price_bands VALUES ('Low',0,50),('Mid',50,100); INSERT INTO products(product_id,price) VALUES (1,0),(2,49.99),(3,50),(4,99.99),(5,100),(6,NULL),(7,-1);",
+      "expected": [
+        [
+          1,
+          "Low"
+        ],
+        [
+          2,
+          "Low"
+        ],
+        [
+          3,
+          "Mid"
+        ],
+        [
+          4,
+          "Mid"
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          6,
+          null
+        ],
+        [
+          7,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Different band definitions",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE price_bands(band TEXT PRIMARY KEY,min_price REAL,max_price REAL); INSERT INTO price_bands VALUES ('Starter',10,20),('Plus',20,40); INSERT INTO products(product_id,price) VALUES (1,20),(2,15),(3,40);",
+      "expected": [
+        [
+          1,
+          "Plus"
+        ],
+        [
+          2,
+          "Starter"
+        ],
+        [
+          3,
+          null
+        ]
+      ]
+    }
+  ]
+}
