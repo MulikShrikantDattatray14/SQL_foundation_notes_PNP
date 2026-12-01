@@ -1,0 +1,44 @@
+{
+  "id": "BC-04-001",
+  "task": "Return immediate_percentage, the percentage of all delivery orders whose preferred delivery date equals their order date, rounded to two decimals. Return SQL NULL if there are no orders.",
+  "schema": "Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL)",
+  "columns": [
+    "immediate_percentage"
+  ],
+  "ordered": false,
+  "solution": "SELECT ROUND(100.0*COUNT(CASE WHEN order_date=customer_pref_delivery_date THEN 1 END)/NULLIF(COUNT(*),0),2) AS immediate_percentage FROM Delivery;",
+  "hint": "Count orders, not distinct customers; divide the immediate count by all deliveries.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob eff5f3b8094b2d1c1cb4a771dc49c14882fc8c27. Empty-table NULL behavior explicitly added, consistent with archived SQLite query.",
+  "solutionProvenance": "Adapted reference query; no official answer supplied in archive.",
+  "fixtures": [
+    {
+      "name": "Repeated customers and fractional percentage",
+      "setup": "CREATE TABLE Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL); INSERT INTO Delivery VALUES (1,1,'2026-01-01','2026-01-01'),(2,1,'2026-01-02','2026-01-03'),(3,2,'2026-01-02','2026-01-04');",
+      "expected": [
+        [
+          33.33
+        ]
+      ]
+    },
+    {
+      "name": "No immediate orders",
+      "setup": "CREATE TABLE Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL); INSERT INTO Delivery VALUES (1,1,'2026-01-01','2026-01-02');",
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Empty deliveries",
+      "setup": "CREATE TABLE Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL); ",
+      "expected": [
+        [
+          null
+        ]
+      ]
+    }
+  ]
+}
