@@ -1,0 +1,77 @@
+{
+  "id": "PNP-A006",
+  "task": "Emulate a FULL OUTER JOIN of customers and orders without using FULL OUTER JOIN. Return cust_id (from either side), cust_name and order_id. Preserve unmatched rows on both sides and all matched orders. Any order.",
+  "schema": "customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT,city TEXT,segment TEXT,signup_date TEXT); orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "cust_id",
+    "cust_name",
+    "order_id"
+  ],
+  "solution": "SELECT c.cust_id,c.cust_name,o.order_id FROM customers c LEFT JOIN orders o ON o.cust_id=c.cust_id UNION ALL SELECT o.cust_id,c.cust_name,o.order_id FROM orders o LEFT JOIN customers c ON c.cust_id=o.cust_id WHERE c.cust_id IS NULL;",
+  "hint": "Combine a left join with the unmatched rows from the opposite direction using UNION ALL.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 20e4460e715ec53fd41f063e1368fa3753f2a0fd. MySQL emulation is a learning constraint; output tests alone cannot enforce the prohibition on native FULL OUTER JOIN. Archived learner and official answers are pending; independently authored solution.",
+  "solutionProvenance": "Independently authored reference; archived learner and official solutions pending. No learner solve credit.",
+  "fixtures": [
+    {
+      "name": "Both unmatched sides and multiple orders",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT,city TEXT,segment TEXT,signup_date TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO customers(cust_id,cust_name) VALUES (1,'Ira'),(2,'Dev'); INSERT INTO orders(order_id,cust_id) VALUES (10,1),(11,1),(12,9),(13,NULL);",
+      "expected": [
+        [
+          1,
+          "Ira",
+          10
+        ],
+        [
+          1,
+          "Ira",
+          11
+        ],
+        [
+          2,
+          "Dev",
+          null
+        ],
+        [
+          9,
+          null,
+          12
+        ],
+        [
+          null,
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Only orders",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT,city TEXT,segment TEXT,signup_date TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id) VALUES (1,7),(2,7);",
+      "expected": [
+        [
+          7,
+          null,
+          1
+        ],
+        [
+          7,
+          null,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Only customers",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT,city TEXT,segment TEXT,signup_date TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO customers(cust_id,cust_name) VALUES (3,'Lee');",
+      "expected": [
+        [
+          3,
+          "Lee",
+          null
+        ]
+      ]
+    }
+  ]
+}
