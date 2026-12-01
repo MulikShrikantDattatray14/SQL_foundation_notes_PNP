@@ -1,0 +1,37 @@
+{
+  "id": "BC-03-001",
+  "task": "Return teacher_id and cnt, the number of distinct subjects taught by each teacher, regardless of department. Any order.",
+  "schema": "Teacher(teacher_id INTEGER NOT NULL,subject_id INTEGER NOT NULL,dept_id INTEGER NOT NULL,PRIMARY KEY(subject_id,dept_id))",
+  "columns": [
+    "teacher_id",
+    "cnt"
+  ],
+  "ordered": false,
+  "solution": "SELECT teacher_id,COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id;",
+  "hint": "Group by teacher, not department; count distinct subject IDs.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob a750e3a3329afce2255360da02de3c37e3c5c5e8. Preserves archived task and learner logic.",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated subject across departments",
+      "setup": "CREATE TABLE Teacher(teacher_id INTEGER NOT NULL,subject_id INTEGER NOT NULL,dept_id INTEGER NOT NULL,PRIMARY KEY(subject_id,dept_id)); INSERT INTO Teacher VALUES (1,10,1),(1,10,2),(1,20,1),(2,10,3),(2,30,3);",
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Empty assignments",
+      "setup": "CREATE TABLE Teacher(teacher_id INTEGER NOT NULL,subject_id INTEGER NOT NULL,dept_id INTEGER NOT NULL,PRIMARY KEY(subject_id,dept_id)); ",
+      "expected": []
+    }
+  ]
+}
