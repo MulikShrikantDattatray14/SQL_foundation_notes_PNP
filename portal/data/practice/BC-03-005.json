@@ -1,0 +1,34 @@
+{
+  "id": "BC-03-005",
+  "task": "Return customer_id for customers who bought every product in Product. Purchase rows may repeat; product references are valid and the catalogue is nonempty. Sort customer_id ascending.",
+  "schema": "Product(product_key INTEGER PRIMARY KEY); Customer(customer_id INTEGER NOT NULL,product_key INTEGER NOT NULL REFERENCES Product(product_key))",
+  "columns": [
+    "customer_id"
+  ],
+  "ordered": true,
+  "solution": "SELECT customer_id FROM Customer GROUP BY customer_id HAVING COUNT(DISTINCT product_key)=(SELECT COUNT(*) FROM Product) ORDER BY customer_id;",
+  "hint": "Compare distinct purchased products with the catalogue size, not the number of purchases.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob f387593e105cd82bb8f50939ad1897fbcaa2f465. Nonempty catalogue and valid non-NULL product references assumed.",
+  "solutionProvenance": "Adapted reference based on archived learner logic; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Duplicate purchases cannot replace missing products",
+      "setup": "CREATE TABLE Product(product_key INTEGER PRIMARY KEY); CREATE TABLE Customer(customer_id INTEGER NOT NULL,product_key INTEGER NOT NULL REFERENCES Product(product_key)); INSERT INTO Product VALUES (1),(2),(3); INSERT INTO Customer VALUES (1,1),(1,2),(1,3),(2,1),(2,1),(2,2),(3,3),(3,2),(3,1);",
+      "expected": [
+        [
+          1
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "No qualifying customer",
+      "setup": "CREATE TABLE Product(product_key INTEGER PRIMARY KEY); CREATE TABLE Customer(customer_id INTEGER NOT NULL,product_key INTEGER NOT NULL REFERENCES Product(product_key)); INSERT INTO Product VALUES (1),(2); INSERT INTO Customer VALUES (1,1),(2,2);",
+      "expected": []
+    }
+  ]
+}
