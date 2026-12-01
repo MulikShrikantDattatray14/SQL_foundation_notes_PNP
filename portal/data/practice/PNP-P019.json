@@ -1,0 +1,68 @@
+{
+  "id": "PNP-P019",
+  "task": "For each non-NULL ProductID appearing in OrderDetails, return ProductID, Product, units_sold (sum of Quantity), order_lines (number of detail rows) and orders (distinct OrderID count). Preserve unmatched product IDs with NULL Product. Sort units_sold descending, NULL totals last, then ProductID ascending.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER NOT NULL,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "ProductID",
+    "Product",
+    "units_sold",
+    "order_lines",
+    "orders"
+  ],
+  "ordered": true,
+  "solution": "SELECT d.ProductID,p.Product,SUM(d.Quantity) AS units_sold,COUNT(*) AS order_lines,COUNT(DISTINCT d.OrderID) AS orders FROM OrderDetails d LEFT JOIN Products p ON p.ProductID=d.ProductID GROUP BY d.ProductID,p.Product ORDER BY units_sold DESC NULLS LAST,d.ProductID;",
+  "hint": "Start from order lines; distinguish sum of quantities, row count and distinct order count.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 6522a8f6311829759852236f2252b454aefb34df. Relevant columns; original dataset not tested. Archived source documents unmatched product IDs and a disagreement with the inner-join answer key. This adaptation explicitly retains unmatched IDs, following the learner's interpretation. ProductID is non-NULL in these fixtures.",
+  "solutionProvenance": "Independently adapted reference query; not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated orders, unsold and unknown products",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER NOT NULL,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products VALUES (1,'A'),(2,'B'),(3,'Unsold'); INSERT INTO OrderDetails VALUES (1,10,1,3,1),(2,10,1,2,2),(3,11,1,1,1),(4,12,2,4,1),(5,13,99,4,1);",
+      "expected": [
+        [
+          1,
+          "A",
+          6,
+          3,
+          2
+        ],
+        [
+          2,
+          "B",
+          4,
+          1,
+          1
+        ],
+        [
+          99,
+          null,
+          4,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "NULL quantity and zero units",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER NOT NULL,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products VALUES (1,'A'),(2,'B'); INSERT INTO OrderDetails VALUES (1,10,1,NULL,1),(2,11,2,0,1);",
+      "expected": [
+        [
+          2,
+          "B",
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          "A",
+          null,
+          1,
+          1
+        ]
+      ]
+    }
+  ]
+}
