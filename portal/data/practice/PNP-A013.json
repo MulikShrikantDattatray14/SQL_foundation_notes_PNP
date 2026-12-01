@@ -1,0 +1,35 @@
+{
+  "id": "PNP-A013",
+  "task": "Return distinct cust_id values for customers who purchased product 101 but have never purchased product 202 in any order. Exclude NULL customer IDs. Any order.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL)",
+  "columns": [
+    "cust_id"
+  ],
+  "ordered": false,
+  "solution": "SELECT o.cust_id FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.cust_id IS NOT NULL GROUP BY o.cust_id HAVING MAX(CASE WHEN i.product_id=101 THEN 1 ELSE 0 END)=1 AND MAX(CASE WHEN i.product_id=202 THEN 1 ELSE 0 END)=0;",
+  "hint": "Evaluate both purchase conditions across the customer's entire order history, not just individual orders.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob fbe7edcdc1b633e1574ca54cf538653a757cc522. Relevant columns only; original dataset not tested. Archived learner and official answers pending. Non-NULL customer IDs and counting all recorded purchase lines are explicit adaptation assumptions.",
+  "solutionProvenance": "Independently adapted reference; not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Separate orders and repeated purchases",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO orders(order_id,cust_id) VALUES (1,1),(2,1),(3,2),(4,2),(5,3),(6,4); INSERT INTO order_items(item_id,order_id,product_id) VALUES (1,1,101),(2,2,202),(3,3,101),(4,4,101),(5,5,202),(6,6,303);",
+      "expected": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Same-order exclusion and missing references",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO orders(order_id,cust_id) VALUES (1,1),(2,2),(3,NULL); INSERT INTO order_items(item_id,order_id,product_id) VALUES (1,1,101),(2,1,202),(3,2,101),(4,3,101),(5,99,202);",
+      "expected": [
+        [
+          2
+        ]
+      ]
+    }
+  ]
+}
