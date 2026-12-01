@@ -27,9 +27,36 @@ async function load(key){
    let n=0;for(const heading of content.querySelectorAll('h1,h2,h3,h4')){heading.id='section-'+(++n);toc.append(link(heading.textContent,'#'+heading.id));}
    for(const table of content.querySelectorAll('table')){const wrap=document.createElement('div');wrap.className='table-wrap';table.before(wrap);wrap.append(table);}
    status.textContent='Original '+label+' · content audit pending.';
-   // Diagram source is retained even if visual rendering fails.
+   // Use native SVG labels so the strict SVG sanitizer can retain text without foreignObject.
    const diagrams=[...content.querySelectorAll('pre code.language-mermaid')];
-   if(diagrams.length){try{const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');if(run!==request)return;mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'neutral'});for(let i=0;i<diagrams.length;i++){if(run!==request)return;const block=diagrams[i].parentElement;try{const {svg}=await mermaid.render('diagram-'+run+'-'+i,diagrams[i].textContent);if(run!==request)return;const figure=document.createElement('figure');figure.className='mermaid';figure.append(DOMPurify.sanitize(svg,{RETURN_DOM_FRAGMENT:true,USE_PROFILES:{svg:true,svgFilters:true},FORBID_TAGS:['foreignObject']}));block.before(figure);}catch{/* Keep exact diagram source. */}}}catch{/* Keep exact diagram source. */}}
+   if(diagrams.length){
+    try{
+     const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
+     if(run!==request)return;
+     mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',htmlLabels:false,flowchart:{htmlLabels:false},themeVariables:{
+      fontFamily:'system-ui, sans-serif',fontSize:'15px',primaryColor:'#e8f0fe',primaryTextColor:'#172b4d',primaryBorderColor:'#7096cf',lineColor:'#64748b',secondaryColor:'#e0f2fe',tertiaryColor:'#fef3c7',background:'#ffffff',textColor:'#172b4d',mainBkg:'#e8f0fe',edgeLabelBackground:'#ffffff'
+     }});
+     for(let i=0;i<diagrams.length;i++){
+      if(run!==request)return;
+      const block=diagrams[i].parentElement;
+      try{
+       const {svg}=await mermaid.render('diagram-'+run+'-'+i,diagrams[i].textContent);
+       if(run!==request)return;
+       const safe=DOMPurify.sanitize(svg,{RETURN_DOM_FRAGMENT:true,USE_PROFILES:{svg:true,svgFilters:true},FORBID_TAGS:['foreignObject']});
+       const graphic=safe.querySelector('svg');
+       if(!graphic||![...graphic.querySelectorAll('text')].some(node=>node.textContent.trim()))throw Error('Diagram has no native text labels');
+       const figure=document.createElement('figure');figure.className='mermaid';
+       graphic.setAttribute('role','img');graphic.setAttribute('aria-label','Learning diagram '+(i+1)+'; source available below');
+       figure.append(safe);
+       const details=document.createElement('details');details.className='diagram-source';
+       const summary=document.createElement('summary');summary.textContent='Diagram source';details.append(summary);
+       block.before(figure,details);details.append(block);
+      }catch{
+       const note=document.createElement('p');note.className='diagram-fallback';note.textContent='Diagram preview unavailable. The original diagram source is shown below.';block.before(note);
+      }
+     }
+    }catch{/* Keep the exact source visible if the renderer is unavailable. */}
+   }
   }catch{if(run!==request)return;content.replaceChildren(pre(raw));status.textContent='Formatted view unavailable. Full original text shown instead.';}
  }catch{if(run===request)status.textContent='Unable to load this resource. Use the original source link or retry.';}
 }
