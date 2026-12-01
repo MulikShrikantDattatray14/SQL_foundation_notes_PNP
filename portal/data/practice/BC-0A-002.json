@@ -1,0 +1,54 @@
+{
+  "id": "BC-0A-002",
+  "task": "Return Genre and Revenue for the top five genres by summed invoice-line UnitPrice times Quantity, rounded to two decimals. Sort Revenue descending then Genre ascending. Include only genres with matched sales.",
+  "schema": "Genre(GenreId INTEGER PRIMARY KEY,Name TEXT NOT NULL UNIQUE); Track(TrackId INTEGER PRIMARY KEY,GenreId INTEGER,UnitPrice REAL); InvoiceLine(InvoiceLineId INTEGER PRIMARY KEY,TrackId INTEGER,UnitPrice REAL,Quantity INTEGER)",
+  "columns": [
+    "Genre",
+    "Revenue"
+  ],
+  "solution": "SELECT g.Name AS Genre,ROUND(SUM(i.UnitPrice*i.Quantity),2) AS Revenue FROM InvoiceLine i JOIN Track t ON t.TrackId=i.TrackId JOIN Genre g ON g.GenreId=t.GenreId GROUP BY g.GenreId,g.Name ORDER BY Revenue DESC,Genre LIMIT 5;",
+  "hint": "Use the invoice-line price, not the current track price. Aggregate before limiting.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 1133845497f01802872fa7a7ff7797d158072080. Relevant columns only; full original database and question image not verified. Unique dimension names assumed where applicable; matched categories/media types only, following archived learner joins.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Cutoff tie and repeated sales",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT NOT NULL UNIQUE); CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,GenreId INTEGER,UnitPrice REAL); CREATE TABLE InvoiceLine(InvoiceLineId INTEGER PRIMARY KEY,TrackId INTEGER,UnitPrice REAL,Quantity INTEGER); INSERT INTO Genre VALUES (1,'A'),(2,'B'),(3,'C'),(4,'D'),(5,'E'),(6,'F'),(7,'Unused'); INSERT INTO Track VALUES (1,1,99),(2,2,99),(3,3,99),(4,4,99),(5,5,99),(6,6,99); INSERT INTO InvoiceLine VALUES (1,1,2.5,4),(2,1,1,2),(3,2,5,2),(4,3,4,2),(5,4,3,2),(6,5,2,2),(7,6,4,1);",
+      "expected": [
+        [
+          "A",
+          12
+        ],
+        [
+          "B",
+          10
+        ],
+        [
+          "C",
+          8
+        ],
+        [
+          "D",
+          6
+        ],
+        [
+          "E",
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Round after sum",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT NOT NULL UNIQUE); CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,GenreId INTEGER,UnitPrice REAL); CREATE TABLE InvoiceLine(InvoiceLineId INTEGER PRIMARY KEY,TrackId INTEGER,UnitPrice REAL,Quantity INTEGER); INSERT INTO Genre VALUES (1,'A'); INSERT INTO Track VALUES (1,1,99); INSERT INTO InvoiceLine VALUES (1,1,1.234,1),(2,1,1.234,1);",
+      "expected": [
+        [
+          "A",
+          2.47
+        ]
+      ]
+    }
+  ]
+}
