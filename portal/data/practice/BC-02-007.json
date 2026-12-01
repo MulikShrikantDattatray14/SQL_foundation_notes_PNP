@@ -1,0 +1,37 @@
+{
+  "id": "BC-02-007",
+  "task": "Return CITY.NAME as NAME for each city whose matching country is in Africa. Match COUNTRYCODE to CODE; any order.",
+  "schema": "CITY(ID INTEGER,NAME TEXT,COUNTRYCODE TEXT,DISTRICT TEXT,POPULATION INTEGER); COUNTRY(CODE TEXT PRIMARY KEY,NAME TEXT,CONTINENT TEXT,POPULATION INTEGER)",
+  "columns": [
+    "NAME"
+  ],
+  "ordered": false,
+  "solution": "SELECT c.NAME FROM CITY c JOIN COUNTRY k ON c.COUNTRYCODE=k.CODE WHERE k.CONTINENT='Africa';",
+  "hint": "The continent belongs to COUNTRY; the returned name belongs to CITY.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob a2e2de9c41b0ef72cfa9fa4f9c17121de629af46. Only relevant schema columns included. Synthetic populations.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Multiple cities and unmatched code",
+      "setup": "CREATE TABLE CITY(ID INTEGER,NAME TEXT,COUNTRYCODE TEXT,DISTRICT TEXT,POPULATION INTEGER); CREATE TABLE COUNTRY(CODE TEXT PRIMARY KEY,NAME TEXT,CONTINENT TEXT,POPULATION INTEGER); INSERT INTO COUNTRY VALUES ('KEN','Kenya','Africa',1000),('GHA','Ghana','Africa',2000),('IND','India','Asia',3000); INSERT INTO CITY VALUES (1,'Mombasa','KEN','Coast',10),(2,'Kisumu','KEN','West',20),(3,'Accra','GHA','Capital',30),(4,'Pune','IND','MH',40),(5,'Unknown','ZZZ','X',50);",
+      "expected": [
+        [
+          "Mombasa"
+        ],
+        [
+          "Kisumu"
+        ],
+        [
+          "Accra"
+        ]
+      ]
+    },
+    {
+      "name": "No African matches",
+      "setup": "CREATE TABLE CITY(ID INTEGER,NAME TEXT,COUNTRYCODE TEXT,DISTRICT TEXT,POPULATION INTEGER); CREATE TABLE COUNTRY(CODE TEXT PRIMARY KEY,NAME TEXT,CONTINENT TEXT,POPULATION INTEGER); INSERT INTO COUNTRY VALUES ('IND','India','Asia',1000); INSERT INTO CITY VALUES (1,'Pune','IND','MH',10);",
+      "expected": []
+    }
+  ]
+}
