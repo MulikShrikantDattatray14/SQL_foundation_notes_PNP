@@ -1,0 +1,90 @@
+{
+  "id": "PNP-P039",
+  "task": "Return CategoryID, CategoryName, product_count, products_sold, units_sold and status for every category. A product is sold if any detail row exists, regardless of quantity. Status labels: No products; Products but no sales; Some products unsold; All products sold. Sort empty categories first, then ascending sold-product share, then CategoryID.",
+  "schema": "Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "CategoryID",
+    "CategoryName",
+    "product_count",
+    "products_sold",
+    "units_sold",
+    "status"
+  ],
+  "solution": "WITH a AS (SELECT c.CategoryID,c.CategoryName,COUNT(DISTINCT p.ProductID) AS product_count,COUNT(DISTINCT CASE WHEN d.OrderDetailID IS NOT NULL THEN p.ProductID END) AS products_sold,COALESCE(SUM(d.Quantity),0) AS units_sold FROM Category c LEFT JOIN Products p ON p.CategoryID=c.CategoryID LEFT JOIN OrderDetails d ON d.ProductID=p.ProductID GROUP BY c.CategoryID,c.CategoryName) SELECT CategoryID,CategoryName,product_count,products_sold,units_sold,CASE WHEN product_count=0 THEN 'No products' WHEN products_sold=0 THEN 'Products but no sales' WHEN products_sold<product_count THEN 'Some products unsold' ELSE 'All products sold' END AS status FROM a ORDER BY CASE WHEN product_count=0 THEN 0 ELSE 1 END,1.0*products_sold/NULLIF(product_count,0),CategoryID;",
+  "hint": "Use distinct product identities to prevent repeated lines inflating the product count.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob ab83ec76cdc388b209732cff739c62e6b6da3421. Added deterministic CategoryID tie-breaker and explicit line-existence interpretation.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "All statuses and repeated detail lines",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Category VALUES (1,'Empty',1),(2,'None',1),(3,'Mixed',1),(4,'All',1); INSERT INTO Products(ProductID,CategoryID) VALUES (1,2),(2,3),(3,3),(4,4); INSERT INTO OrderDetails VALUES (1,1,2,2,1),(2,2,2,3,1),(3,1,4,0,1);",
+      "expected": [
+        [
+          1,
+          "Empty",
+          0,
+          0,
+          0,
+          "No products"
+        ],
+        [
+          2,
+          "None",
+          1,
+          0,
+          0,
+          "Products but no sales"
+        ],
+        [
+          3,
+          "Mixed",
+          2,
+          1,
+          5,
+          "Some products unsold"
+        ],
+        [
+          4,
+          "All",
+          1,
+          1,
+          0,
+          "All products sold"
+        ]
+      ]
+    },
+    {
+      "name": "Share ordering and orphan lines",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Category VALUES (1,'Half',1),(2,'Third',1),(3,'Empty',1); INSERT INTO Products(ProductID,CategoryID) VALUES (1,1),(2,1),(3,2),(4,2),(5,2); INSERT INTO OrderDetails VALUES (1,1,1,1,1),(2,1,3,2,1),(3,1,99,100,1);",
+      "expected": [
+        [
+          3,
+          "Empty",
+          0,
+          0,
+          0,
+          "No products"
+        ],
+        [
+          2,
+          "Third",
+          3,
+          1,
+          2,
+          "Some products unsold"
+        ],
+        [
+          1,
+          "Half",
+          2,
+          1,
+          1,
+          "Some products unsold"
+        ]
+      ]
+    }
+  ]
+}
