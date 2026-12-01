@@ -1,0 +1,38 @@
+{
+  "id": "BC-07-005",
+  "task": "Return name for every manager with at least five direct reports. Count across departments and retain separate manager identities even if names coincide. Any order.",
+  "schema": "Employee(id INTEGER PRIMARY KEY,name TEXT,department TEXT,managerId INTEGER)",
+  "columns": [
+    "name"
+  ],
+  "ordered": false,
+  "solution": "SELECT m.name FROM Employee m JOIN Employee e ON e.managerId=m.id GROUP BY m.id,m.name HAVING COUNT(e.id)>=5;",
+  "hint": "Group by manager identity and filter the aggregate with HAVING; count immediate reports only.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 6ae47f312ccef8534992074eff7b0399f0c33a82. Relevant columns; original dataset not tested. Archived learner self-join preserved in equivalent portable grouping form. No official answer supplied.",
+  "solutionProvenance": "Independently adapted reference query; not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Exactly five and four reports",
+      "setup": "CREATE TABLE Employee(id INTEGER PRIMARY KEY,name TEXT,department TEXT,managerId INTEGER); INSERT INTO Employee VALUES (1,'A','X',NULL),(2,'B','Y',NULL),(3,'C','X',1),(4,'D','X',1),(5,'E','X',1),(6,'F','Y',1),(7,'G','X',1),(8,'H','Y',2),(9,'I','Y',2),(10,'J','Y',2),(11,'K','Y',2),(12,'L','X',3);",
+      "expected": [
+        [
+          "A"
+        ]
+      ]
+    },
+    {
+      "name": "Separate managers with same name",
+      "setup": "CREATE TABLE Employee(id INTEGER PRIMARY KEY,name TEXT,department TEXT,managerId INTEGER); INSERT INTO Employee VALUES (1,'Sam','X',NULL),(2,'Sam','Y',NULL),(3,'A','X',1),(4,'B','X',1),(5,'C','X',1),(6,'D','X',1),(7,'E','X',1),(8,'F','Y',2),(9,'G','Y',2),(10,'H','Y',2),(11,'I','Y',2),(12,'J','Y',2);",
+      "expected": [
+        [
+          "Sam"
+        ],
+        [
+          "Sam"
+        ]
+      ]
+    }
+  ]
+}
