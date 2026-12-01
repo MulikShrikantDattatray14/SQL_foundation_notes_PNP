@@ -1,3 +1,7 @@
 # SQL Mastery Academy — approved standard
 
 Approved by learner 2026-12-01. Beginner-first, concise visible theory, playful but accurate analogies, meaningful interactive visualisations, colour-coded named tables, real isolated SQLite, active recall, independent practice and advanced interview depth. Preserve every original concept, example, dialect caveat, flashcard and checklist item; core learning is additive, full original reference remains available. Avoid fake XP or automatic solve credit. Salary target motivates depth, not a guaranteed outcome. Chapter 1 pilot only until learner approves deployed experience. Do not migrate Chapters 2–16 or change other repositories. Future supplements must be identified separately.
+
+
+## All-chapter rollout authorization
+Learner approved all 16 chapters. All learner-facing links must remain within the website; external references may be recorded as non-clickable provenance. Practice navigation must be visible from every chapter. Preserve original Markdown, SQL, flashcards and checklist files. Generic source-preserving layout is the first rollout; individually authored interactive examples and full concept audits are still required. Do not represent unavailable fixtures as executable.
