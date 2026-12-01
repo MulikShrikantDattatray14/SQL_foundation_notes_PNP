@@ -1,0 +1,41 @@
+{
+  "id": "BC-0A-001",
+  "task": "Return Country (BillingCountry) and InvoiceCount for countries with at least ten invoices. Sort count descending, then Country ascending.",
+  "schema": "Invoice(InvoiceId INTEGER PRIMARY KEY,BillingCountry TEXT NOT NULL)",
+  "columns": [
+    "Country",
+    "InvoiceCount"
+  ],
+  "ordered": true,
+  "solution": "SELECT BillingCountry AS Country,COUNT(*) AS InvoiceCount FROM Invoice GROUP BY BillingCountry HAVING COUNT(*)>=10 ORDER BY InvoiceCount DESC,Country ASC;",
+  "hint": "Group by billing country and use HAVING for the minimum invoice count.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 7fc848a7bab1d47a84a867dfe9f8917cfcc6aa07. Relevant columns only; original Chinook nine-row output not verified.",
+  "solutionProvenance": "Independently adapted reference query; not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Nine, ten, eleven and tied totals",
+      "setup": "CREATE TABLE Invoice(InvoiceId INTEGER PRIMARY KEY,BillingCountry TEXT NOT NULL); INSERT INTO Invoice VALUES (1,'Brazil'),(2,'Brazil'),(3,'Brazil'),(4,'Brazil'),(5,'Brazil'),(6,'Brazil'),(7,'Brazil'),(8,'Brazil'),(9,'Brazil'),(10,'Brazil'),(101,'India'),(102,'India'),(103,'India'),(104,'India'),(105,'India'),(106,'India'),(107,'India'),(108,'India'),(109,'India'),(110,'India'),(111,'India'),(201,'Canada'),(202,'Canada'),(203,'Canada'),(204,'Canada'),(205,'Canada'),(206,'Canada'),(207,'Canada'),(208,'Canada'),(209,'Canada'),(210,'Canada'),(301,'France'),(302,'France'),(303,'France'),(304,'France'),(305,'France'),(306,'France'),(307,'France'),(308,'France'),(309,'France');",
+      "expected": [
+        [
+          "India",
+          11
+        ],
+        [
+          "Brazil",
+          10
+        ],
+        [
+          "Canada",
+          10
+        ]
+      ]
+    },
+    {
+      "name": "Below threshold",
+      "setup": "CREATE TABLE Invoice(InvoiceId INTEGER PRIMARY KEY,BillingCountry TEXT NOT NULL); INSERT INTO Invoice VALUES (1,'India'),(2,'India'),(3,'Brazil');",
+      "expected": []
+    }
+  ]
+}
