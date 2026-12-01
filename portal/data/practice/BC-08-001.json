@@ -1,0 +1,46 @@
+{
+  "id": "BC-08-001",
+  "task": "Return patient_id, patient_name and conditions for patients having a space-separated condition code beginning with DIAB1. Match the uppercase prefix exactly, including at the beginning of the string. Any order.",
+  "schema": "Patients(patient_id INTEGER PRIMARY KEY,patient_name TEXT,conditions TEXT)",
+  "columns": [
+    "patient_id",
+    "patient_name",
+    "conditions"
+  ],
+  "ordered": false,
+  "solution": "SELECT patient_id,patient_name,conditions FROM Patients WHERE (' '||conditions) GLOB '* DIAB1*';",
+  "hint": "Match the beginning of a condition token, not a substring in the middle of another code.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 4b4b10207e42c96d6e98a6ee30f8ca7ce5407f91. Case-sensitive ASCII prefix matching and literal space separators adopted explicitly.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Token boundaries",
+      "setup": "CREATE TABLE Patients(patient_id INTEGER PRIMARY KEY,patient_name TEXT,conditions TEXT); INSERT INTO Patients VALUES (1,'A','DIAB101 OTHER'),(2,'B','ACNE DIAB1'),(3,'C','XDIAB100'),(4,'D','DIAB201'),(5,'E',''),(6,'F',NULL);",
+      "expected": [
+        [
+          1,
+          "A",
+          "DIAB101 OTHER"
+        ],
+        [
+          2,
+          "B",
+          "ACNE DIAB1"
+        ]
+      ]
+    },
+    {
+      "name": "Repeated spaces and case",
+      "setup": "CREATE TABLE Patients(patient_id INTEGER PRIMARY KEY,patient_name TEXT,conditions TEXT); INSERT INTO Patients VALUES (1,'A','ACNE  DIAB123'),(2,'B','diab100'),(3,'C','ACNE XDIAB100');",
+      "expected": [
+        [
+          1,
+          "A",
+          "ACNE  DIAB123"
+        ]
+      ]
+    }
+  ]
+}
