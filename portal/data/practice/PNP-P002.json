@@ -1,0 +1,104 @@
+{
+  "id": "PNP-P002",
+  "task": "Return ProductID, Product, Brand and Sale_Price for up to ten products with the highest non-NULL sale price. Sort by price descending then ID ascending. Zero is eligible.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL)",
+  "columns": [
+    "ProductID",
+    "Product",
+    "Brand",
+    "Sale_Price"
+  ],
+  "solution": "SELECT ProductID,Product,Brand,Sale_Price FROM Products WHERE Sale_Price IS NOT NULL ORDER BY Sale_Price DESC,ProductID ASC LIMIT 10;",
+  "hint": "Remove NULL prices before sorting and applying LIMIT.",
+  "fixtures": [
+    {
+      "name": "Cutoff tie",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL); INSERT INTO Products VALUES (1,'A','X',100),(2,'B','X',100),(3,'C','X',900),(4,'D','X',800),(5,'E','X',700),(6,'F','X',600),(7,'G','X',500),(8,'H','X',400),(9,'I','X',300),(10,'J','X',200),(11,'K','X',150),(12,'L','X',NULL);",
+      "expected": [
+        [
+          3,
+          "C",
+          "X",
+          900
+        ],
+        [
+          4,
+          "D",
+          "X",
+          800
+        ],
+        [
+          5,
+          "E",
+          "X",
+          700
+        ],
+        [
+          6,
+          "F",
+          "X",
+          600
+        ],
+        [
+          7,
+          "G",
+          "X",
+          500
+        ],
+        [
+          8,
+          "H",
+          "X",
+          400
+        ],
+        [
+          9,
+          "I",
+          "X",
+          300
+        ],
+        [
+          10,
+          "J",
+          "X",
+          200
+        ],
+        [
+          11,
+          "K",
+          "X",
+          150
+        ],
+        [
+          1,
+          "A",
+          "X",
+          100
+        ]
+      ]
+    },
+    {
+      "name": "Fewer than ten and zero price",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL); INSERT INTO Products VALUES (1,'Free','X',0),(2,'Missing','X',NULL),(3,'Paid','Y',25);",
+      "expected": [
+        [
+          3,
+          "Paid",
+          "Y",
+          25
+        ],
+        [
+          1,
+          "Free",
+          "X",
+          0
+        ]
+      ]
+    }
+  ],
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 2c33c20b483675b6b73cec8da609b89e391af09d. Relevant columns only; original full dataset not tested. ",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer."
+}
