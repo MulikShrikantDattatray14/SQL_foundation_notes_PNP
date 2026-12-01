@@ -1,0 +1,38 @@
+{
+  "id": "PNP-A025",
+  "task": "Return distinct cust_id for customers with at least one recorded order in each of 2025 and 2026. Include all statuses, exclude NULL customer IDs, and sort by cust_id.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "cust_id"
+  ],
+  "solution": "SELECT cust_id FROM orders WHERE cust_id IS NOT NULL AND order_date>='2025-01-01' AND order_date<'2027-01-01' GROUP BY cust_id HAVING COUNT(DISTINCT strftime('%Y',order_date))=2 ORDER BY cust_id;",
+  "hint": "Restrict to both target years before counting distinct years.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 6472992948dbc22431e0cfc060c8b76e70e9592a. All statuses included; ISO dates and timestamps assumed; sorting and NULL ID handling added.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Year boundaries and repeated orders",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,order_date) VALUES (1,1,'2025-12-31 23:59:59'),(2,1,'2026-01-01'),(3,2,'2025-01-01'),(4,2,'2025-06-01'),(5,3,'2024-12-31'),(6,3,'2026-12-31'),(7,4,'2025-01-01'),(8,4,'2027-01-01');",
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Multiple qualifying customers",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,order_date) VALUES (1,9,'2025-01-01'),(2,9,'2026-01-01'),(3,2,'2025-01-01'),(4,2,'2026-01-01'),(5,NULL,'2025-01-01'),(6,NULL,'2026-01-01');",
+      "expected": [
+        [
+          2
+        ],
+        [
+          9
+        ]
+      ]
+    }
+  ]
+}
