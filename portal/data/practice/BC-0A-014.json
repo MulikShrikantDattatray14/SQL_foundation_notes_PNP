@@ -1,0 +1,62 @@
+{
+  "id": "BC-0A-014",
+  "task": "Return ShipCountry, OrderCount, TotalFreight and AvgFreight per destination country. Count every order; sum and average non-NULL Freight values, rounding both to two decimals. Sort TotalFreight descending then ShipCountry ascending.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,ShipCountry TEXT NOT NULL,Freight REAL)",
+  "columns": [
+    "ShipCountry",
+    "OrderCount",
+    "TotalFreight",
+    "AvgFreight"
+  ],
+  "solution": "SELECT ShipCountry,COUNT(*) AS OrderCount,ROUND(SUM(Freight),2) AS TotalFreight,ROUND(AVG(Freight),2) AS AvgFreight FROM Orders GROUP BY ShipCountry ORDER BY TotalFreight DESC,ShipCountry;",
+  "hint": "Orders already has one row per order. AVG ignores NULL freight, whereas COUNT(*) counts every order.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob e18bd6e015d9d0c9fcfe5d8e87a95d62b5456422. Original full database and question image not verified. Follows archived official AVG rather than learner SUM/COUNT when Freight is NULL; this interpretation is explicit.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Tied totals and fractional averages",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,ShipCountry TEXT NOT NULL,Freight REAL); INSERT INTO Orders VALUES (1,'India',10.5),(2,'India',20),(3,'Brazil',30.5),(4,'Canada',5);",
+      "expected": [
+        [
+          "Brazil",
+          1,
+          30.5,
+          30.5
+        ],
+        [
+          "India",
+          2,
+          30.5,
+          15.25
+        ],
+        [
+          "Canada",
+          1,
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Missing freight and zero freight",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,ShipCountry TEXT NOT NULL,Freight REAL); INSERT INTO Orders VALUES (1,'India',15),(2,'India',NULL),(3,'India',0),(4,'Japan',NULL);",
+      "expected": [
+        [
+          "India",
+          3,
+          15,
+          7.5
+        ],
+        [
+          "Japan",
+          1,
+          null,
+          null
+        ]
+      ]
+    }
+  ]
+}
