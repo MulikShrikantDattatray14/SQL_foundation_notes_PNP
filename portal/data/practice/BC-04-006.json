@@ -1,0 +1,66 @@
+{
+  "id": "BC-04-006",
+  "task": "For every observed year-month and country return month, country, trans_count, approved_count, trans_total_amount and approved_total_amount. Groups without approved transactions have zero approved count and amount. Any order.",
+  "schema": "Transactions(id INTEGER PRIMARY KEY,country TEXT,state TEXT NOT NULL CHECK(state IN ('approved','declined')),amount INTEGER NOT NULL,trans_date TEXT NOT NULL)",
+  "columns": [
+    "month",
+    "country",
+    "trans_count",
+    "approved_count",
+    "trans_total_amount",
+    "approved_total_amount"
+  ],
+  "ordered": false,
+  "solution": "SELECT strftime('%Y-%m',trans_date) AS month,country,COUNT(*) AS trans_count,COUNT(CASE WHEN state='approved' THEN 1 END) AS approved_count,SUM(amount) AS trans_total_amount,SUM(CASE WHEN state='approved' THEN amount ELSE 0 END) AS approved_total_amount FROM Transactions GROUP BY month,country;",
+  "hint": "Compute all measures in one grouped query using conditional aggregation.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 2e9d96928270ff20d3b38c925e6e5c7b1c571249. Conditional aggregation also handles NULL country groups correctly; the archived two-CTE equality join would miss matching NULL countries. Non-NULL amounts assumed.",
+  "solutionProvenance": "Independently adapted reference; no authenticated official answer claimed.",
+  "fixtures": [
+    {
+      "name": "Year boundaries and declined-only groups",
+      "setup": "CREATE TABLE Transactions(id INTEGER PRIMARY KEY,country TEXT,state TEXT NOT NULL CHECK(state IN ('approved','declined')),amount INTEGER NOT NULL,trans_date TEXT NOT NULL); INSERT INTO Transactions VALUES (1,'A','approved',10,'2025-12-31'),(2,'A','declined',20,'2025-12-31'),(3,'A','declined',30,'2026-01-01'),(4,'B','approved',40,'2026-01-01');",
+      "expected": [
+        [
+          "2025-12",
+          "A",
+          2,
+          1,
+          30,
+          10
+        ],
+        [
+          "2026-01",
+          "A",
+          1,
+          0,
+          30,
+          0
+        ],
+        [
+          "2026-01",
+          "B",
+          1,
+          1,
+          40,
+          40
+        ]
+      ]
+    },
+    {
+      "name": "Unknown country and zero amount",
+      "setup": "CREATE TABLE Transactions(id INTEGER PRIMARY KEY,country TEXT,state TEXT NOT NULL CHECK(state IN ('approved','declined')),amount INTEGER NOT NULL,trans_date TEXT NOT NULL); INSERT INTO Transactions VALUES (1,NULL,'approved',0,'2026-01-01'),(2,NULL,'approved',25,'2026-01-02'),(3,NULL,'declined',5,'2026-01-03');",
+      "expected": [
+        [
+          "2026-01",
+          null,
+          3,
+          2,
+          30,
+          25
+        ]
+      ]
+    }
+  ]
+}
