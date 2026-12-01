@@ -1,0 +1,33 @@
+{
+  "id": "PNP-A039",
+  "task": "Return product_id and distinct_buyers for products appearing in matched order lines with more than ten distinct non-NULL customer IDs. Include all recorded order statuses. Exclude NULL product IDs. Sort product_id ascending.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL)",
+  "columns": [
+    "product_id",
+    "distinct_buyers"
+  ],
+  "solution": "SELECT i.product_id,COUNT(DISTINCT o.cust_id) AS distinct_buyers FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE i.product_id IS NOT NULL GROUP BY i.product_id HAVING COUNT(DISTINCT o.cust_id)>10 ORDER BY i.product_id;",
+  "hint": "Join to the order header for customer identity and count distinct buyers, not lines.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 1f798377ac12922c1f937e29011fc10e5fb3ca1a. All statuses, matched orders only, NULL handling and sorting explicitly specified.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Ten versus eleven distinct buyers",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO orders(order_id,cust_id) VALUES (1,1),(2,2),(3,3),(4,4),(5,5),(6,6),(7,7),(8,8),(9,9),(10,10),(11,11); INSERT INTO order_items(item_id,order_id,product_id) VALUES (1,1,101),(2,2,101),(3,3,101),(4,4,101),(5,5,101),(6,6,101),(7,7,101),(8,8,101),(9,9,101),(10,10,101),(11,11,101),(20,1,102),(21,2,102),(22,3,102),(23,4,102),(24,5,102),(25,6,102),(26,7,102),(27,8,102),(28,9,102),(29,10,102),(50,1,102),(51,99,102);",
+      "expected": [
+        [
+          101,
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Repeated purchases by one buyer",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO orders(order_id,cust_id) VALUES (1,1),(2,1); INSERT INTO order_items(item_id,order_id,product_id) VALUES (1,1,101),(2,2,101),(3,1,101),(4,2,101),(5,1,101),(6,2,101),(7,1,101),(8,2,101),(9,1,101),(10,2,101),(11,1,101),(12,2,101);",
+      "expected": []
+    }
+  ]
+}
