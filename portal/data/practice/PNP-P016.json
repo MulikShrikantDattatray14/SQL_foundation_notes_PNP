@@ -1,0 +1,68 @@
+{
+  "id": "PNP-P016",
+  "task": "Return OrderID, OrderDate, customer_name, trimmed City and Total_Order_Amount for December 2025 orders with known customers. Join non-NULL name parts with one space, using empty text if both are NULL. Sort by OrderDate then OrderID.",
+  "schema": "Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,Email TEXT,DateEntered TEXT); Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL)",
+  "columns": [
+    "OrderID",
+    "OrderDate",
+    "customer_name",
+    "City",
+    "Total_Order_Amount"
+  ],
+  "solution": "SELECT o.OrderID,o.OrderDate,CASE WHEN c.FirstName IS NULL THEN COALESCE(c.LastName,'') WHEN c.LastName IS NULL THEN c.FirstName ELSE c.FirstName||' '||c.LastName END AS customer_name,TRIM(c.City) AS City,o.Total_Order_Amount FROM Orders o JOIN Customers c ON c.CustomerID=o.CustomerID WHERE o.OrderDate>='2025-12-01' AND o.OrderDate<'2026-01-01' ORDER BY o.OrderDate,o.OrderID;",
+  "hint": "Use a half-open December interval, an inner join and NULL-aware concatenation.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob b7a9ad139303eb84aec0fef9772c34028de12f4c. Relevant columns only; original full dataset not tested. ",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Month boundaries and unknown customer",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL); INSERT INTO Customers(CustomerID,FirstName,LastName,City) VALUES (1,'Ira','Sen',' Pune '),(2,NULL,'Das',' Goa '); INSERT INTO Orders(OrderID,CustomerID,OrderDate,Total_Order_Amount) VALUES (1,1,'2025-11-30 23:59:59',10),(2,1,'2025-12-01',20),(3,2,'2025-12-31 23:59:59',30),(4,1,'2026-01-01',40),(5,99,'2025-12-15',50),(6,1,'2025-12-01',60);",
+      "expected": [
+        [
+          2,
+          "2025-12-01",
+          "Ira Sen",
+          "Pune",
+          20
+        ],
+        [
+          6,
+          "2025-12-01",
+          "Ira Sen",
+          "Pune",
+          60
+        ],
+        [
+          3,
+          "2025-12-31 23:59:59",
+          "Das",
+          "Goa",
+          30
+        ]
+      ]
+    },
+    {
+      "name": "Missing names and city",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL); INSERT INTO Customers(CustomerID,FirstName,LastName,City) VALUES (1,'Dev',NULL,NULL),(2,NULL,NULL,'  '); INSERT INTO Orders(OrderID,CustomerID,OrderDate,Total_Order_Amount) VALUES (1,1,'2025-12-05',5),(2,2,'2025-12-06',6);",
+      "expected": [
+        [
+          1,
+          "2025-12-05",
+          "Dev",
+          null,
+          5
+        ],
+        [
+          2,
+          "2025-12-06",
+          "",
+          "",
+          6
+        ]
+      ]
+    }
+  ]
+}
