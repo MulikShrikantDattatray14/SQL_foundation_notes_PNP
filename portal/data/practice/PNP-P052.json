@@ -1,0 +1,58 @@
+{
+  "id": "PNP-P052",
+  "task": "Return shipper_name, orders_measured, avg_days_to_ship, avg_days_in_transit, avg_days_total and orders_excluded for observed shippers. Valid orders require all three calendar dates and order <= ship <= delivery. Average only valid orders, round each average independently to two decimals, NULL when none qualify. Unknown IDs map to Unknown shipper. Sort avg_days_total descending NULL last, then shipper_name.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT)",
+  "columns": [
+    "shipper_name",
+    "orders_measured",
+    "avg_days_to_ship",
+    "avg_days_in_transit",
+    "avg_days_total",
+    "orders_excluded"
+  ],
+  "solution": "WITH a AS (SELECT s.ShipperID AS sid,COALESCE(s.CompanyName,'Unknown shipper') AS shipper_name,date(o.OrderDate) AS od,date(o.ShipDate) AS sd,date(o.DeliveryDate) AS dd FROM Orders o LEFT JOIN Shippers s ON s.ShipperID=o.ShipperID), b AS (SELECT *,CASE WHEN od<=sd AND sd<=dd THEN 1 ELSE 0 END AS valid FROM a) SELECT shipper_name,SUM(valid) AS orders_measured,ROUND(AVG(CASE WHEN valid=1 THEN julianday(sd)-julianday(od) END),2) AS avg_days_to_ship,ROUND(AVG(CASE WHEN valid=1 THEN julianday(dd)-julianday(sd) END),2) AS avg_days_in_transit,ROUND(AVG(CASE WHEN valid=1 THEN julianday(dd)-julianday(od) END),2) AS avg_days_total,COUNT(*)-SUM(valid) AS orders_excluded FROM b GROUP BY sid,shipper_name ORDER BY avg_days_total DESC NULLS LAST,shipper_name;",
+  "hint": "Use the same valid-order population for all three averages. Independently rounded component averages may differ from rounded total by 0.01.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob aef86827cfe0cc05c73a38b9220b7643fcb00932. Observed shippers only; calendar dates, NULL averages and tie ordering explicitly specified.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Shared denominator and invalid sequences",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); INSERT INTO Shippers VALUES (1,'Swift',NULL),(2,'Road',NULL); INSERT INTO Orders(OrderID,ShipperID,OrderDate,ShipDate,DeliveryDate) VALUES (1,1,'2025-01-01','2025-01-03','2025-01-07'),(2,1,'2025-01-01','2025-01-01','2025-01-03'),(3,1,'2025-01-01',NULL,NULL),(4,2,'2025-01-02','2025-01-01','2025-01-03');",
+      "expected": [
+        [
+          "Swift",
+          2,
+          1,
+          3,
+          4,
+          1
+        ],
+        [
+          "Road",
+          0,
+          null,
+          null,
+          null,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Unknown shipper and leap day",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); INSERT INTO Orders(OrderID,ShipperID,OrderDate,ShipDate,DeliveryDate) VALUES (1,99,'2024-02-28','2024-02-29','2024-03-01'),(2,NULL,'2024-02-28','2024-03-01','2024-02-29');",
+      "expected": [
+        [
+          "Unknown shipper",
+          1,
+          1,
+          1,
+          2,
+          1
+        ]
+      ]
+    }
+  ]
+}
