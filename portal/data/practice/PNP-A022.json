@@ -1,0 +1,45 @@
+{
+  "id": "PNP-A022",
+  "task": "Return cust_id, completed_count and cancelled_count for every known customer ID appearing in orders. Count completed and cancelled statuses case-insensitively; other or NULL statuses contribute zero. Sort cust_id ascending.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "cust_id",
+    "completed_count",
+    "cancelled_count"
+  ],
+  "solution": "SELECT cust_id,COUNT(CASE WHEN lower(status)='completed' THEN 1 END) AS completed_count,COUNT(CASE WHEN lower(status)='cancelled' THEN 1 END) AS cancelled_count FROM orders WHERE cust_id IS NOT NULL GROUP BY cust_id ORDER BY cust_id;",
+  "hint": "Use conditional counts rather than filtering away other statuses.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 0ea4e11d0f88dbc1f493c8bf988dc75b0018a91f. Two status columns follow archive example; case-insensitivity, exclusion of NULL IDs and order-side customer scope are explicit assumptions.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Multiple statuses and missing status",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,status) VALUES (1,1,'completed'),(2,1,'COMPLETED'),(3,1,'cancelled'),(4,2,'placed'),(5,2,NULL),(6,3,'CANCELLED'),(7,NULL,'completed');",
+      "expected": [
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Empty orders",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); ",
+      "expected": []
+    }
+  ]
+}
