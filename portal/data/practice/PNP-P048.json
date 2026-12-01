@@ -1,0 +1,82 @@
+{
+  "id": "PNP-P048",
+  "task": "Return discount_band, products, products_sold, avg_units_per_product (two decimals) and total_units for observed bands. Missing Sale_Price or missing/nonpositive Market_Price means Unknown. Sale_Price at or above Market_Price means Full price; positive discount through 10% is Up to 10%; above 10 through 25% is 10% to 25%; above 25% is Over 25%. Count unsold products as zero units. Sold means at least one detail line. Sort bands in stated order, Unknown last.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "discount_band",
+    "products",
+    "products_sold",
+    "avg_units_per_product",
+    "total_units"
+  ],
+  "solution": "WITH b AS (SELECT ProductID,CASE WHEN Market_Price IS NULL OR Market_Price<=0 OR Sale_Price IS NULL THEN 5 WHEN Sale_Price>=Market_Price THEN 1 WHEN 100.0*(Market_Price-Sale_Price)/Market_Price<=10 THEN 2 WHEN 100.0*(Market_Price-Sale_Price)/Market_Price<=25 THEN 3 ELSE 4 END AS band FROM Products), u AS (SELECT ProductID,COUNT(*) AS lines,SUM(Quantity) AS units FROM OrderDetails GROUP BY ProductID) SELECT CASE b.band WHEN 1 THEN 'Full price' WHEN 2 THEN 'Up to 10%' WHEN 3 THEN '10% to 25%' WHEN 4 THEN 'Over 25%' ELSE 'Unknown' END AS discount_band,COUNT(*) AS products,COUNT(u.lines) AS products_sold,ROUND(AVG(COALESCE(u.units,0)),2) AS avg_units_per_product,SUM(COALESCE(u.units,0)) AS total_units FROM b LEFT JOIN u ON u.ProductID=b.ProductID GROUP BY b.band ORDER BY b.band;",
+  "hint": "Aggregate units per product before band-level averaging; unsold catalogue products must stay in the denominator.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 055530607f0ae4ba79cd9ceaa4e04e5853f06e24. Above-market prices classified Full price; missing sale prices and nonpositive market prices Unknown. These extend source's explicit zero and missing market-price rule.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Boundaries and unsold denominator",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products(ProductID,Market_Price,Sale_Price) VALUES (1,100,100),(2,100,90),(3,100,75),(4,100,74),(5,0,0),(6,100,95); INSERT INTO OrderDetails(OrderDetailID,ProductID,Quantity) VALUES (1,1,2),(2,2,2),(3,2,4),(4,3,3),(5,5,4);",
+      "expected": [
+        [
+          "Full price",
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          "Up to 10%",
+          2,
+          1,
+          3,
+          6
+        ],
+        [
+          "10% to 25%",
+          1,
+          1,
+          3,
+          3
+        ],
+        [
+          "Over 25%",
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          "Unknown",
+          1,
+          1,
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Unknown prices and above-market prices",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products(ProductID,Market_Price,Sale_Price) VALUES (1,100,110),(2,NULL,20),(3,100,NULL),(4,-10,5); INSERT INTO OrderDetails(OrderDetailID,ProductID,Quantity) VALUES (1,1,0),(2,2,3),(3,99,100);",
+      "expected": [
+        [
+          "Full price",
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          "Unknown",
+          3,
+          1,
+          1,
+          3
+        ]
+      ]
+    }
+  ]
+}
