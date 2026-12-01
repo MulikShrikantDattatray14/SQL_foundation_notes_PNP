@@ -1,0 +1,38 @@
+{
+  "id": "BC-02-004",
+  "task": "Return name for salespersons who have never had an order associated with a company named RED, including salespersons with no orders. Any order.",
+  "schema": "SalesPerson(sales_id INTEGER PRIMARY KEY,name TEXT,salary INTEGER,commission_rate INTEGER,hire_date TEXT); Company(com_id INTEGER PRIMARY KEY,name TEXT,city TEXT); Orders(order_id INTEGER PRIMARY KEY,order_date TEXT,com_id INTEGER,sales_id INTEGER,amount INTEGER)",
+  "columns": [
+    "name"
+  ],
+  "ordered": false,
+  "solution": "SELECT s.name FROM SalesPerson s WHERE NOT EXISTS (SELECT 1 FROM Orders o JOIN Company c ON c.com_id=o.com_id WHERE o.sales_id=s.sales_id AND c.name='RED');",
+  "hint": "Exclude salespersons with any RED order, rather than selecting individual non-RED orders.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 6838deac30e856fb547987b4bfff8ad830b550fe. Relevant columns; original dataset not tested. Archived learner answer is pending and lecture answer is not reproduced. This is an independently authored reference; historical unsolved status remains unchanged.",
+  "solutionProvenance": "Independently adapted reference query; not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Mixed company orders and absent orders",
+      "setup": "CREATE TABLE SalesPerson(sales_id INTEGER PRIMARY KEY,name TEXT,salary INTEGER,commission_rate INTEGER,hire_date TEXT); CREATE TABLE Company(com_id INTEGER PRIMARY KEY,name TEXT,city TEXT); CREATE TABLE Orders(order_id INTEGER PRIMARY KEY,order_date TEXT,com_id INTEGER,sales_id INTEGER,amount INTEGER); INSERT INTO SalesPerson(sales_id,name) VALUES (1,'Ari'),(2,'Dev'),(3,'Ira'),(4,'Lee'); INSERT INTO Company VALUES (1,'RED','A'),(2,'BLUE','B'); INSERT INTO Orders(order_id,com_id,sales_id) VALUES (1,1,1),(2,2,1),(3,2,2),(4,1,4);",
+      "expected": [
+        [
+          "Dev"
+        ],
+        [
+          "Ira"
+        ]
+      ]
+    },
+    {
+      "name": "Multiple RED companies and NULL references",
+      "setup": "CREATE TABLE SalesPerson(sales_id INTEGER PRIMARY KEY,name TEXT,salary INTEGER,commission_rate INTEGER,hire_date TEXT); CREATE TABLE Company(com_id INTEGER PRIMARY KEY,name TEXT,city TEXT); CREATE TABLE Orders(order_id INTEGER PRIMARY KEY,order_date TEXT,com_id INTEGER,sales_id INTEGER,amount INTEGER); INSERT INTO SalesPerson(sales_id,name) VALUES (1,'Nia'),(2,'Uma'); INSERT INTO Company VALUES (1,'RED','A'),(2,'RED','B'); INSERT INTO Orders(order_id,com_id,sales_id) VALUES (1,2,1),(2,1,NULL);",
+      "expected": [
+        [
+          "Uma"
+        ]
+      ]
+    }
+  ]
+}
