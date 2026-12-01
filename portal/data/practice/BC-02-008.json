@@ -1,0 +1,42 @@
+{
+  "id": "BC-02-008",
+  "task": "Return CONTINENT and AVERAGE_POPULATION for matched city rows grouped by continent. Round the average city population down to an integer. Any order; populations are nonnegative.",
+  "schema": "CITY(ID INTEGER,NAME TEXT,COUNTRYCODE TEXT,DISTRICT TEXT,POPULATION INTEGER); COUNTRY(CODE TEXT PRIMARY KEY,NAME TEXT,CONTINENT TEXT,POPULATION INTEGER)",
+  "columns": [
+    "CONTINENT",
+    "AVERAGE_POPULATION"
+  ],
+  "ordered": false,
+  "solution": "SELECT k.CONTINENT,CAST(AVG(c.POPULATION) AS INTEGER) AS AVERAGE_POPULATION FROM COUNTRY k JOIN CITY c ON c.COUNTRYCODE=k.CODE GROUP BY k.CONTINENT;",
+  "hint": "Average city populations, not country populations; CAST truncation equals floor for nonnegative values.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob ed1de8c2f0a4cf8613f3bbb6b2520c91edb6a90b. Continents without matched cities are excluded, consistent with archived learner query.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Fractional average and city weighting",
+      "setup": "CREATE TABLE CITY(ID INTEGER,NAME TEXT,COUNTRYCODE TEXT,DISTRICT TEXT,POPULATION INTEGER); CREATE TABLE COUNTRY(CODE TEXT PRIMARY KEY,NAME TEXT,CONTINENT TEXT,POPULATION INTEGER); INSERT INTO COUNTRY VALUES ('KEN','Kenya','Africa',9000),('GHA','Ghana','Africa',8000),('IND','India','Asia',7000),('FRA','France','Europe',6000); INSERT INTO CITY VALUES (1,'A','KEN','X',10),(2,'B','KEN','X',11),(3,'C','GHA','Y',13),(4,'D','IND','Z',21),(5,'E','IND','Z',22);",
+      "expected": [
+        [
+          "Africa",
+          11
+        ],
+        [
+          "Asia",
+          21
+        ]
+      ]
+    },
+    {
+      "name": "Missing match and zero",
+      "setup": "CREATE TABLE CITY(ID INTEGER,NAME TEXT,COUNTRYCODE TEXT,DISTRICT TEXT,POPULATION INTEGER); CREATE TABLE COUNTRY(CODE TEXT PRIMARY KEY,NAME TEXT,CONTINENT TEXT,POPULATION INTEGER); INSERT INTO COUNTRY VALUES ('KEN','Kenya','Africa',1000); INSERT INTO CITY VALUES (1,'A','KEN','X',0),(2,'B','ZZZ','Y',100);",
+      "expected": [
+        [
+          "Africa",
+          0
+        ]
+      ]
+    }
+  ]
+}
