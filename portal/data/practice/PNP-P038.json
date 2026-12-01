@@ -1,0 +1,46 @@
+{
+  "id": "PNP-P038",
+  "task": "Find products in inactive categories (Active=0) with order lines in the latest calendar year present in Orders. Return ProductID, Product, CategoryName, units_latest_year and last_order_date. Sort units descending, then ProductID ascending.",
+  "schema": "Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,OrderDate TEXT); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "ProductID",
+    "Product",
+    "CategoryName",
+    "units_latest_year",
+    "last_order_date"
+  ],
+  "solution": "SELECT p.ProductID,p.Product,c.CategoryName,SUM(d.Quantity) AS units_latest_year,MAX(o.OrderDate) AS last_order_date FROM Products p JOIN Category c ON c.CategoryID=p.CategoryID JOIN OrderDetails d ON d.ProductID=p.ProductID JOIN Orders o ON o.OrderID=d.OrderID WHERE c.Active=0 AND strftime('%Y',o.OrderDate)=(SELECT MAX(strftime('%Y',OrderDate)) FROM Orders) GROUP BY p.ProductID,p.Product,c.CategoryName ORDER BY units_latest_year DESC,p.ProductID;",
+  "hint": "Derive the year from all orders, then filter before aggregating.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 50e5ec07b777015e77f0df613c58ed89cb642a81. Inactive explicitly means Active=0; NULL activity is not classified inactive. Added ProductID tie-breaker.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Year boundary and inactive categories",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,OrderDate TEXT); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Category VALUES (1,'Old',0),(2,'New',1),(3,'Unknown',NULL); INSERT INTO Products(ProductID,Product,CategoryID) VALUES (1,'A',1),(2,'B',1),(3,'C',2),(4,'D',3); INSERT INTO Orders VALUES (1,1,'2025-12-31'),(2,1,'2026-01-01'),(3,1,'2026-06-01'); INSERT INTO OrderDetails VALUES (1,1,1,99,1),(2,2,1,2,1),(3,3,1,3,1),(4,2,2,5,1),(5,3,3,100,1),(6,3,4,100,1);",
+      "expected": [
+        [
+          1,
+          "A",
+          "Old",
+          5,
+          "2026-06-01"
+        ],
+        [
+          2,
+          "B",
+          "Old",
+          5,
+          "2026-01-01"
+        ]
+      ]
+    },
+    {
+      "name": "Latest year without qualifying sales",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,OrderDate TEXT); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Category VALUES (1,'Old',0); INSERT INTO Products(ProductID,Product,CategoryID) VALUES (1,'A',1); INSERT INTO Orders VALUES (1,1,'2025-12-31'),(2,1,'2026-01-01'); INSERT INTO OrderDetails VALUES (1,1,1,3,1);",
+      "expected": []
+    }
+  ]
+}
