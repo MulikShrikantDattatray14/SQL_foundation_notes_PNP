@@ -1,0 +1,44 @@
+{
+  "id": "BC-04-005",
+  "task": "Return fraction of distinct players logging in exactly one calendar day after their first login, rounded to two decimals. Zero games still counts as login. Return NULL for an empty table.",
+  "schema": "Activity(player_id INTEGER NOT NULL,device_id INTEGER,event_date TEXT NOT NULL,games_played INTEGER,PRIMARY KEY(player_id,event_date))",
+  "columns": [
+    "fraction"
+  ],
+  "ordered": false,
+  "solution": "WITH f AS (SELECT player_id,MIN(event_date) AS first_date FROM Activity GROUP BY player_id) SELECT ROUND(1.0*COUNT(a.player_id)/NULLIF(COUNT(*),0),2) AS fraction FROM f LEFT JOIN Activity a ON a.player_id=f.player_id AND a.event_date=date(f.first_date,'+1 day');",
+  "hint": "Find each first date before checking the next calendar day. Return a fraction, not a percentage.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 02fdd44648241aa0009cd1edc6fd78baf430f98a. Empty input explicitly yields NULL; ISO calendar dates assumed.",
+  "solutionProvenance": "Independently adapted reference; no authenticated official answer claimed.",
+  "fixtures": [
+    {
+      "name": "Leap day and later consecutive activity",
+      "setup": "CREATE TABLE Activity(player_id INTEGER NOT NULL,device_id INTEGER,event_date TEXT NOT NULL,games_played INTEGER,PRIMARY KEY(player_id,event_date)); INSERT INTO Activity VALUES (1,1,'2024-02-28',0),(1,2,'2024-02-29',0),(2,1,'2024-02-01',2),(2,1,'2024-02-03',3),(2,1,'2024-02-04',4),(3,1,'2024-02-29',1);",
+      "expected": [
+        [
+          0.33
+        ]
+      ]
+    },
+    {
+      "name": "Year boundary",
+      "setup": "CREATE TABLE Activity(player_id INTEGER NOT NULL,device_id INTEGER,event_date TEXT NOT NULL,games_played INTEGER,PRIMARY KEY(player_id,event_date)); INSERT INTO Activity VALUES (1,1,'2025-12-31',0),(1,2,'2026-01-01',0);",
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Empty activity",
+      "setup": "CREATE TABLE Activity(player_id INTEGER NOT NULL,device_id INTEGER,event_date TEXT NOT NULL,games_played INTEGER,PRIMARY KEY(player_id,event_date)); ",
+      "expected": [
+        [
+          null
+        ]
+      ]
+    }
+  ]
+}
