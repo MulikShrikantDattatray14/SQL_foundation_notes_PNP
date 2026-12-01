@@ -1,0 +1,86 @@
+{
+  "id": "BC-05-008",
+  "task": "Evaluate each expression by resolving both variable names to integer values. Return left_operand, operator, right_operand and value as lowercase text true or false. Operators are <, > and =; operands exist and values are non-NULL. Any order.",
+  "schema": "Variables(name TEXT PRIMARY KEY,value INTEGER NOT NULL); Expressions(left_operand TEXT NOT NULL,operator TEXT NOT NULL,right_operand TEXT NOT NULL,PRIMARY KEY(left_operand,operator,right_operand))",
+  "columns": [
+    "left_operand",
+    "operator",
+    "right_operand",
+    "value"
+  ],
+  "ordered": false,
+  "solution": "SELECT e.left_operand,e.operator,e.right_operand,CASE WHEN e.operator='<' AND l.value<r.value THEN 'true' WHEN e.operator='>' AND l.value>r.value THEN 'true' WHEN e.operator='=' AND l.value=r.value THEN 'true' ELSE 'false' END AS value FROM Expressions e JOIN Variables l ON l.name=e.left_operand JOIN Variables r ON r.name=e.right_operand;",
+  "hint": "Join Variables twice and dispatch the stored operator using CASE.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 6f999394e9e55a10503716d19daf6065066fb9e4. Non-NULL numeric values explicitly assumed; follows archived learner logic.",
+  "solutionProvenance": "Independently adapted reference query; not authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "All operators",
+      "setup": "CREATE TABLE Variables(name TEXT PRIMARY KEY,value INTEGER NOT NULL); CREATE TABLE Expressions(left_operand TEXT NOT NULL,operator TEXT NOT NULL,right_operand TEXT NOT NULL,PRIMARY KEY(left_operand,operator,right_operand)); INSERT INTO Variables VALUES ('a',-2),('b',3); INSERT INTO Expressions VALUES ('a','<','b'),('a','>','b'),('a','=','b'),('b','>','a'),('b','<','a'),('a','=','a');",
+      "expected": [
+        [
+          "a",
+          "<",
+          "b",
+          "true"
+        ],
+        [
+          "a",
+          ">",
+          "b",
+          "false"
+        ],
+        [
+          "a",
+          "=",
+          "b",
+          "false"
+        ],
+        [
+          "b",
+          ">",
+          "a",
+          "true"
+        ],
+        [
+          "b",
+          "<",
+          "a",
+          "false"
+        ],
+        [
+          "a",
+          "=",
+          "a",
+          "true"
+        ]
+      ]
+    },
+    {
+      "name": "Equal values different variables",
+      "setup": "CREATE TABLE Variables(name TEXT PRIMARY KEY,value INTEGER NOT NULL); CREATE TABLE Expressions(left_operand TEXT NOT NULL,operator TEXT NOT NULL,right_operand TEXT NOT NULL,PRIMARY KEY(left_operand,operator,right_operand)); INSERT INTO Variables VALUES ('x',0),('y',0); INSERT INTO Expressions VALUES ('x','=','y'),('x','<','y'),('x','>','y');",
+      "expected": [
+        [
+          "x",
+          "=",
+          "y",
+          "true"
+        ],
+        [
+          "x",
+          "<",
+          "y",
+          "false"
+        ],
+        [
+          "x",
+          ">",
+          "y",
+          "false"
+        ]
+      ]
+    }
+  ]
+}
