@@ -1,0 +1,61 @@
+{
+  "id": "PNP-P046",
+  "task": "Return Brand, Sub_Category, cheaper_product, cheaper_price, pricier_product, pricier_price and price_ratio (rounded to two decimals) for pairs sharing a non-NULL brand and sub-category, where the pricier price is at least twice the positive cheaper price. Exclude missing and blank brands. Return each pair once and sort rounded ratio descending; fixtures avoid unspecified ratio ties.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL)",
+  "columns": [
+    "Brand",
+    "Sub_Category",
+    "cheaper_product",
+    "cheaper_price",
+    "pricier_product",
+    "pricier_price",
+    "price_ratio"
+  ],
+  "solution": "SELECT a.Brand,a.Sub_Category,a.Product AS cheaper_product,a.Sale_Price AS cheaper_price,b.Product AS pricier_product,b.Sale_Price AS pricier_price,ROUND(1.0*b.Sale_Price/a.Sale_Price,2) AS price_ratio FROM Products a JOIN Products b ON a.Brand=b.Brand AND a.Sub_Category=b.Sub_Category AND a.Sale_Price>0 AND b.Sale_Price>=2*a.Sale_Price WHERE TRIM(a.Brand)<>'' ORDER BY price_ratio DESC;",
+  "hint": "A directional price inequality eliminates mirrored pairs; exclude zero denominators.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 9477f89d7839be54cd8c90a38574ffd4fc954680. Positive cheaper price and nonblank brand explicitly required for meaningful ratio; exact brand and sub-category matching retained.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Multiple qualifying pairs and exact double",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); INSERT INTO Products VALUES (1,'Small',1,'Tea','A',10),(2,'Medium',1,'Tea','A',20),(3,'Large',1,'Tea','A',55),(4,'Other',1,'Coffee','A',100),(5,'Foreign',1,'Tea','B',200);",
+      "expected": [
+        [
+          "A",
+          "Tea",
+          "Small",
+          10,
+          "Large",
+          55,
+          5.5
+        ],
+        [
+          "A",
+          "Tea",
+          "Medium",
+          20,
+          "Large",
+          55,
+          2.75
+        ],
+        [
+          "A",
+          "Tea",
+          "Small",
+          10,
+          "Medium",
+          20,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Invalid denominators and missing brands",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL); INSERT INTO Products VALUES (1,'Zero',1,'Tea','A',0),(2,'Null',1,'Tea','A',NULL),(3,'A',1,'Tea',NULL,10),(4,'B',1,'Tea',NULL,100),(5,'C',1,'Tea',' ',10),(6,'D',1,'Tea',' ',100),(7,'E',1,'Tea','A',10),(8,'F',1,'Tea','A',19.99);",
+      "expected": []
+    }
+  ]
+}
