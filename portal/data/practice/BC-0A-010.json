@@ -1,0 +1,46 @@
+{
+  "id": "BC-0A-010",
+  "task": "Return genre_name and track_count for each genre with at least one matching track. Sort count descending, then genre name ascending.",
+  "schema": "Genre(GenreId INTEGER PRIMARY KEY,Name TEXT); Track(TrackId INTEGER PRIMARY KEY,Name TEXT,GenreId INTEGER)",
+  "columns": [
+    "genre_name",
+    "track_count"
+  ],
+  "solution": "SELECT g.Name AS genre_name,COUNT(t.TrackId) AS track_count FROM Genre g JOIN Track t ON t.GenreId=g.GenreId GROUP BY g.GenreId,g.Name ORDER BY track_count DESC,genre_name ASC;",
+  "hint": "Join matching tracks, then count by genre identity.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob e616954b430fb1988bbe52ca62781b3a6832edcb. Title suggests listing tracks, but archived task explicitly requires counts by genre. Original 25-row Chinook result not tested.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Ties and empty genres",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT); CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,Name TEXT,GenreId INTEGER); INSERT INTO Genre VALUES (1,'Blues'),(2,'Folk'),(3,'Metal'),(4,'Empty'); INSERT INTO Track VALUES (1,'A',1),(2,'B',1),(3,'C',2),(4,'D',2),(5,'E',3),(6,'F',3),(7,'G',3);",
+      "expected": [
+        [
+          "Metal",
+          3
+        ],
+        [
+          "Blues",
+          2
+        ],
+        [
+          "Folk",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Unmatched and NULL genre references",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT); CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,Name TEXT,GenreId INTEGER); INSERT INTO Genre VALUES (1,'Soul'),(2,'Unused'); INSERT INTO Track VALUES (1,'A',1),(2,'B',99),(3,'C',NULL);",
+      "expected": [
+        [
+          "Soul",
+          1
+        ]
+      ]
+    }
+  ]
+}
