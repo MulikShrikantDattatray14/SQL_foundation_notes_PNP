@@ -1,0 +1,3 @@
+# Reader UI phase 2.2–2.4 and diagram regression
+
+Baseline 7818f28bfdc262a70614e5839f737744fe7d0b44. Shared reader improvements: source-preserving SQL syntax highlighting, copy buttons, scroll-aware contents, flashcard and revision styling, responsive navigation. Existing checklist interaction remains in original interactive resource; no new mastery credit. Browser regression suite exercises all 16 chapter pages, all Mermaid blocks, seven exact Chapter 10 labels, dark mode, mobile overflow and recall controls. Live URL fetch failed and connected browser unavailable; no browser test pass or deployment is claimed. The workflow is added to website-development for actual browser verification.
