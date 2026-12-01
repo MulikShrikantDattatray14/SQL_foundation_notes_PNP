@@ -1,0 +1,58 @@
+{
+  "id": "BC-07-001",
+  "task": "Return name and travelled_distance for every user, including zero for users without rides. Sum ride distances by user identity, not name. Sort distance descending then name ascending.",
+  "schema": "Users(id INTEGER PRIMARY KEY,name TEXT NOT NULL); Rides(id INTEGER PRIMARY KEY,user_id INTEGER,distance INTEGER NOT NULL)",
+  "columns": [
+    "name",
+    "travelled_distance"
+  ],
+  "ordered": true,
+  "solution": "SELECT u.name,COALESCE(SUM(r.distance),0) AS travelled_distance FROM Users u LEFT JOIN Rides r ON r.user_id=u.id GROUP BY u.id,u.name ORDER BY travelled_distance DESC,u.name ASC;",
+  "hint": "Preserve all users with LEFT JOIN and replace the missing sum with zero.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 67f2afab73dc12cfbe96f57cd7cc447b138f4039. Non-NULL names and ride distances assumed.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Tied totals and users without rides",
+      "setup": "CREATE TABLE Users(id INTEGER PRIMARY KEY,name TEXT NOT NULL); CREATE TABLE Rides(id INTEGER PRIMARY KEY,user_id INTEGER,distance INTEGER NOT NULL); INSERT INTO Users VALUES (1,'Zoe'),(2,'Ari'),(3,'Dev'),(4,'Lee'); INSERT INTO Rides VALUES (1,1,40),(2,1,60),(3,2,100),(4,4,20);",
+      "expected": [
+        [
+          "Ari",
+          100
+        ],
+        [
+          "Zoe",
+          100
+        ],
+        [
+          "Lee",
+          20
+        ],
+        [
+          "Dev",
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Identical names and separate identities",
+      "setup": "CREATE TABLE Users(id INTEGER PRIMARY KEY,name TEXT NOT NULL); CREATE TABLE Rides(id INTEGER PRIMARY KEY,user_id INTEGER,distance INTEGER NOT NULL); INSERT INTO Users VALUES (1,'Sam'),(2,'Sam'),(3,'Uma'); INSERT INTO Rides VALUES (1,1,5),(2,99,100);",
+      "expected": [
+        [
+          "Sam",
+          5
+        ],
+        [
+          "Sam",
+          0
+        ],
+        [
+          "Uma",
+          0
+        ]
+      ]
+    }
+  ]
+}
