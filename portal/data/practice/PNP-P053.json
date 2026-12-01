@@ -1,0 +1,56 @@
+{
+  "id": "PNP-P053",
+  "task": "Return country, customers, converted_30d and conversion_30d_pct rounded to two decimals. Count every registered customer; count conversion only when their first order falls 0–30 calendar days after DateEntered inclusive. Sort conversion percentage ascending, then country ascending.",
+  "schema": "Customers(CustomerID INTEGER PRIMARY KEY,Country TEXT,DateEntered TEXT); Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,OrderDate TEXT)",
+  "columns": [
+    "country",
+    "customers",
+    "converted_30d",
+    "conversion_30d_pct"
+  ],
+  "solution": "WITH first_order AS (SELECT CustomerID,MIN(DATE(OrderDate)) AS first_date FROM Orders GROUP BY CustomerID), flags AS (SELECT c.Country AS country,CASE WHEN julianday(f.first_date)-julianday(DATE(c.DateEntered)) BETWEEN 0 AND 30 THEN 1 ELSE 0 END AS converted FROM Customers c LEFT JOIN first_order f ON f.CustomerID=c.CustomerID) SELECT country,COUNT(*) AS customers,SUM(converted) AS converted_30d,ROUND(100.0*SUM(converted)/COUNT(*),2) AS conversion_30d_pct FROM flags GROUP BY country ORDER BY conversion_30d_pct,country;",
+  "hint": "Reduce orders to the first order per customer before joining to all registered customers.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 033d6e23cd28980d5a2be18cd0d5c608688e0c53. Calendar-date interpretation, NULL dates count as nonconverted, NULL country retained as its own group; no exclusion of customers with incomplete follow-up specified.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Day zero, day thirty and earlier first order",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,Country TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,OrderDate TEXT); INSERT INTO Customers VALUES (1,'A','2026-01-01'),(2,'A','2026-01-01'),(3,'A','2026-01-01'),(4,'B','2026-01-01'),(5,'B','2026-01-01'),(6,'B','2026-01-01'); INSERT INTO Orders VALUES (1,1,'2026-01-01'),(2,2,'2026-01-31'),(3,3,'2025-12-31'),(4,3,'2026-01-02'),(5,4,'2026-02-01'),(6,5,'2026-01-05');",
+      "expected": [
+        [
+          "B",
+          3,
+          1,
+          33.33
+        ],
+        [
+          "A",
+          3,
+          2,
+          66.67
+        ]
+      ]
+    },
+    {
+      "name": "Never ordered and missing signup",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,Country TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,OrderDate TEXT); INSERT INTO Customers VALUES (1,'A',NULL),(2,'B','2026-01-01'); INSERT INTO Orders VALUES (1,1,'2026-01-01');",
+      "expected": [
+        [
+          "A",
+          1,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}
