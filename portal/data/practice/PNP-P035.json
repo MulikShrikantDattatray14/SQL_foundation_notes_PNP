@@ -1,0 +1,58 @@
+{
+  "id": "PNP-P035",
+  "task": "Return shipper_name, delivered_orders, late_orders, late_rate_pct, not_delivered and invalid_dates per observed shipper. Missing or unmatched shipper IDs are Unknown shipper. Invalid sequences take precedence: missing OrderDate, ShipDate before OrderDate, DeliveryDate before OrderDate or before ShipDate. Otherwise missing DeliveryDate means not delivered; a valid delivered order is late if more than seven calendar days after OrderDate. Missing ShipDate alone does not invalidate delivery. Round rate to two decimals; NULL when no valid deliveries. Sort rate descending, NULL last, then shipper_name.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT)",
+  "columns": [
+    "shipper_name",
+    "delivered_orders",
+    "late_orders",
+    "late_rate_pct",
+    "not_delivered",
+    "invalid_dates"
+  ],
+  "solution": "WITH a AS (SELECT CASE WHEN s.ShipperID IS NULL THEN 'Unknown shipper' ELSE s.CompanyName END AS shipper_name,s.ShipperID AS sid,CASE WHEN o.OrderDate IS NULL OR date(o.ShipDate)<date(o.OrderDate) OR date(o.DeliveryDate)<date(o.OrderDate) OR date(o.DeliveryDate)<date(o.ShipDate) THEN 'invalid' WHEN o.DeliveryDate IS NULL THEN 'pending' WHEN julianday(date(o.DeliveryDate))-julianday(date(o.OrderDate))>7 THEN 'late' ELSE 'ontime' END AS flag FROM Orders o LEFT JOIN Shippers s ON s.ShipperID=o.ShipperID) SELECT shipper_name,COUNT(CASE WHEN flag IN ('late','ontime') THEN 1 END) AS delivered_orders,COUNT(CASE WHEN flag='late' THEN 1 END) AS late_orders,ROUND(100.0*COUNT(CASE WHEN flag='late' THEN 1 END)/NULLIF(COUNT(CASE WHEN flag IN ('late','ontime') THEN 1 END),0),2) AS late_rate_pct,COUNT(CASE WHEN flag='pending' THEN 1 END) AS not_delivered,COUNT(CASE WHEN flag='invalid' THEN 1 END) AS invalid_dates FROM a GROUP BY sid,shipper_name ORDER BY late_rate_pct DESC NULLS LAST,shipper_name;",
+  "hint": "Classify each order once before aggregation. Only valid deliveries belong in the denominator.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 8464f2c30c50459a7c9a991ea9f741ccdfee814d. Calendar dates, invalid-date precedence, missing OrderDate and missing ShipDate treatment, observed shippers and tie ordering explicitly specified as adaptations.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Seven-day boundary and invalid chronology",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); INSERT INTO Shippers VALUES (1,'Swift',NULL),(2,'Road',NULL); INSERT INTO Orders(OrderID,ShipperID,OrderDate,ShipDate,DeliveryDate) VALUES (1,1,'2025-01-01','2025-01-02','2025-01-08'),(2,1,'2025-01-01','2025-01-02','2025-01-09'),(3,1,'2025-01-01',NULL,NULL),(4,1,'2025-01-05','2025-01-04','2025-01-06'),(5,2,'2025-01-01','2025-01-03','2025-01-02');",
+      "expected": [
+        [
+          "Swift",
+          2,
+          1,
+          50,
+          1,
+          1
+        ],
+        [
+          "Road",
+          0,
+          0,
+          null,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Unknown shipper and missing dates",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); INSERT INTO Orders(OrderID,ShipperID,OrderDate,ShipDate,DeliveryDate) VALUES (1,99,'2025-01-01',NULL,'2025-01-10'),(2,NULL,'2025-01-01',NULL,NULL),(3,NULL,NULL,NULL,'2025-01-10'),(4,99,'2025-01-05',NULL,'2025-01-04');",
+      "expected": [
+        [
+          "Unknown shipper",
+          1,
+          1,
+          100,
+          1,
+          2
+        ]
+      ]
+    }
+  ]
+}
