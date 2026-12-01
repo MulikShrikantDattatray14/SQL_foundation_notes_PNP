@@ -1,0 +1,46 @@
+{
+  "id": "BC-07-006",
+  "task": "Return product_id and average_price for every product in Prices. Match sales to the inclusive non-overlapping price period for their product. Calculate unit-weighted average selling price rounded to two decimals; return zero when no matching units are sold. Retain duplicate sales rows. Any order.",
+  "schema": "Prices(product_id INTEGER NOT NULL,start_date TEXT NOT NULL,end_date TEXT NOT NULL,price INTEGER NOT NULL,PRIMARY KEY(product_id,start_date,end_date)); UnitsSold(product_id INTEGER,purchase_date TEXT,units INTEGER)",
+  "columns": [
+    "product_id",
+    "average_price"
+  ],
+  "solution": "SELECT p.product_id,COALESCE(ROUND(1.0*SUM(p.price*u.units)/NULLIF(SUM(u.units),0),2),0) AS average_price FROM Prices p LEFT JOIN UnitsSold u ON p.product_id=u.product_id AND u.purchase_date BETWEEN p.start_date AND p.end_date GROUP BY p.product_id;",
+  "hint": "Match dates in ON, not WHERE; use total sales value divided by total units, not AVG(price).",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 1c770799a5a5c10dd2f213cf3407406364f2c69d. Uses archived learner logic; ISO date storage and non-overlapping price periods assumed. Original dataset not executed.",
+  "solutionProvenance": "Adapted reference query; no official answer supplied in archive.",
+  "fixtures": [
+    {
+      "name": "Date boundaries, duplicate sales and unsold product",
+      "setup": "CREATE TABLE Prices(product_id INTEGER NOT NULL,start_date TEXT NOT NULL,end_date TEXT NOT NULL,price INTEGER NOT NULL,PRIMARY KEY(product_id,start_date,end_date)); CREATE TABLE UnitsSold(product_id INTEGER,purchase_date TEXT,units INTEGER); INSERT INTO Prices VALUES (1,'2026-01-01','2026-01-10',10),(1,'2026-01-11','2026-01-20',25),(2,'2026-01-01','2026-01-20',8); INSERT INTO UnitsSold VALUES (1,'2026-01-10',2),(1,'2026-01-10',2),(1,'2026-01-11',1),(1,'2026-01-21',100);",
+      "expected": [
+        [
+          1,
+          13
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Weighted rounding and zero units",
+      "setup": "CREATE TABLE Prices(product_id INTEGER NOT NULL,start_date TEXT NOT NULL,end_date TEXT NOT NULL,price INTEGER NOT NULL,PRIMARY KEY(product_id,start_date,end_date)); CREATE TABLE UnitsSold(product_id INTEGER,purchase_date TEXT,units INTEGER); INSERT INTO Prices VALUES (1,'2026-02-01','2026-02-10',4),(1,'2026-02-11','2026-02-20',9),(2,'2026-02-01','2026-02-20',7); INSERT INTO UnitsSold VALUES (1,'2026-02-01',2),(1,'2026-02-20',1),(2,'2026-02-10',0);",
+      "expected": [
+        [
+          1,
+          5.67
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    }
+  ]
+}
