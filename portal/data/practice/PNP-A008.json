@@ -1,0 +1,53 @@
+{
+  "id": "PNP-A008",
+  "task": "Build every combination of the supplied report dates and categories, regardless of activity. Return report_date and category, any order.",
+  "schema": "report_dates(report_date TEXT PRIMARY KEY NOT NULL); categories(category TEXT PRIMARY KEY NOT NULL)",
+  "columns": [
+    "report_date",
+    "category"
+  ],
+  "solution": "SELECT d.report_date,c.category FROM report_dates d CROSS JOIN categories c;",
+  "hint": "Use a Cartesian product of the two reporting dimensions.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 668f755b58b74935d9be1b7f6e2f635b713b4ec8. Archive does not specify a date source or measures. Explicitly introduced report_dates and categories tables follow its illustrative assumptions; no sales measures invented.",
+  "solutionProvenance": "Independently authored reference; archived learner and official solutions pending. No learner solve credit.",
+  "fixtures": [
+    {
+      "name": "Three dates by two categories",
+      "setup": "CREATE TABLE report_dates(report_date TEXT PRIMARY KEY NOT NULL); CREATE TABLE categories(category TEXT PRIMARY KEY NOT NULL); INSERT INTO report_dates VALUES ('2026-02-01'),('2026-02-02'),('2026-02-03'); INSERT INTO categories VALUES ('Books'),('Garden');",
+      "expected": [
+        [
+          "2026-02-01",
+          "Books"
+        ],
+        [
+          "2026-02-01",
+          "Garden"
+        ],
+        [
+          "2026-02-02",
+          "Books"
+        ],
+        [
+          "2026-02-02",
+          "Garden"
+        ],
+        [
+          "2026-02-03",
+          "Books"
+        ],
+        [
+          "2026-02-03",
+          "Garden"
+        ]
+      ]
+    },
+    {
+      "name": "Empty date dimension",
+      "setup": "CREATE TABLE report_dates(report_date TEXT PRIMARY KEY NOT NULL); CREATE TABLE categories(category TEXT PRIMARY KEY NOT NULL); INSERT INTO categories VALUES ('Books');",
+      "expected": []
+    }
+  ]
+}
