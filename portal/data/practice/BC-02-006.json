@@ -1,0 +1,85 @@
+{
+  "id": "BC-02-006",
+  "task": "Return student_id, student_name, subject_name and attended_exams for every student-subject pair, including zero attendances. Count repeated attendance rows; order by student_id then subject_name.",
+  "schema": "Students(student_id INTEGER PRIMARY KEY,student_name TEXT); Subjects(subject_name TEXT PRIMARY KEY); Examinations(student_id INTEGER,subject_name TEXT)",
+  "columns": [
+    "student_id",
+    "student_name",
+    "subject_name",
+    "attended_exams"
+  ],
+  "ordered": true,
+  "solution": "SELECT s.student_id,s.student_name,t.subject_name,COUNT(e.subject_name) AS attended_exams FROM Students s CROSS JOIN Subjects t LEFT JOIN Examinations e ON e.student_id=s.student_id AND e.subject_name=t.subject_name GROUP BY s.student_id,s.student_name,t.subject_name ORDER BY s.student_id,t.subject_name;",
+  "hint": "Build the complete grid first, match both keys, and count a matched column instead of COUNT(*).",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 533402e26beb665afea81a37b927e3e8cc96b504; alias BC-05-004: 76bbaab89933fb374e2dfbd9db25838d90ab8fef. Both archived aliases reviewed. Qualified ordering avoids ambiguity in the archived lecture query.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated and absent attendance",
+      "setup": "CREATE TABLE Students(student_id INTEGER PRIMARY KEY,student_name TEXT); CREATE TABLE Subjects(subject_name TEXT PRIMARY KEY); CREATE TABLE Examinations(student_id INTEGER,subject_name TEXT); INSERT INTO Students VALUES (8,'Nia'),(2,'Dev'),(5,'Ira'); INSERT INTO Subjects VALUES ('SQL'),('Math'); INSERT INTO Examinations VALUES (2,'SQL'),(2,'SQL'),(8,'Math');",
+      "expected": [
+        [
+          2,
+          "Dev",
+          "Math",
+          0
+        ],
+        [
+          2,
+          "Dev",
+          "SQL",
+          2
+        ],
+        [
+          5,
+          "Ira",
+          "Math",
+          0
+        ],
+        [
+          5,
+          "Ira",
+          "SQL",
+          0
+        ],
+        [
+          8,
+          "Nia",
+          "Math",
+          1
+        ],
+        [
+          8,
+          "Nia",
+          "SQL",
+          0
+        ]
+      ]
+    },
+    {
+      "name": "No examinations",
+      "setup": "CREATE TABLE Students(student_id INTEGER PRIMARY KEY,student_name TEXT); CREATE TABLE Subjects(subject_name TEXT PRIMARY KEY); CREATE TABLE Examinations(student_id INTEGER,subject_name TEXT); INSERT INTO Students VALUES (1,'Uma'); INSERT INTO Subjects VALUES ('Python'),('SQL');",
+      "expected": [
+        [
+          1,
+          "Uma",
+          "Python",
+          0
+        ],
+        [
+          1,
+          "Uma",
+          "SQL",
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Empty subject grid",
+      "setup": "CREATE TABLE Students(student_id INTEGER PRIMARY KEY,student_name TEXT); CREATE TABLE Subjects(subject_name TEXT PRIMARY KEY); CREATE TABLE Examinations(student_id INTEGER,subject_name TEXT); INSERT INTO Students VALUES (1,'Uma');",
+      "expected": []
+    }
+  ]
+}
