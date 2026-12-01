@@ -1,0 +1,61 @@
+{
+  "id": "PNP-P015",
+  "task": "Return CategoryID, CategoryName and product_count for every category, including empty categories. Sort product_count ascending, then CategoryID ascending.",
+  "schema": "Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); Products(ProductID INTEGER PRIMARY KEY,CategoryID INTEGER)",
+  "columns": [
+    "CategoryID",
+    "CategoryName",
+    "product_count"
+  ],
+  "solution": "SELECT c.CategoryID,c.CategoryName,COUNT(p.ProductID) AS product_count FROM Category c LEFT JOIN Products p ON p.CategoryID=c.CategoryID GROUP BY c.CategoryID,c.CategoryName ORDER BY product_count,c.CategoryID;",
+  "hint": "Count matched ProductID values, including zero for unmatched categories.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 1a7920340ec3b70b7c84d429c0c334d11c0e6e55. Relevant columns only; original full dataset not tested. ",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Empty categories and tied counts",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,CategoryID INTEGER); INSERT INTO Category VALUES (1,'A',1),(2,'B',0),(3,'C',1),(4,'D',1); INSERT INTO Products VALUES (1,1),(2,1),(3,3),(4,3),(5,NULL);",
+      "expected": [
+        [
+          2,
+          "B",
+          0
+        ],
+        [
+          4,
+          "D",
+          0
+        ],
+        [
+          1,
+          "A",
+          2
+        ],
+        [
+          3,
+          "C",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "No products",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,CategoryID INTEGER); INSERT INTO Category VALUES (9,'X',0),(2,'Y',1);",
+      "expected": [
+        [
+          2,
+          "Y",
+          0
+        ],
+        [
+          9,
+          "X",
+          0
+        ]
+      ]
+    }
+  ]
+}
