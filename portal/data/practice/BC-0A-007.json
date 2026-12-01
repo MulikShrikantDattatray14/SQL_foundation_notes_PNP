@@ -1,0 +1,66 @@
+{
+  "id": "BC-0A-007",
+  "version": 1,
+  "provenance": "Independent synthetic SQLite adaptation; archived source blob 21e281a09d308a7de43afe8c1d601bd090420b7c. Relevant columns only; full Chinook database and original question image not independently verified. Fixtures avoid unspecified sorting ties.",
+  "task": "Return Name, Milliseconds and Seconds (Milliseconds / 1000.0) for the five longest tracks, descending by Milliseconds.",
+  "schema": "Track(TrackId INTEGER PRIMARY KEY,Name TEXT,Milliseconds INTEGER)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "Name",
+    "Milliseconds",
+    "Seconds"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,Name TEXT,Milliseconds INTEGER); INSERT INTO Track VALUES (1,'A',101001),(2,'B',800500),(3,'C',200000),(4,'D',500125),(5,'E',300000),(6,'F',400000),(7,'G',90000);",
+      "expected": [
+        [
+          "B",
+          800500,
+          800.5
+        ],
+        [
+          "D",
+          500125,
+          500.125
+        ],
+        [
+          "F",
+          400000,
+          400
+        ],
+        [
+          "E",
+          300000,
+          300
+        ],
+        [
+          "C",
+          200000,
+          200
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,Name TEXT,Milliseconds INTEGER); INSERT INTO Track VALUES (1,'H',1001),(2,'I',2002);",
+      "expected": [
+        [
+          "I",
+          2002,
+          2.002
+        ],
+        [
+          "H",
+          1001,
+          1.001
+        ]
+      ]
+    }
+  ],
+  "hint": "Use real division and sort before limiting.",
+  "solution": "SELECT Name,Milliseconds,Milliseconds/1000.0 AS Seconds FROM Track ORDER BY Milliseconds DESC LIMIT 5;",
+  "solutionProvenance": "Adapted reference query consistent with archived answer; provider authenticity not independently verified."
+}
