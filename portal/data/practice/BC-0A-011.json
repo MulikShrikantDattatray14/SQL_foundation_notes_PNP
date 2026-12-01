@@ -1,0 +1,46 @@
+{
+  "id": "BC-0A-011",
+  "task": "Return customer_name and support_rep_name, each formed by joining first and last names with a single space. One row per customer, sorted by customer_name ascending. Every customer has a valid assigned representative.",
+  "schema": "Employee(EmployeeId INTEGER PRIMARY KEY,FirstName TEXT NOT NULL,LastName TEXT NOT NULL); Customer(CustomerId INTEGER PRIMARY KEY,FirstName TEXT NOT NULL,LastName TEXT NOT NULL,SupportRepId INTEGER NOT NULL REFERENCES Employee(EmployeeId))",
+  "columns": [
+    "customer_name",
+    "support_rep_name"
+  ],
+  "solution": "SELECT c.FirstName || ' ' || c.LastName AS customer_name,e.FirstName || ' ' || e.LastName AS support_rep_name FROM Customer c JOIN Employee e ON c.SupportRepId=e.EmployeeId ORDER BY customer_name;",
+  "hint": "Join SupportRepId to EmployeeId, then concatenate each name with a space.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 91deb496495d7067269f76fbe58642bc0364582f. Valid assignments and non-NULL names assumed; original 59-row Chinook result not tested. Fixtures avoid unspecified name-order ties.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Shared support representative",
+      "setup": "CREATE TABLE Employee(EmployeeId INTEGER PRIMARY KEY,FirstName TEXT NOT NULL,LastName TEXT NOT NULL); CREATE TABLE Customer(CustomerId INTEGER PRIMARY KEY,FirstName TEXT NOT NULL,LastName TEXT NOT NULL,SupportRepId INTEGER NOT NULL REFERENCES Employee(EmployeeId)); INSERT INTO Employee VALUES (7,'Ria','Sen'),(2,'Dev','Rao'),(9,'Unused','Rep'); INSERT INTO Customer VALUES (1,'Zara','Lee',7),(2,'Asha','Das',7),(3,'Ben','Shah',2);",
+      "expected": [
+        [
+          "Asha Das",
+          "Ria Sen"
+        ],
+        [
+          "Ben Shah",
+          "Dev Rao"
+        ],
+        [
+          "Zara Lee",
+          "Ria Sen"
+        ]
+      ]
+    },
+    {
+      "name": "Relationship key differs from customer ID",
+      "setup": "CREATE TABLE Employee(EmployeeId INTEGER PRIMARY KEY,FirstName TEXT NOT NULL,LastName TEXT NOT NULL); CREATE TABLE Customer(CustomerId INTEGER PRIMARY KEY,FirstName TEXT NOT NULL,LastName TEXT NOT NULL,SupportRepId INTEGER NOT NULL REFERENCES Employee(EmployeeId)); INSERT INTO Employee VALUES (1,'Wrong','Rep'),(8,'Correct','Rep'); INSERT INTO Customer VALUES (1,'Ira','Patil',8);",
+      "expected": [
+        [
+          "Ira Patil",
+          "Correct Rep"
+        ]
+      ]
+    }
+  ]
+}
