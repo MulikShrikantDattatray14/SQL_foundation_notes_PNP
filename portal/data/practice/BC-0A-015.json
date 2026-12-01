@@ -1,0 +1,45 @@
+{
+  "id": "BC-0A-015",
+  "task": "Return one row per order with OrderID, CustomerName (CompanyName) and EmployeeName (first and last name separated by one space). Sort by OrderID ascending.",
+  "schema": "Customers(CustomerID TEXT PRIMARY KEY,CompanyName TEXT); Employees(EmployeeID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT); Orders(OrderID INTEGER PRIMARY KEY,CustomerID TEXT NOT NULL REFERENCES Customers(CustomerID),EmployeeID INTEGER NOT NULL REFERENCES Employees(EmployeeID))",
+  "columns": [
+    "OrderID",
+    "CustomerName",
+    "EmployeeName"
+  ],
+  "solution": "SELECT o.OrderID,c.CompanyName AS CustomerName,e.FirstName || ' ' || e.LastName AS EmployeeName FROM Orders o JOIN Customers c ON o.CustomerID=c.CustomerID JOIN Employees e ON o.EmployeeID=e.EmployeeID ORDER BY o.OrderID;",
+  "hint": "Start at order grain and attach both dimensions using their respective keys.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob df09e79d5850e76e1c8774d71e355ce797fec748. Fixtures assume valid non-NULL foreign keys, consistent with the archived inner joins. Full Northwind 16282-row result not tested.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated customer and employee",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY,CompanyName TEXT); CREATE TABLE Employees(EmployeeID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID TEXT NOT NULL REFERENCES Customers(CustomerID),EmployeeID INTEGER NOT NULL REFERENCES Employees(EmployeeID)); INSERT INTO Customers VALUES ('C1','Cedar Co'),('C2','Maple Co'),('C3','Unused Co'); INSERT INTO Employees VALUES (1,'Ria','Sen'),(2,'Dev','Rao'); INSERT INTO Orders VALUES (30,'C1',2),(10,'C2',1),(20,'C1',1);",
+      "expected": [
+        [
+          10,
+          "Maple Co",
+          "Ria Sen"
+        ],
+        [
+          20,
+          "Cedar Co",
+          "Ria Sen"
+        ],
+        [
+          30,
+          "Cedar Co",
+          "Dev Rao"
+        ]
+      ]
+    },
+    {
+      "name": "No orders",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY,CompanyName TEXT); CREATE TABLE Employees(EmployeeID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID TEXT NOT NULL REFERENCES Customers(CustomerID),EmployeeID INTEGER NOT NULL REFERENCES Employees(EmployeeID)); INSERT INTO Customers VALUES ('C1','Cedar Co'); INSERT INTO Employees VALUES (1,'Ria','Sen');",
+      "expected": []
+    }
+  ]
+}
