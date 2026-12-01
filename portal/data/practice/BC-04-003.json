@@ -1,0 +1,51 @@
+{
+  "id": "BC-04-003",
+  "task": "Return day, emp_id and total_time (minutes) for each employee and day. Sum out_time minus in_time over that employee's non-overlapping visits. Sort by emp_id then day ascending.",
+  "schema": "Employees(emp_id INTEGER NOT NULL,event_day TEXT NOT NULL,in_time INTEGER NOT NULL,out_time INTEGER NOT NULL,PRIMARY KEY(emp_id,event_day,in_time))",
+  "columns": [
+    "day",
+    "emp_id",
+    "total_time"
+  ],
+  "ordered": true,
+  "solution": "SELECT event_day AS day,emp_id,SUM(out_time-in_time) AS total_time FROM Employees GROUP BY emp_id,event_day ORDER BY emp_id,day;",
+  "hint": "Calculate each visit duration before summing by employee and day.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 38146e67620ba1a0088fb829b3c80816cf333cb9. Preserves archived requirements.",
+  "solutionProvenance": "Adapted reference query; no official answer supplied in archive.",
+  "fixtures": [
+    {
+      "name": "Multiple visits and employees",
+      "setup": "CREATE TABLE Employees(emp_id INTEGER NOT NULL,event_day TEXT NOT NULL,in_time INTEGER NOT NULL,out_time INTEGER NOT NULL,PRIMARY KEY(emp_id,event_day,in_time)); INSERT INTO Employees VALUES (2,'2026-01-01',1,11),(1,'2026-01-02',5,35),(1,'2026-01-01',1,61),(1,'2026-01-01',121,151);",
+      "expected": [
+        [
+          "2026-01-01",
+          1,
+          90
+        ],
+        [
+          "2026-01-02",
+          1,
+          30
+        ],
+        [
+          "2026-01-01",
+          2,
+          10
+        ]
+      ]
+    },
+    {
+      "name": "Minute boundaries",
+      "setup": "CREATE TABLE Employees(emp_id INTEGER NOT NULL,event_day TEXT NOT NULL,in_time INTEGER NOT NULL,out_time INTEGER NOT NULL,PRIMARY KEY(emp_id,event_day,in_time)); INSERT INTO Employees VALUES (3,'2026-01-01',1,2),(3,'2026-01-01',1439,1440);",
+      "expected": [
+        [
+          "2026-01-01",
+          3,
+          2
+        ]
+      ]
+    }
+  ]
+}
