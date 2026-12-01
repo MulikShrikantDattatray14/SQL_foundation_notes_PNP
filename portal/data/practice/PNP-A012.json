@@ -1,0 +1,37 @@
+{
+  "id": "PNP-A012",
+  "task": "Return manager_id and direct_reports for existing managers with at least three direct reports. Count only immediate reports; any order.",
+  "schema": "employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,dept_id INTEGER,manager_id INTEGER,salary REAL,hire_date TEXT,city TEXT)",
+  "columns": [
+    "manager_id",
+    "direct_reports"
+  ],
+  "solution": "SELECT m.emp_id AS manager_id,COUNT(e.emp_id) AS direct_reports FROM employees m JOIN employees e ON e.manager_id=m.emp_id GROUP BY m.emp_id HAVING COUNT(e.emp_id)>=3;",
+  "hint": "Group direct-report relationships by manager, then filter the count using HAVING.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 0ae54085049ef49de5aeb1e6f5e8614e2f9e50c0. Projection follows archived learner answer; archived MySQL answer includes manager name.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Threshold and indirect reports",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,dept_id INTEGER,manager_id INTEGER,salary REAL,hire_date TEXT,city TEXT); INSERT INTO employees(emp_id,emp_name,manager_id) VALUES (1,'A',NULL),(2,'B',1),(3,'C',1),(4,'D',1),(5,'E',2),(6,'F',2),(7,'G',3),(8,'H',3),(9,'I',3),(10,'J',3);",
+      "expected": [
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "No valid qualifying manager",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,dept_id INTEGER,manager_id INTEGER,salary REAL,hire_date TEXT,city TEXT); INSERT INTO employees(emp_id,emp_name,manager_id) VALUES (1,'A',NULL),(2,'B',1),(3,'C',1),(4,'D',99),(5,'E',99),(6,'F',99);",
+      "expected": []
+    }
+  ]
+}
