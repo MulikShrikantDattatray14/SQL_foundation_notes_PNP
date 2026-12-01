@@ -1,0 +1,46 @@
+{
+  "id": "PNP-A004",
+  "task": "Return cust_id and cust_name for customers who have never placed an order. Any order; every customer identity is considered separately.",
+  "schema": "customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT,city TEXT,segment TEXT,signup_date TEXT); orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "cust_id",
+    "cust_name"
+  ],
+  "ordered": false,
+  "solution": "SELECT c.cust_id,c.cust_name FROM customers c LEFT JOIN orders o ON o.cust_id=c.cust_id WHERE o.order_id IS NULL;",
+  "hint": "Use an anti-join or a NULL-safe NOT IN / NOT EXISTS approach.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob eb5d2da2b0ba565a913599ca5137d9cb33599693. Preserves the separate PNP source exercise despite shared anti-join concept with BC-01-013. Uses the advanced-volume schema and projection. Synthetic data.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated and NULL order references",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT,city TEXT,segment TEXT,signup_date TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO customers(cust_id,cust_name) VALUES (1,'Ari'),(2,'Mina'),(3,'Mina'),(4,'Dev'); INSERT INTO orders(order_id,cust_id) VALUES (10,1),(11,1),(12,4),(13,NULL);",
+      "expected": [
+        [
+          2,
+          "Mina"
+        ],
+        [
+          3,
+          "Mina"
+        ]
+      ]
+    },
+    {
+      "name": "No orders",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT,city TEXT,segment TEXT,signup_date TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO customers(cust_id,cust_name) VALUES (5,'Ira'),(7,'Lee');",
+      "expected": [
+        [
+          5,
+          "Ira"
+        ],
+        [
+          7,
+          "Lee"
+        ]
+      ]
+    }
+  ]
+}
