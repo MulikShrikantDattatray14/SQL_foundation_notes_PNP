@@ -1,0 +1,44 @@
+{
+  "id": "BC-04-004",
+  "task": "Return immediate_percentage, the percentage of customers whose first order has preferred delivery date equal to order date, rounded to two decimals. Each customer has exactly one earliest order. Return SQL NULL for no customers.",
+  "schema": "Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL)",
+  "columns": [
+    "immediate_percentage"
+  ],
+  "ordered": false,
+  "solution": "WITH firsts AS (SELECT customer_id,MIN(order_date) AS first_date FROM Delivery GROUP BY customer_id) SELECT ROUND(100.0*COUNT(CASE WHEN d.order_date=d.customer_pref_delivery_date THEN 1 END)/NULLIF(COUNT(*),0),2) AS immediate_percentage FROM Delivery d JOIN firsts f ON f.customer_id=d.customer_id AND f.first_date=d.order_date;",
+  "hint": "Find first orders before checking immediate delivery; later immediate orders must not qualify.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 69946e42d6a3704e34e874c1324f26079d146478. Empty-table behavior explicitly specified.",
+  "solutionProvenance": "Adapted reference based on archived learner logic; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Later immediate orders and fractional result",
+      "setup": "CREATE TABLE Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL); INSERT INTO Delivery VALUES (1,1,'2026-01-01','2026-01-02'),(2,1,'2026-01-03','2026-01-03'),(3,2,'2026-01-01','2026-01-01'),(4,3,'2026-01-02','2026-01-03');",
+      "expected": [
+        [
+          33.33
+        ]
+      ]
+    },
+    {
+      "name": "All first orders immediate",
+      "setup": "CREATE TABLE Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL); INSERT INTO Delivery VALUES (1,1,'2026-01-01','2026-01-01'),(2,1,'2026-01-02','2026-01-03');",
+      "expected": [
+        [
+          100
+        ]
+      ]
+    },
+    {
+      "name": "Empty deliveries",
+      "setup": "CREATE TABLE Delivery(delivery_id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL,order_date TEXT NOT NULL,customer_pref_delivery_date TEXT NOT NULL); ",
+      "expected": [
+        [
+          null
+        ]
+      ]
+    }
+  ]
+}
