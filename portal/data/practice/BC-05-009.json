@@ -1,0 +1,50 @@
+{
+  "id": "BC-05-009",
+  "task": "Return person1, person2, call_count and total_duration for each unordered pair of distinct people, with person1 smaller than person2. Count duplicate calls and combine both directions. IDs and durations are non-NULL; any row order.",
+  "schema": "Calls(from_id INTEGER NOT NULL,to_id INTEGER NOT NULL,duration INTEGER NOT NULL,CHECK(from_id<>to_id))",
+  "columns": [
+    "person1",
+    "person2",
+    "call_count",
+    "total_duration"
+  ],
+  "ordered": false,
+  "solution": "SELECT MIN(from_id,to_id) AS person1,MAX(from_id,to_id) AS person2,COUNT(*) AS call_count,SUM(duration) AS total_duration FROM Calls GROUP BY MIN(from_id,to_id),MAX(from_id,to_id);",
+  "hint": "Normalize each pair using scalar MIN and MAX before grouping; do not discard duplicate rows.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 8dda1a83b87f6bbaf640f6ba809902af59467f48. Non-NULL inputs and unrestricted row ordering explicitly assumed.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Both directions and duplicate calls",
+      "setup": "CREATE TABLE Calls(from_id INTEGER NOT NULL,to_id INTEGER NOT NULL,duration INTEGER NOT NULL,CHECK(from_id<>to_id)); INSERT INTO Calls VALUES (5,2,10),(2,5,20),(5,2,10),(3,2,4);",
+      "expected": [
+        [
+          2,
+          5,
+          3,
+          40
+        ],
+        [
+          2,
+          3,
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Zero duration and numeric identity",
+      "setup": "CREATE TABLE Calls(from_id INTEGER NOT NULL,to_id INTEGER NOT NULL,duration INTEGER NOT NULL,CHECK(from_id<>to_id)); INSERT INTO Calls VALUES (10,2,0),(2,10,5);",
+      "expected": [
+        [
+          2,
+          10,
+          2,
+          5
+        ]
+      ]
+    }
+  ]
+}
