@@ -1,0 +1,34 @@
+{
+  "id": "BC-03-002",
+  "task": "Return class for every class with at least five enrolled students. Any order.",
+  "schema": "Courses(student TEXT NOT NULL,class TEXT NOT NULL,PRIMARY KEY(student,class))",
+  "columns": [
+    "class"
+  ],
+  "ordered": false,
+  "solution": "SELECT class FROM Courses GROUP BY class HAVING COUNT(*)>=5;",
+  "hint": "Filter grouped enrollment counts using HAVING.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 328cb856f0331d6dbc04cb3767edec1b92f9257e. Preserves archived task and learner logic.",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Four, five and six students",
+      "setup": "CREATE TABLE Courses(student TEXT NOT NULL,class TEXT NOT NULL,PRIMARY KEY(student,class)); INSERT INTO Courses VALUES ('s1','math'),('s2','math'),('s3','math'),('s4','math'),('s5','math'),('s1','art'),('s2','art'),('s3','art'),('s4','art'),('s1','science'),('s2','science'),('s3','science'),('s4','science'),('s5','science'),('s6','science');",
+      "expected": [
+        [
+          "math"
+        ],
+        [
+          "science"
+        ]
+      ]
+    },
+    {
+      "name": "No qualifying class",
+      "setup": "CREATE TABLE Courses(student TEXT NOT NULL,class TEXT NOT NULL,PRIMARY KEY(student,class)); INSERT INTO Courses VALUES ('a','math'),('b','math'),('a','art');",
+      "expected": []
+    }
+  ]
+}
