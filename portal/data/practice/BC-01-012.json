@@ -1,0 +1,38 @@
+{
+  "id": "BC-01-012",
+  "task": "Return tweet_id for tweets with content longer than 15 characters. Count spaces and punctuation; NULL content does not qualify. Any order.",
+  "schema": "Tweets(tweet_id INTEGER PRIMARY KEY,content TEXT)",
+  "columns": [
+    "tweet_id"
+  ],
+  "ordered": false,
+  "solution": "SELECT tweet_id FROM Tweets WHERE LENGTH(content)>15;",
+  "hint": "Use character length and a strict greater-than comparison.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 6d646e35bfd2269838646fbc9951e35cb168e6ac. SQLite LENGTH counts Unicode code points; embedded NUL characters excluded.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Exact boundary and trailing spaces",
+      "setup": "CREATE TABLE Tweets(tweet_id INTEGER PRIMARY KEY,content TEXT); INSERT INTO Tweets VALUES (1,'123456789012345'),(2,'123456789012345!'),(3,'123456789012345 '),(4,''),(5,NULL);",
+      "expected": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Characters rather than bytes",
+      "setup": "CREATE TABLE Tweets(tweet_id INTEGER PRIMARY KEY,content TEXT); INSERT INTO Tweets VALUES (1,'ééééééééééééééé'),(2,'éééééééééééééééé');",
+      "expected": [
+        [
+          2
+        ]
+      ]
+    }
+  ]
+}
