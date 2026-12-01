@@ -1,0 +1,62 @@
+{
+  "id": "BC-03-004",
+  "task": "Return product_id, first_year, quantity and price for every sale in each product's earliest selling year. Preserve repeated projected rows. Sort by product_id, then quantity and price ascending to resolve otherwise unspecified ties.",
+  "schema": "Sales(sale_id INTEGER NOT NULL,product_id INTEGER NOT NULL,year INTEGER NOT NULL,quantity INTEGER,price INTEGER,PRIMARY KEY(sale_id,year))",
+  "columns": [
+    "product_id",
+    "first_year",
+    "quantity",
+    "price"
+  ],
+  "ordered": true,
+  "solution": "SELECT s.product_id,s.year AS first_year,s.quantity,s.price FROM Sales s JOIN (SELECT product_id,MIN(year) AS first_year FROM Sales GROUP BY product_id) f ON s.product_id=f.product_id AND s.year=f.first_year ORDER BY s.product_id,s.quantity,s.price;",
+  "hint": "Find the minimum year per product, then join back on both product and year to recover every sale.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob c79d2c14b8ebcd9a6824e5bca78f3980097ba410. Added quantity and price tie-breakers for deterministic grading.",
+  "solutionProvenance": "Adapted reference based on archived learner logic; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Multiple first-year rows and shared years",
+      "setup": "CREATE TABLE Sales(sale_id INTEGER NOT NULL,product_id INTEGER NOT NULL,year INTEGER NOT NULL,quantity INTEGER,price INTEGER,PRIMARY KEY(sale_id,year)); INSERT INTO Sales VALUES (1,1,2021,9,20),(2,1,2020,2,10),(3,1,2020,3,11),(4,2,2021,5,8),(5,2,2022,1,9);",
+      "expected": [
+        [
+          1,
+          2020,
+          2,
+          10
+        ],
+        [
+          1,
+          2020,
+          3,
+          11
+        ],
+        [
+          2,
+          2021,
+          5,
+          8
+        ]
+      ]
+    },
+    {
+      "name": "Identical projected rows",
+      "setup": "CREATE TABLE Sales(sale_id INTEGER NOT NULL,product_id INTEGER NOT NULL,year INTEGER NOT NULL,quantity INTEGER,price INTEGER,PRIMARY KEY(sale_id,year)); INSERT INTO Sales VALUES (1,1,2020,2,10),(2,1,2020,2,10);",
+      "expected": [
+        [
+          1,
+          2020,
+          2,
+          10
+        ],
+        [
+          1,
+          2020,
+          2,
+          10
+        ]
+      ]
+    }
+  ]
+}
