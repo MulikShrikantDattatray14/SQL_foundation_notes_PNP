@@ -1,0 +1,46 @@
+{
+  "id": "BC-08-005",
+  "task": "Return user_id, name and mail for addresses with exact suffix @bosscoderacademy.com. The nonempty local part begins with an ASCII letter and contains only ASCII letters, digits, underscore, period or dash. Match the domain case-sensitively. Any order.",
+  "schema": "Users(user_id INTEGER PRIMARY KEY,name TEXT,mail TEXT)",
+  "columns": [
+    "user_id",
+    "name",
+    "mail"
+  ],
+  "ordered": false,
+  "solution": "WITH a AS (SELECT *,substr(mail,1,length(mail)-length('@bosscoderacademy.com')) AS prefix FROM Users WHERE substr(mail,-length('@bosscoderacademy.com'))='@bosscoderacademy.com') SELECT user_id,name,mail FROM a WHERE prefix GLOB '[A-Za-z]*' AND prefix NOT GLOB '*[^A-Za-z0-9_.-]*';",
+  "hint": "Validate the exact suffix separately, then check the first character and reject any forbidden prefix character. SQLite GLOB is not regex.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 0100969d533b023b49f2d2e690410e1b21c870b2. Source conflict explicitly resolved for this adaptation in favor of written bosscoderacademy.com rule, not inconsistent leetcode.com reference/sample omission. Numeric suffixes in local parts are valid. Case-sensitive domain and ASCII letters assumed.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Valid digits and punctuation versus invalid characters",
+      "setup": "CREATE TABLE Users(user_id INTEGER PRIMARY KEY,name TEXT,mail TEXT); INSERT INTO Users VALUES (1,'A','a69@bosscoderacademy.com'),(2,'B','B._-@bosscoderacademy.com'),(3,'C','1a@bosscoderacademy.com'),(4,'D','a#b@bosscoderacademy.com'),(5,'E','a@leetcode.com'),(6,'F','a@bosscoderacademy.com.extra');",
+      "expected": [
+        [
+          1,
+          "A",
+          "a69@bosscoderacademy.com"
+        ],
+        [
+          2,
+          "B",
+          "B._-@bosscoderacademy.com"
+        ]
+      ]
+    },
+    {
+      "name": "Exact suffix and empty prefix",
+      "setup": "CREATE TABLE Users(user_id INTEGER PRIMARY KEY,name TEXT,mail TEXT); INSERT INTO Users VALUES (1,'A','@bosscoderacademy.com'),(2,'B','a@b@bosscoderacademy.com'),(3,'C','a@BOSSCODERACADEMY.COM'),(4,'D','z@bosscoderacademy.com'),(5,'E',NULL);",
+      "expected": [
+        [
+          4,
+          "D",
+          "z@bosscoderacademy.com"
+        ]
+      ]
+    }
+  ]
+}
