@@ -1,0 +1,42 @@
+{
+  "id": "BC-0A-023",
+  "task": "Return CustomerType and Customers for each observed customer classification. Company NULL means Individual; any non-NULL Company means Business. Sort CustomerType ascending.",
+  "schema": "Customer(CustomerId INTEGER PRIMARY KEY,Company TEXT)",
+  "columns": [
+    "CustomerType",
+    "Customers"
+  ],
+  "solution": "SELECT CASE WHEN Company IS NULL THEN 'Individual' ELSE 'Business' END AS CustomerType,COUNT(*) AS Customers FROM Customer GROUP BY CustomerType ORDER BY CustomerType;",
+  "hint": "Classify with IS NULL, then count rows, not company values.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 56b0073a7aeb4a327aaadcb41136941be599a698. Original full database and question image not verified. Empty company strings are non-NULL; absent classifications do not produce a zero row, consistent with archived query.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated companies and missing companies",
+      "setup": "CREATE TABLE Customer(CustomerId INTEGER PRIMARY KEY,Company TEXT); INSERT INTO Customer VALUES (1,NULL),(2,'Acme'),(3,NULL),(4,'Acme'),(5,'');",
+      "expected": [
+        [
+          "Business",
+          3
+        ],
+        [
+          "Individual",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Only individuals",
+      "setup": "CREATE TABLE Customer(CustomerId INTEGER PRIMARY KEY,Company TEXT); INSERT INTO Customer VALUES (1,NULL),(2,NULL);",
+      "expected": [
+        [
+          "Individual",
+          2
+        ]
+      ]
+    }
+  ]
+}
