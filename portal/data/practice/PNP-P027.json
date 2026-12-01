@@ -1,0 +1,47 @@
+{
+  "id": "PNP-P027",
+  "task": "Return state, customers (distinct non-NULL ordering CustomerID values), orders, order_value and avg_order_value for groups with at least ten orders. Map missing state or unmatched customer to Unknown. Average only non-NULL order totals. Sort average descending, NULLs last, then state ascending; do not round intermediate calculations.",
+  "schema": "Customers(CustomerID INTEGER PRIMARY KEY,State TEXT); Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,Total_Order_Amount REAL)",
+  "columns": [
+    "state",
+    "customers",
+    "orders",
+    "order_value",
+    "avg_order_value"
+  ],
+  "ordered": true,
+  "solution": "SELECT COALESCE(c.State,'Unknown') AS state,COUNT(DISTINCT o.CustomerID) AS customers,COUNT(*) AS orders,SUM(o.Total_Order_Amount) AS order_value,AVG(o.Total_Order_Amount) AS avg_order_value FROM Orders o LEFT JOIN Customers c ON c.CustomerID=o.CustomerID GROUP BY COALESCE(c.State,'Unknown') HAVING COUNT(*)>=10 ORDER BY avg_order_value DESC NULLS LAST,state;",
+  "hint": "Count all orders for the threshold but use AVG(amount) for the non-NULL denominator.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 2b9a2a20334e9d24401c8720dc1b0ecbe723e985. Relevant columns only; original dataset not tested. Archived learner and official answers pending. Adaptation counts distinct non-NULL order-side customer IDs including unmatched IDs, maps NULL states only, and adds a deterministic secondary sort. Numeric output is unrounded.",
+  "solutionProvenance": "Independently adapted reference; not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Ten-order threshold and NULL denominator",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,State TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,Total_Order_Amount REAL); INSERT INTO Customers VALUES (1,'West'),(2,'West'),(3,'East'); INSERT INTO Orders VALUES (1,1,90),(2,1,90),(3,1,90),(4,1,90),(5,1,90),(6,2,90),(7,2,90),(8,2,90),(9,2,90),(10,2,NULL),(11,3,500),(12,3,500),(13,3,500),(14,3,500),(15,3,500),(16,3,500),(17,3,500),(18,3,500),(19,3,500);",
+      "expected": [
+        [
+          "West",
+          2,
+          10,
+          810,
+          90
+        ]
+      ]
+    },
+    {
+      "name": "Unknown state and unmatched customer",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,State TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,Total_Order_Amount REAL); INSERT INTO Customers VALUES (1,NULL); INSERT INTO Orders VALUES (1,1,40),(2,1,40),(3,1,40),(4,1,40),(5,99,40),(6,99,40),(7,99,40),(8,99,40),(9,NULL,40),(10,NULL,40);",
+      "expected": [
+        [
+          "Unknown",
+          2,
+          10,
+          400,
+          40
+        ]
+      ]
+    }
+  ]
+}
