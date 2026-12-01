@@ -1,0 +1,37 @@
+{
+  "id": "BC-0A-009",
+  "version": 1,
+  "provenance": "Independent synthetic SQLite adaptation; archived source blob e7b3d7c33fe11fadf6b966aa1106d1480c2a7796. Relevant columns only; full Chinook database and original question image not independently verified. Fixtures avoid unspecified sorting ties.",
+  "task": "Return GenreId and Name for exactly Rock or Jazz, ordered by Name ascending.",
+  "schema": "Genre(GenreId INTEGER PRIMARY KEY,Name TEXT)",
+  "starter": "-- Write your SELECT query here\n",
+  "ordered": true,
+  "columns": [
+    "GenreId",
+    "Name"
+  ],
+  "fixtures": [
+    {
+      "name": "Sample",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT); INSERT INTO Genre VALUES (10,'Rock'),(2,'Jazz'),(3,'Jazz Fusion'),(4,'Hard Rock');",
+      "expected": [
+        [
+          2,
+          "Jazz"
+        ],
+        [
+          10,
+          "Rock"
+        ]
+      ]
+    },
+    {
+      "name": "Boundary cases",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT); INSERT INTO Genre VALUES (1,'Pop'),(2,'rock'),(3,NULL);",
+      "expected": []
+    }
+  ],
+  "hint": "Use IN or OR; exclude related but different names.",
+  "solution": "SELECT GenreId,Name FROM Genre WHERE Name IN ('Rock','Jazz') ORDER BY Name;",
+  "solutionProvenance": "Adapted reference query consistent with archived answer; provider authenticity not independently verified."
+}
