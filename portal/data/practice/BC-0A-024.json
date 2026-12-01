@@ -1,0 +1,61 @@
+{
+  "id": "BC-0A-024",
+  "task": "Return PlaylistId, PlaylistName and TrackCount for every playlist, including empty playlists with zero tracks. Sort count descending then PlaylistId ascending.",
+  "schema": "Playlist(PlaylistId INTEGER PRIMARY KEY,Name TEXT); PlaylistTrack(PlaylistId INTEGER NOT NULL,TrackId INTEGER NOT NULL,PRIMARY KEY(PlaylistId,TrackId))",
+  "columns": [
+    "PlaylistId",
+    "PlaylistName",
+    "TrackCount"
+  ],
+  "solution": "SELECT p.PlaylistId,p.Name AS PlaylistName,COUNT(t.TrackId) AS TrackCount FROM Playlist p LEFT JOIN PlaylistTrack t ON t.PlaylistId=p.PlaylistId GROUP BY p.PlaylistId,p.Name ORDER BY TrackCount DESC,p.PlaylistId;",
+  "hint": "Preserve playlists with LEFT JOIN and count the right-hand TrackId, not COUNT(*).",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 0f9779fb11c8e673dfae9f1911f6b4b7da119cd3. Original full database and question image not verified. Playlist identity preserved even when names coincide.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Empty playlists and repeated names",
+      "setup": "CREATE TABLE Playlist(PlaylistId INTEGER PRIMARY KEY,Name TEXT); CREATE TABLE PlaylistTrack(PlaylistId INTEGER NOT NULL,TrackId INTEGER NOT NULL,PRIMARY KEY(PlaylistId,TrackId)); INSERT INTO Playlist VALUES (1,'Focus'),(2,'Quiet'),(3,'Focus'),(4,'Travel'); INSERT INTO PlaylistTrack VALUES (1,10),(1,11),(3,10),(4,10),(4,12);",
+      "expected": [
+        [
+          1,
+          "Focus",
+          2
+        ],
+        [
+          4,
+          "Travel",
+          2
+        ],
+        [
+          3,
+          "Focus",
+          1
+        ],
+        [
+          2,
+          "Quiet",
+          0
+        ]
+      ]
+    },
+    {
+      "name": "All empty",
+      "setup": "CREATE TABLE Playlist(PlaylistId INTEGER PRIMARY KEY,Name TEXT); CREATE TABLE PlaylistTrack(PlaylistId INTEGER NOT NULL,TrackId INTEGER NOT NULL,PRIMARY KEY(PlaylistId,TrackId)); INSERT INTO Playlist VALUES (5,'A'),(2,'B');",
+      "expected": [
+        [
+          2,
+          "B",
+          0
+        ],
+        [
+          5,
+          "A",
+          0
+        ]
+      ]
+    }
+  ]
+}
