@@ -1,0 +1,50 @@
+{
+  "id": "BC-01-013",
+  "task": "Return the name of each customer who has no matching order, as Customers. Any row order; preserve distinct customer identities even when names coincide.",
+  "schema": "Customers(id INTEGER PRIMARY KEY,name TEXT); Orders(id INTEGER PRIMARY KEY,customerId INTEGER REFERENCES Customers(id))",
+  "solution": "SELECT c.name AS Customers FROM Customers c WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.customerId=c.id);",
+  "columns": [
+    "Customers"
+  ],
+  "hint": "An anti-join or NOT EXISTS avoids the nullable foreign-key trap in NOT IN.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived source blob 9a6574ac1fb7dec0b1d92302f425c2a25a3e4b94. Archived learner uses NOT IN; adaptation includes nullable order references as permitted by the stated schema and uses NOT EXISTS.",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated orders and missing match",
+      "setup": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE Orders(id INTEGER PRIMARY KEY,customerId INTEGER REFERENCES Customers(id)); INSERT INTO Customers VALUES (1,'Nia'),(2,'Ravi'),(3,'Mira'),(4,'Ravi'); INSERT INTO Orders VALUES (10,1),(11,1),(12,3);",
+      "expected": [
+        [
+          "Ravi"
+        ],
+        [
+          "Ravi"
+        ]
+      ]
+    },
+    {
+      "name": "Nullable reference",
+      "setup": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE Orders(id INTEGER PRIMARY KEY,customerId INTEGER REFERENCES Customers(id)); INSERT INTO Customers VALUES (1,'Ira'),(2,'Omar'); INSERT INTO Orders VALUES (10,1),(11,NULL);",
+      "expected": [
+        [
+          "Omar"
+        ]
+      ]
+    },
+    {
+      "name": "No orders",
+      "setup": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE Orders(id INTEGER PRIMARY KEY,customerId INTEGER REFERENCES Customers(id)); INSERT INTO Customers VALUES (1,'Lee'),(2,'Uma');",
+      "expected": [
+        [
+          "Lee"
+        ],
+        [
+          "Uma"
+        ]
+      ]
+    }
+  ]
+}
