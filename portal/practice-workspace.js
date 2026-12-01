@@ -19,7 +19,7 @@ function renderTable(target,columns,rows){
  const body=create('tbody');for(const row of rows){const tr=create('tr');for(const v of row)tr.append(create('td',v===null?'NULL':typeof v==='string'?JSON.stringify(v):String(v)));body.append(tr);}table.append(body);wrap.append(table);target.append(wrap);if(!rows.length)target.append(create('p','0 rows'));
 }
 window.openPracticeWorkspace=async id=>{
- const target=el('practice-workspace');if(!["PNP-P001","BC-01-011","BC-01-001","BC-01-002","BC-01-005","BC-01-006","BC-01-007","BC-01-008","BC-01-010","BC-0A-004","BC-0A-006","BC-0A-007","BC-0A-008","BC-0A-009","BC-0A-013","PNP-P002","PNP-P008","BC-01-013","BC-02-001","BC-02-002","BC-02-003"].includes(id))return;
+ const target=el('practice-workspace');if(!["PNP-P001","BC-01-011","BC-01-001","BC-01-002","BC-01-005","BC-01-006","BC-01-007","BC-01-008","BC-01-010","BC-0A-004","BC-0A-006","BC-0A-007","BC-0A-008","BC-0A-009","BC-0A-013","PNP-P002","PNP-P008","BC-01-013","BC-02-001","BC-02-002","BC-02-003","BC-02-006","BC-02-007","BC-02-008","BC-02-011"].includes(id))return;
  try{
   const res=await fetch('portal/data/practice/'+encodeURIComponent(id)+'.json');if(!res.ok)throw Error('Fixture unavailable');
   const p=await res.json();if(p.id!==id||p.version!==1||!p.fixtures.length)throw Error('Invalid fixture');
