@@ -1,0 +1,78 @@
+{
+  "id": "BC-0A-013",
+  "task": "Find up to ten products with the highest total quantity sold across order lines. Return ProductName and TotalUnitsSold; sort total descending then name ascending. Group by product identity, not merely name.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY, ProductName TEXT); \"Order Details\"(OrderID INTEGER, ProductID INTEGER, Quantity INTEGER)",
+  "columns": [
+    "ProductName",
+    "TotalUnitsSold"
+  ],
+  "solution": "SELECT p.ProductName,SUM(d.Quantity) AS TotalUnitsSold FROM Products p JOIN \"Order Details\" d ON p.ProductID=d.ProductID GROUP BY p.ProductID,p.ProductName ORDER BY TotalUnitsSold DESC,p.ProductName ASC LIMIT 10;",
+  "hint": "Join on ProductID, aggregate Quantity per product, sort before limiting.",
+  "fixtures": [
+    {
+      "name": "Top ten and cutoff tie",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,ProductName TEXT); CREATE TABLE \"Order Details\"(OrderID INTEGER,ProductID INTEGER,Quantity INTEGER); INSERT INTO Products VALUES (1,'Aster'),(2,'Birch'),(3,'Cedar'),(4,'Dahlia'),(5,'Elm'),(6,'Fir'),(7,'Grove'),(8,'Hazel'),(9,'Iris'),(10,'Juniper'),(11,'Kelp'),(12,'Unsold'); INSERT INTO \"Order Details\" VALUES (1,1,40),(2,1,60),(3,2,90),(4,3,80),(5,4,70),(6,5,60),(7,6,50),(8,7,40),(9,8,30),(10,9,20),(11,10,10),(12,11,10);",
+      "expected": [
+        [
+          "Aster",
+          100
+        ],
+        [
+          "Birch",
+          90
+        ],
+        [
+          "Cedar",
+          80
+        ],
+        [
+          "Dahlia",
+          70
+        ],
+        [
+          "Elm",
+          60
+        ],
+        [
+          "Fir",
+          50
+        ],
+        [
+          "Grove",
+          40
+        ],
+        [
+          "Hazel",
+          30
+        ],
+        [
+          "Iris",
+          20
+        ],
+        [
+          "Juniper",
+          10
+        ]
+      ]
+    },
+    {
+      "name": "Separate same-name products",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,ProductName TEXT); CREATE TABLE \"Order Details\"(OrderID INTEGER,ProductID INTEGER,Quantity INTEGER); INSERT INTO Products VALUES (1,'Leaf'),(2,'Leaf'),(3,'Unsold'); INSERT INTO \"Order Details\" VALUES (1,1,3),(2,1,4),(3,2,2);",
+      "expected": [
+        [
+          "Leaf",
+          7
+        ],
+        [
+          "Leaf",
+          2
+        ]
+      ]
+    }
+  ],
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 7b7bdf97f3cd01912b116fd9df04401e975c3b49. Relevant columns only; original full dataset not tested. Archived learner groups by ID; archived reference groups by name. Adaptation follows product identity, including same-name distinct products.",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer."
+}
