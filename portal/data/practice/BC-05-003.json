@@ -1,0 +1,45 @@
+{
+  "id": "BC-05-003",
+  "task": "Return user_id and confirmation_rate for every signup. Divide confirmed messages by all requested messages, with zero for no requests. Round to two decimals and sort user_id ascending.",
+  "schema": "Signups(user_id INTEGER PRIMARY KEY,time_stamp TEXT); Confirmations(user_id INTEGER NOT NULL,time_stamp TEXT NOT NULL,action TEXT NOT NULL CHECK(action IN ('confirmed','timeout')),PRIMARY KEY(user_id,time_stamp))",
+  "columns": [
+    "user_id",
+    "confirmation_rate"
+  ],
+  "ordered": true,
+  "solution": "SELECT s.user_id,COALESCE(ROUND(1.0*COUNT(CASE WHEN c.action='confirmed' THEN 1 END)/NULLIF(COUNT(c.user_id),0),2),0) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id=s.user_id GROUP BY s.user_id ORDER BY s.user_id;",
+  "hint": "Preserve signups without requests; count only matched confirmation rows in the denominator.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 8ccedc146de91260e81309e1045a712d04c88e46. Two-decimal rounding explicitly specified for grading.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "No requests, timeouts and mixed results",
+      "setup": "CREATE TABLE Signups(user_id INTEGER PRIMARY KEY,time_stamp TEXT); CREATE TABLE Confirmations(user_id INTEGER NOT NULL,time_stamp TEXT NOT NULL,action TEXT NOT NULL CHECK(action IN ('confirmed','timeout')),PRIMARY KEY(user_id,time_stamp)); INSERT INTO Signups VALUES (1,'2020-01-01'),(2,'2020-01-01'),(3,'2020-01-01'),(4,'2020-01-01'); INSERT INTO Confirmations VALUES (1,'2021-01-01','confirmed'),(1,'2021-01-02','timeout'),(1,'2021-01-03','timeout'),(2,'2021-01-01','timeout'),(4,'2021-01-01','confirmed');",
+      "expected": [
+        [
+          1,
+          0.33
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Empty signup population",
+      "setup": "CREATE TABLE Signups(user_id INTEGER PRIMARY KEY,time_stamp TEXT); CREATE TABLE Confirmations(user_id INTEGER NOT NULL,time_stamp TEXT NOT NULL,action TEXT NOT NULL CHECK(action IN ('confirmed','timeout')),PRIMARY KEY(user_id,time_stamp)); ",
+      "expected": []
+    }
+  ]
+}
