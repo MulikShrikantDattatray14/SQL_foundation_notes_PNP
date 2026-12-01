@@ -1,0 +1,62 @@
+{
+  "id": "BC-0A-022",
+  "task": "Return GenreName, TotalTracks, WithComposer and CoveragePct for genres with matching tracks. Count non-NULL Composer values, including empty strings, as populated. Round percentage to one decimal. Sort coverage descending then genre name ascending.",
+  "schema": "Genre(GenreId INTEGER PRIMARY KEY,Name TEXT NOT NULL UNIQUE); Track(TrackId INTEGER PRIMARY KEY,GenreId INTEGER,Composer TEXT)",
+  "columns": [
+    "GenreName",
+    "TotalTracks",
+    "WithComposer",
+    "CoveragePct"
+  ],
+  "solution": "SELECT g.Name AS GenreName,COUNT(*) AS TotalTracks,COUNT(t.Composer) AS WithComposer,ROUND(100.0*COUNT(t.Composer)/COUNT(*),1) AS CoveragePct FROM Track t JOIN Genre g ON g.GenreId=t.GenreId GROUP BY g.GenreId,g.Name ORDER BY CoveragePct DESC,GenreName;",
+  "hint": "COUNT(column) skips SQL NULL but counts empty strings. Use decimal division.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob bef0cc433a50d324c069ec0b7d678da3c0fb99c9. Original full database and question image not verified. Matched genres only, consistent with archived inner join.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Partial and complete coverage",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT NOT NULL UNIQUE); CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,GenreId INTEGER,Composer TEXT); INSERT INTO Genre VALUES (1,'Rock'),(2,'Jazz'),(3,'Pop'),(4,'Unused'); INSERT INTO Track VALUES (1,1,'A'),(2,1,NULL),(3,1,'B'),(4,2,'C'),(5,3,NULL);",
+      "expected": [
+        [
+          "Jazz",
+          1,
+          1,
+          100
+        ],
+        [
+          "Rock",
+          3,
+          2,
+          66.7
+        ],
+        [
+          "Pop",
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Blank composer and tied percentages",
+      "setup": "CREATE TABLE Genre(GenreId INTEGER PRIMARY KEY,Name TEXT NOT NULL UNIQUE); CREATE TABLE Track(TrackId INTEGER PRIMARY KEY,GenreId INTEGER,Composer TEXT); INSERT INTO Genre VALUES (1,'B'),(2,'A'); INSERT INTO Track VALUES (1,1,''),(2,2,'X');",
+      "expected": [
+        [
+          "A",
+          1,
+          1,
+          100
+        ],
+        [
+          "B",
+          1,
+          1,
+          100
+        ]
+      ]
+    }
+  ]
+}
