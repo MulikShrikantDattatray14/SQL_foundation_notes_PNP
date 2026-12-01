@@ -1,0 +1,46 @@
+{
+  "id": "PNP-A017",
+  "task": "Return category and revenue for categories with matched order lines. Revenue is the sum of qty times order-line unit_price. Include all recorded lines, without order-status filtering. Sort revenue descending then category ascending.",
+  "schema": "products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL)",
+  "columns": [
+    "category",
+    "revenue"
+  ],
+  "ordered": true,
+  "solution": "SELECT p.category,SUM(i.qty*i.unit_price) AS revenue FROM order_items i JOIN products p ON p.product_id=i.product_id GROUP BY p.category ORDER BY revenue DESC,p.category;",
+  "hint": "Use historical unit_price from the order line, not catalogue price.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 183466f25cf4a1d4d81674d70d06c9e0411ba09e. Matched categories only, all statuses, standard SUM NULL behavior and alphabetical tie-breaker are explicit adaptation assumptions.",
+  "solutionProvenance": "Independently adapted reference; no authenticated official answer claimed.",
+  "fixtures": [
+    {
+      "name": "Historical prices and repeated products",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO products VALUES (1,'A','Audio',99),(2,'B','Home',99),(3,'C','Unused',99),(4,'D','Audio',99); INSERT INTO order_items VALUES (1,1,1,2,10),(2,2,1,1,5),(3,2,4,1,5),(4,3,2,1,40);",
+      "expected": [
+        [
+          "Home",
+          40
+        ],
+        [
+          "Audio",
+          30
+        ]
+      ]
+    },
+    {
+      "name": "Tied totals and unknown product",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,product_name TEXT,category TEXT,price REAL); CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,qty INTEGER,unit_price REAL); INSERT INTO products VALUES (1,'A','Audio',100),(2,'B','Home',200); INSERT INTO order_items VALUES (1,1,1,2,5),(2,1,2,1,10),(3,1,99,100,100);",
+      "expected": [
+        [
+          "Audio",
+          10
+        ],
+        [
+          "Home",
+          10
+        ]
+      ]
+    }
+  ]
+}
