@@ -1,0 +1,66 @@
+{
+  "id": "PNP-P025",
+  "task": "Return signup_year and signup_quarter as integers and new_customers as the count of accounts. Group by year and quarter of DateEntered; missing dates form a single NULL year and quarter group listed last. Sort by year then quarter.",
+  "schema": "Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT)",
+  "columns": [
+    "signup_year",
+    "signup_quarter",
+    "new_customers"
+  ],
+  "solution": "SELECT CAST(strftime('%Y',DateEntered) AS INTEGER) AS signup_year,(CAST(strftime('%m',DateEntered) AS INTEGER)-1)/3+1 AS signup_quarter,COUNT(*) AS new_customers FROM Customers GROUP BY signup_year,signup_quarter ORDER BY signup_year IS NULL,signup_year,signup_quarter;",
+  "hint": "Convert the month to an integer and use integer division to compute quarter; explicitly put NULL years last.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 83aa4cc8662789b80f95fc9b64531d226a95ec80. Original dataset not executed. Valid ISO dates or NULL assumed.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Quarter and year boundaries",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); INSERT INTO Customers(CustomerID,DateEntered) VALUES (1,'2024-12-31'),(2,'2025-01-01'),(3,'2025-03-31'),(4,'2025-04-01'),(5,'2025-07-01'),(6,'2025-10-01'),(7,NULL),(8,NULL);",
+      "expected": [
+        [
+          2024,
+          4,
+          1
+        ],
+        [
+          2025,
+          1,
+          2
+        ],
+        [
+          2025,
+          2,
+          1
+        ],
+        [
+          2025,
+          3,
+          1
+        ],
+        [
+          2025,
+          4,
+          1
+        ],
+        [
+          null,
+          null,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "All dates missing",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); INSERT INTO Customers(CustomerID,DateEntered) VALUES (1,NULL),(2,NULL);",
+      "expected": [
+        [
+          null,
+          null,
+          2
+        ]
+      ]
+    }
+  ]
+}
