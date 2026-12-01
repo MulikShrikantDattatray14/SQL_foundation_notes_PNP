@@ -53,7 +53,7 @@ async function load(key){
  const resource=resources.find(r=>r[0]===key)||resources[0],run=++request;
  const [id,label,file]=resource;
  for(const a of tabs.children)a.setAttribute('aria-current',a.dataset.resource===id?'page':'false');
- stopContents();status.textContent='Loading '+label+'…';content.replaceChildren();toc.replaceChildren();content.dataset.resource=id;content.classList.remove('academy-pilot');
+ stopContents();status.textContent='Loading '+label+'…';content.replaceChildren();toc.replaceChildren();content.dataset.resource=id;content.classList.remove('academy-pilot');delete content.dataset.diagramsReady;
  const source=byId('source-links');source.replaceChildren(link('Open original '+label,resourcePath(file)));
  try{
   const response=await fetch(resourcePath(file));if(!response.ok)throw Error('Resource unavailable');
@@ -74,7 +74,9 @@ async function load(key){
    status.textContent=content.classList.contains('academy-pilot')?'Chapter 1 mastery pilot · original references preserved.':'Original '+label+' · content audit pending.';
    // Use native SVG labels so the strict SVG sanitizer can retain text without foreignObject.
    const diagrams=[...content.querySelectorAll('pre code.language-mermaid')];
-   const closedReferences=[...content.querySelectorAll('.academy-reference:not([open])')];closedReferences.forEach(d=>d.open=true);
+   const closedReferences=[...content.querySelectorAll('.academy-reference:not([open])')];
+   content.dataset.diagramsReady='false';
+   closedReferences.forEach(d=>{d.classList.add('academy-rendering');d.open=true;});
    if(diagrams.length){
     try{
      const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
@@ -104,7 +106,8 @@ async function load(key){
      }
     }catch{/* Keep the exact source visible if the renderer is unavailable. */}
    }
-   closedReferences.forEach(d=>d.open=false);
+   closedReferences.forEach(d=>{d.open=false;d.classList.remove('academy-rendering');});
+   content.dataset.diagramsReady='true';
   }catch{if(run!==request)return;content.replaceChildren(pre(raw));status.textContent='Formatted view unavailable. Full original text shown instead.';}
  }catch{if(run===request)status.textContent='Unable to load this resource. Use the original source link or retry.';}
 }
