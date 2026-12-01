@@ -1,0 +1,81 @@
+{
+  "id": "PNP-P036",
+  "task": "Return order_month (first day of month), upi, credit_card, debit_card, net_banking, cash_on_delivery, wallet, other_or_unknown and total_orders. Match payment types exactly to UPI, Credit Card, Debit Card, Net Banking, Cash on Delivery and Wallet; all other or missing types go to other_or_unknown. Preserve every order. Sort month descending, NULL last for undated orders.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); Payments(PaymentID INTEGER PRIMARY KEY,PaymentType TEXT,Allowed TEXT)",
+  "columns": [
+    "order_month",
+    "upi",
+    "credit_card",
+    "debit_card",
+    "net_banking",
+    "cash_on_delivery",
+    "wallet",
+    "other_or_unknown",
+    "total_orders"
+  ],
+  "solution": "SELECT date(o.OrderDate,'start of month') AS order_month,COUNT(CASE WHEN p.PaymentType='UPI' THEN 1 END) AS upi,COUNT(CASE WHEN p.PaymentType='Credit Card' THEN 1 END) AS credit_card,COUNT(CASE WHEN p.PaymentType='Debit Card' THEN 1 END) AS debit_card,COUNT(CASE WHEN p.PaymentType='Net Banking' THEN 1 END) AS net_banking,COUNT(CASE WHEN p.PaymentType='Cash on Delivery' THEN 1 END) AS cash_on_delivery,COUNT(CASE WHEN p.PaymentType='Wallet' THEN 1 END) AS wallet,COUNT(CASE WHEN p.PaymentType IS NULL OR p.PaymentType NOT IN ('UPI','Credit Card','Debit Card','Net Banking','Cash on Delivery','Wallet') THEN 1 END) AS other_or_unknown,COUNT(*) AS total_orders FROM Orders o LEFT JOIN Payments p ON p.PaymentID=o.PaymentID GROUP BY order_month ORDER BY order_month DESC NULLS LAST;",
+  "hint": "Use LEFT JOIN and conditional counts. Every order must appear in exactly one method bucket.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 6d271928f88ba21507a4a4e7238bbea750a69437. Exact payment labels, NULL month group and no Allowed filter are explicit adaptation choices.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "All six methods and catch-all",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Payments(PaymentID INTEGER PRIMARY KEY,PaymentType TEXT,Allowed TEXT); INSERT INTO Payments VALUES (1,'UPI','Y'),(2,'Credit Card','Y'),(3,'Debit Card','Y'),(4,'Net Banking','Y'),(5,'Cash on Delivery','Y'),(6,'Wallet','Y'),(7,'EMI','Y'),(8,'Pay Later','N'),(9,NULL,'Y'); INSERT INTO Orders(OrderID,OrderDate,PaymentID) VALUES (1,'2025-01-01',1),(2,'2025-01-01',2),(3,'2025-01-01',3),(4,'2025-01-01',4),(5,'2025-01-01',5),(6,'2025-01-01',6),(7,'2025-01-01',7),(8,'2025-01-01',8),(9,'2025-01-01',9),(10,'2025-02-01',1),(11,'2025-02-01',99),(12,'2025-02-01',NULL);",
+      "expected": [
+        [
+          "2025-02-01",
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          3
+        ],
+        [
+          "2025-01-01",
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          9
+        ]
+      ]
+    },
+    {
+      "name": "Undated and unrecognized methods",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Payments(PaymentID INTEGER PRIMARY KEY,PaymentType TEXT,Allowed TEXT); INSERT INTO Payments VALUES (1,'Crypto','Y'); INSERT INTO Orders(OrderID,OrderDate,PaymentID) VALUES (1,NULL,1),(2,'2026-01-01',NULL);",
+      "expected": [
+        [
+          "2026-01-01",
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ]
+      ]
+    }
+  ]
+}
