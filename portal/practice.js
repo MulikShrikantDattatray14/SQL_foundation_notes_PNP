@@ -34,7 +34,7 @@ async function init(){
  for(const r of matches){const a=node('a');a.className='chapter-card practice-question';a.href=url(r.id);a.append(node('small',r.id+' · '+r.difficulty),node('strong',r.title),node('small',label(r.topic)+' · '+groups.get(r.id).map(s=>s.provider).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')));el('question-list').append(a);}
  const p=new URLSearchParams();for(const [k,v] of [['q',search.value],['topic',topic.value],['difficulty',difficulty.value],['provider',provider.value]])if(v)p.set(k,v);history.replaceState(null,'','practice.html'+(p.size?'?'+p:''));
  }
- search.addEventListener('input',render);for(const c of [topic,difficulty,provider])c.addEventListener('change',render);el('clear-filters').addEventListener('click',()=>{search.value=topic.value=difficulty.value=provider.value='';render();});el('practice-status').textContent='Browse the canonical practice catalog. 127 practice packages authored; remaining fixtures are pending.';el('catalog-view').hidden=false;render();
+ search.addEventListener('input',render);for(const c of [topic,difficulty,provider])c.addEventListener('change',render);el('clear-filters').addEventListener('click',()=>{search.value=topic.value=difficulty.value=provider.value='';render();});el('practice-status').textContent='Browse the canonical practice catalog. 131 practice packages authored; remaining fixtures are pending.';el('catalog-view').hidden=false;render();
  }
  for(const t of topics){const a=node('a',label(t)+' ('+canonical.filter(r=>r.topic===t).length+')');a.href='practice.html?topic='+encodeURIComponent(t);el('practice-topics').append(a);}
 }
