@@ -1,0 +1,56 @@
+{
+  "id": "PNP-P018",
+  "task": "Return CustomerID, customer_name, Email and DateEntered for customers without an order in the 90 calendar dates ending at the latest order date in the data. Include never-ordering customers. Join available name parts with a single space. Sort DateEntered then CustomerID ascending.",
+  "schema": "Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,Email TEXT,DateEntered TEXT); Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL)",
+  "columns": [
+    "CustomerID",
+    "customer_name",
+    "Email",
+    "DateEntered"
+  ],
+  "solution": "SELECT c.CustomerID,CASE WHEN c.FirstName IS NULL THEN COALESCE(c.LastName,'') WHEN c.LastName IS NULL THEN c.FirstName ELSE c.FirstName||' '||c.LastName END AS customer_name,c.Email,c.DateEntered FROM Customers c WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerID=c.CustomerID AND DATE(o.OrderDate) BETWEEN DATE((SELECT MAX(DATE(OrderDate)) FROM Orders),'-89 days') AND (SELECT MAX(DATE(OrderDate)) FROM Orders)) ORDER BY c.DateEntered,c.CustomerID;",
+  "hint": "Use an anti-join against recent orders only; include the latest day and subtract 89 days.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 99aa9cae179fa3fd8f37db42ca89599438207c0d. Relevant columns only; original full dataset not tested. NULL-aware name formatting follows archived reference rather than nullable concatenation in learner answer. Empty orders adaptation returns all customers.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Inclusive cutoff and older orders",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL); INSERT INTO Customers(CustomerID,FirstName,LastName,Email,DateEntered) VALUES (1,'A','Sen','a@example.com','2024-01-01'),(2,'B','Das','b@example.com','2024-01-01'),(3,'C','Rao','c@example.com','2024-01-01'),(4,NULL,'Lee','d@example.com','2023-01-01'),(5,'E','Ray','e@example.com','2024-01-01'); INSERT INTO Orders(OrderID,CustomerID,OrderDate) VALUES (1,1,'2025-03-31'),(2,2,'2025-01-01'),(3,3,'2024-12-31'),(4,5,'2024-12-31'),(5,5,'2025-02-01');",
+      "expected": [
+        [
+          4,
+          "Lee",
+          "d@example.com",
+          "2023-01-01"
+        ],
+        [
+          3,
+          "C Rao",
+          "c@example.com",
+          "2024-01-01"
+        ]
+      ]
+    },
+    {
+      "name": "No orders",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL); INSERT INTO Customers(CustomerID,FirstName,LastName,Email,DateEntered) VALUES (1,'Ira',NULL,NULL,'2024-01-01'),(2,'Dev','Sen','d@example.com','2024-01-01');",
+      "expected": [
+        [
+          1,
+          "Ira",
+          null,
+          "2024-01-01"
+        ],
+        [
+          2,
+          "Dev Sen",
+          "d@example.com",
+          "2024-01-01"
+        ]
+      ]
+    }
+  ]
+}
