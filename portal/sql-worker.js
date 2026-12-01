@@ -7,6 +7,12 @@ self.onmessage=async ({data})=>{
  try{
   if(!engine){importScripts(CDN+'sql-wasm.js');engine=await initSqlJs({locateFile:f=>CDN+f});}
   const {sql,setup}=data;
+  if(data.inspect===true){
+   db=new engine.Database();db.run(setup);db.run('PRAGMA query_only=ON;');
+   const names=db.exec("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid")[0]?.values||[];
+   const tables=names.map(([name])=>{const q='"'+name.replaceAll('"','""')+'"';const fields=db.exec('PRAGMA table_info('+q+')')[0]?.values||[];const foreign=db.exec('PRAGMA foreign_key_list('+q+')')[0]?.values||[];const result=db.exec('SELECT * FROM '+q+' LIMIT 1001')[0];return {name,fields:fields.map(([cid,col,type,required,def,pk])=>[col,type||'Unspecified',[pk?'PK '+pk:'',required?'NOT NULL':'',def!==null?'DEFAULT '+def:'',...foreign.filter(x=>x[3]===col).map(x=>'FK → '+x[2]+'.'+x[4])].filter(Boolean).join(' · ')||'—']),columns:fields.map(x=>x[1]),rows:(result?.values||[]).slice(0,1000),truncated:(result?.values||[]).length>1000};});
+   self.postMessage({ok:true,tables});return;
+  }
   if(typeof sql!=='string'||sql.length>20000||!sql.trim())throw Error('Enter a query of at most 20,000 characters.');
   db=new engine.Database();db.run(setup);db.run('PRAGMA query_only=ON;');
   // SQL.js iterates actual parsed statements, including comments and quoted semicolons.

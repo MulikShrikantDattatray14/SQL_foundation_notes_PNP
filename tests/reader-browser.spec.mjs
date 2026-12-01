@@ -89,3 +89,5 @@ test('Chapter 1 Article Views practice checks every fixture',async({page})=>{
  await page.locator('#practice-workspace textarea').fill('SELECT DISTINCT author_id AS id FROM Views WHERE author_id=viewer_id ORDER BY id;');
  await page.getByRole('button',{name:'Check all public fixtures'}).click();await expect(page.locator('#practice-workspace [role=status]')).toContainText('3 / 3 public fixtures matched',{timeout:60000});
 });
+
+test('All executable practice fixtures support real schema inspection',async({page})=>{test.setTimeout(180000);await page.goto(base+'practice.html?id=PNP-P001');await expect(page.locator('.fixture-data .academy-fixture')).toHaveCount(3,{timeout:60000});await page.getByLabel('Input test case').selectOption('1');await expect(page.locator('.fixture-data .academy-fixture.blue').nth(1).locator('tbody tr')).toHaveCount(3);await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);});
