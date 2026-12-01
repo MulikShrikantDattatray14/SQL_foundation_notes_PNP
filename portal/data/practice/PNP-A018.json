@@ -1,0 +1,46 @@
+{
+  "id": "PNP-A018",
+  "task": "Return month (YYYY-MM) and distinct_buyers for months containing orders with a known non-cancelled status. Exclude cancelled orders case-insensitively and NULL statuses; count distinct non-NULL cust_id. Sort month ascending. Dates are valid ISO dates.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT NOT NULL,status TEXT,amount REAL)",
+  "columns": [
+    "month",
+    "distinct_buyers"
+  ],
+  "ordered": true,
+  "solution": "SELECT strftime('%Y-%m',order_date) AS month,COUNT(DISTINCT cust_id) AS distinct_buyers FROM orders WHERE lower(status)<>'cancelled' GROUP BY month ORDER BY month;",
+  "hint": "Filter cancelled orders before grouping and count distinct customer IDs per year-month.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 3d32fe4d91a33e305e91e486ebe8b1b9dd270a14. Case-insensitive cancellation, excluding unknown status, chronological sorting and omission of months with only excluded orders are explicit adaptation assumptions.",
+  "solutionProvenance": "Independently adapted reference; no authenticated official answer claimed.",
+  "fixtures": [
+    {
+      "name": "Repeat buyers, year boundaries and cancellations",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT NOT NULL,status TEXT,amount REAL); INSERT INTO orders VALUES (1,1,'2025-12-31','completed',10),(2,1,'2026-01-01','completed',20),(3,1,'2026-01-02','placed',30),(4,2,'2026-01-03','CANCELLED',40),(5,2,'2026-02-01','completed',50),(6,3,'2026-03-01','cancelled',60);",
+      "expected": [
+        [
+          "2025-12",
+          1
+        ],
+        [
+          "2026-01",
+          1
+        ],
+        [
+          "2026-02",
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Missing buyer and status",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT NOT NULL,status TEXT,amount REAL); INSERT INTO orders VALUES (1,NULL,'2026-01-01','completed',10),(2,2,'2026-01-02',NULL,20),(3,3,'2026-02-01',NULL,10);",
+      "expected": [
+        [
+          "2026-01",
+          0
+        ]
+      ]
+    }
+  ]
+}
