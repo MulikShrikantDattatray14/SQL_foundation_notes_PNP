@@ -1,0 +1,50 @@
+{
+  "id": "PNP-A014",
+  "task": "Return emp_id and emp_name for employees with no direct reports. Any order.",
+  "schema": "employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,dept_id INTEGER,manager_id INTEGER,salary REAL,hire_date TEXT,city TEXT)",
+  "columns": [
+    "emp_id",
+    "emp_name"
+  ],
+  "solution": "SELECT e.emp_id,e.emp_name FROM employees e WHERE NOT EXISTS (SELECT 1 FROM employees r WHERE r.manager_id=e.emp_id);",
+  "hint": "Check whether anyone else's manager_id matches the current employee's emp_id.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 638cb50c24be32c94818a26285a45664ccd756df. NULL-safe alternative consistent with archived learner and reference answers.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Multiple levels and isolated employee",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,dept_id INTEGER,manager_id INTEGER,salary REAL,hire_date TEXT,city TEXT); INSERT INTO employees(emp_id,emp_name,manager_id) VALUES (1,'A',NULL),(2,'B',1),(3,'C',1),(4,'D',2),(5,'E',NULL);",
+      "expected": [
+        [
+          3,
+          "C"
+        ],
+        [
+          4,
+          "D"
+        ],
+        [
+          5,
+          "E"
+        ]
+      ]
+    },
+    {
+      "name": "No managers",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,dept_id INTEGER,manager_id INTEGER,salary REAL,hire_date TEXT,city TEXT); INSERT INTO employees(emp_id,emp_name,manager_id) VALUES (1,'Nia',NULL),(2,'Nia',NULL);",
+      "expected": [
+        [
+          1,
+          "Nia"
+        ],
+        [
+          2,
+          "Nia"
+        ]
+      ]
+    }
+  ]
+}
