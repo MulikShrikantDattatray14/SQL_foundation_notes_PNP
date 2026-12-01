@@ -13,11 +13,18 @@ for(const id of Array.from({length:16},(_,i)=>String(i+1).padStart(2,'0'))){
    const result=await figure.evaluate(el=>{const labels=[...el.querySelectorAll('svg text')].filter(t=>t.textContent.trim());return {labels:labels.length,visible:labels.every(t=>{const s=getComputedStyle(t),b=t.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&b.width>0&&b.height>0;})}});
    expect(result.labels).toBeGreaterThan(0);expect(result.visible).toBe(true);
   }
-  if(id==='10')for(const label of ['Identify desired output grain','Identify categories and conditions','Choose CASE outputs','Choose COUNT or SUM or MAX','Choose NULL or zero semantics','GROUP BY required keys','Verify boundaries and duplicate grain'])await expect(page.locator('figure.mermaid')).toContainText(label);
+  if(id==='10'){
+   const expected=['Identify desired output grain','Identify categories and conditions','Choose CASE outputs','Choose COUNT or SUM or MAX','Choose NULL or zero semantics','GROUP BY required keys','Verify boundaries and duplicate grain'];
+   const labels=await page.locator('figure.mermaid svg .node text').evaluateAll(nodes=>nodes.map(node=>{
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const parts=[];while(walker.nextNode())parts.push(walker.currentNode.nodeValue);return parts.join(' ').replace(/\s+/g,' ').trim();
+   }));
+   expect(labels).toEqual(expected);
+  }
   await expect(page.locator('.diagram-source[open]')).toHaveCount(0);
   await page.locator('#theme').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await expect(page.locator('figure.mermaid')).toHaveCount(count);
+  for(const figure of await page.locator('figure.mermaid').all())expect(await figure.locator('svg text').first().isVisible()).toBe(true);
   await page.setViewportSize({width:390,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  });

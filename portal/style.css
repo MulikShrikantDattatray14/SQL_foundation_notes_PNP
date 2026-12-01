@@ -70,3 +70,12 @@ html[data-theme=dark]{--sql-keyword:#a9c8ff;--sql-string:#8ce0b2;--sql-number:#f
 #chapter-neighbors a{border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface)}
 #chapter-neighbors a:hover{text-decoration:none;border-color:var(--accent)}
 @media(max-width:600px){.tabs{gap:4px}.tabs a{font-size:13px;padding:8px 10px}.reader-code pre{padding:14px}.table-wrap th,.table-wrap td{padding:10px 12px}}
+
+/* Reader visual refinement: readable diagram surfaces and quiet navigation. */
+figure.mermaid{border-color:var(--border);box-shadow:0 2px 8px #10182808}
+figure.mermaid figcaption{font-size:12px;color:#596576;margin-top:12px;letter-spacing:.025em}
+#reader-content[data-resource=recall] summary::marker{color:var(--accent)}
+#reader-content .revision-note p:last-child{margin-bottom:0}
+#reader-content .table-wrap thead th{font-weight:650;color:var(--ink)}
+#sidebar nav a[aria-current=page]{font-weight:650}
+@media print{.site-header,.account-bar,.toolbar,#sidebar,.toc,.tabs,.code-toolbar button,#chapter-neighbors{display:none!important}.layout{display:block!important}main{max-width:none;padding:0}figure.mermaid,.reader-code,.table-wrap{break-inside:avoid}}

@@ -90,6 +90,7 @@ async function load(key){
        const figure=document.createElement('figure');figure.className='mermaid';
        graphic.setAttribute('role','img');graphic.setAttribute('aria-label','Learning diagram '+(i+1)+'; source available below');
        figure.append(safe);
+       const caption=document.createElement('figcaption');caption.textContent='Diagram '+(i+1);figure.append(caption);
        const details=document.createElement('details');details.className='diagram-source';
        const summary=document.createElement('summary');summary.textContent='Diagram source';details.append(summary);
        block.before(figure,details);details.append(block);

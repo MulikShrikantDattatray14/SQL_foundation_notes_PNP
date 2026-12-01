@@ -1,0 +1,3 @@
+# Browser regression follow-up — 2026-12-01
+
+Previous commit 3e7287cc5716f78111fb23e0d891b7183cce56cf: Pages success; browser run 46697856473 had 16 passed and one failed. All 34 Mermaid figures passed count and visible nonempty SVG-text checks; Chapter 10 failed its exact-label assertion because SVG tspan text runs concatenate without word separators. Log showed all seven label strings with wrapping. New assertion compares individual SVG node labels reconstructed from text runs with normalized whitespace, preserving exact words and order. Added dark-theme visibility checks, diagram captions, print layout and HTML test report artifact. New run pending; no new pass or live DOM inspection claimed.
