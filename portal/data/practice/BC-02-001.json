@@ -1,0 +1,56 @@
+{
+  "id": "BC-02-001",
+  "task": "Return firstName, lastName, city and state for every person. Preserve people with no matching address using NULL values. Any order.",
+  "schema": "Person(personId INTEGER PRIMARY KEY,lastName TEXT,firstName TEXT); Address(addressId INTEGER PRIMARY KEY,personId INTEGER,city TEXT,state TEXT)",
+  "solution": "SELECT p.firstName,p.lastName,a.city,a.state FROM Person p LEFT JOIN Address a ON p.personId=a.personId;",
+  "columns": [
+    "firstName",
+    "lastName",
+    "city",
+    "state"
+  ],
+  "hint": "Place Person on the preserved side of a LEFT JOIN.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived source blob 606ecd9dd3288fabed5f2ba378f44cc44ace8568. Multiple address matches are retained; no rule for choosing one address is specified.",
+  "solutionProvenance": "Adapted reference query, not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Missing and orphan addresses",
+      "setup": "CREATE TABLE Person(personId INTEGER PRIMARY KEY,lastName TEXT,firstName TEXT); CREATE TABLE Address(addressId INTEGER PRIMARY KEY,personId INTEGER,city TEXT,state TEXT); INSERT INTO Person VALUES (1,'Rao','Ira'),(2,'Sen','Dev'); INSERT INTO Address VALUES (10,2,'Pune','MH'),(11,9,'Surat','GJ');",
+      "expected": [
+        [
+          "Ira",
+          "Rao",
+          null,
+          null
+        ],
+        [
+          "Dev",
+          "Sen",
+          "Pune",
+          "MH"
+        ]
+      ]
+    },
+    {
+      "name": "Multiple matches",
+      "setup": "CREATE TABLE Person(personId INTEGER PRIMARY KEY,lastName TEXT,firstName TEXT); CREATE TABLE Address(addressId INTEGER PRIMARY KEY,personId INTEGER,city TEXT,state TEXT); INSERT INTO Person VALUES (3,'Das','Nila'); INSERT INTO Address VALUES (1,3,'A','X'),(2,3,'B','Y');",
+      "expected": [
+        [
+          "Nila",
+          "Das",
+          "A",
+          "X"
+        ],
+        [
+          "Nila",
+          "Das",
+          "B",
+          "Y"
+        ]
+      ]
+    }
+  ]
+}
