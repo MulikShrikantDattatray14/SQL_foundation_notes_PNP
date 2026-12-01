@@ -1,0 +1,46 @@
+{
+  "id": "PNP-P014",
+  "task": "Return order_month (first day of month), orders and order_value for months with orders in 2025. Count every order and sum Total_Order_Amount. Sort by month ascending.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT)",
+  "columns": [
+    "order_month",
+    "orders",
+    "order_value"
+  ],
+  "solution": "SELECT date(OrderDate,'start of month') AS order_month,COUNT(*) AS orders,SUM(Total_Order_Amount) AS order_value FROM Orders WHERE OrderDate>='2025-01-01' AND OrderDate<'2026-01-01' GROUP BY order_month ORDER BY order_month;",
+  "hint": "Filter using a half-open year interval and group by the first day of each month.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 4f9f75bac8eed5f2b0cc6de6c625e5c0e3b25700. Original dataset not executed. Standard aggregate NULL behavior explicitly adopted.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Year boundaries and missing months",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); INSERT INTO Orders(OrderID,OrderDate,Total_Order_Amount) VALUES (1,'2024-12-31 23:59:59',100),(2,'2025-01-01',20),(3,'2025-01-31',30),(4,'2025-12-31 23:59:59',40),(5,'2026-01-01',100);",
+      "expected": [
+        [
+          "2025-01-01",
+          2,
+          50
+        ],
+        [
+          "2025-12-01",
+          1,
+          40
+        ]
+      ]
+    },
+    {
+      "name": "NULL amount and no date",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); INSERT INTO Orders(OrderID,OrderDate,Total_Order_Amount) VALUES (1,'2025-04-01',NULL),(2,NULL,100);",
+      "expected": [
+        [
+          "2025-04-01",
+          1,
+          null
+        ]
+      ]
+    }
+  ]
+}
