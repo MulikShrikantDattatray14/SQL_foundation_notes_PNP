@@ -1,0 +1,56 @@
+{
+  "id": "PNP-A027",
+  "task": "Return cust_id, first_order, last_order and active_days for each non-NULL customer ID appearing in orders. Dates are calendar dates; active_days is the integer difference between last and first dates. Ignore NULL dates in extrema; all missing dates yield NULL dates and lifespan. Sort cust_id ascending.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL)",
+  "columns": [
+    "cust_id",
+    "first_order",
+    "last_order",
+    "active_days"
+  ],
+  "solution": "SELECT cust_id,MIN(date(order_date)) AS first_order,MAX(date(order_date)) AS last_order,CAST(julianday(MAX(date(order_date)))-julianday(MIN(date(order_date))) AS INTEGER) AS active_days FROM orders WHERE cust_id IS NOT NULL GROUP BY cust_id ORDER BY cust_id;",
+  "hint": "Use MIN and MAX before subtracting calendar dates with julianday.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob e04c9c77c24074b9ee487c44f3a3ec2bb8fa8c45. Order-side scope, all statuses, NULL handling and calendar-date normalization explicitly added.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Leap day and single-day customers",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,order_date) VALUES (1,1,'2024-03-01'),(2,1,'2024-02-28'),(3,2,'2026-01-01'),(4,2,'2026-01-01'),(5,3,NULL);",
+      "expected": [
+        [
+          1,
+          "2024-02-28",
+          "2024-03-01",
+          2
+        ],
+        [
+          2,
+          "2026-01-01",
+          "2026-01-01",
+          0
+        ],
+        [
+          3,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Time of day and NULL dates",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); INSERT INTO orders(order_id,cust_id,order_date) VALUES (1,1,'2025-12-31 23:59:59'),(2,1,'2026-01-01 00:00:00'),(3,1,NULL);",
+      "expected": [
+        [
+          1,
+          "2025-12-31",
+          "2026-01-01",
+          1
+        ]
+      ]
+    }
+  ]
+}
