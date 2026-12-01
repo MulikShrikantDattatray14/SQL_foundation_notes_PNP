@@ -1,0 +1,51 @@
+{
+  "id": "BC-08-003",
+  "task": "Return sell_date, num_sold (distinct non-NULL product names) and products (comma-separated distinct names, case preserved, lexicographically ascending, no spaces added). Sort by sell_date ascending.",
+  "schema": "Activities(sell_date TEXT NOT NULL,product TEXT)",
+  "columns": [
+    "sell_date",
+    "num_sold",
+    "products"
+  ],
+  "solution": "SELECT sell_date,COUNT(DISTINCT product) AS num_sold,GROUP_CONCAT(DISTINCT product ORDER BY product) AS products FROM Activities GROUP BY sell_date ORDER BY sell_date;",
+  "hint": "Distinct counting and ordered distinct string aggregation are separate operations.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 107565a243de042e063ed73f9c0f92d2d4dd5c50. Preserves exact input spelling rather than source example's inconsistent capitalization; requires SQLite 3.44+.",
+  "solutionProvenance": "Independently adapted reference; not authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Repeated names and dates",
+      "setup": "CREATE TABLE Activities(sell_date TEXT NOT NULL,product TEXT); INSERT INTO Activities VALUES ('2026-01-02','Zebra'),('2026-01-01','Tea'),('2026-01-02','Apple'),('2026-01-02','Apple'),('2026-01-01','Apple');",
+      "expected": [
+        [
+          "2026-01-01",
+          2,
+          "Apple,Tea"
+        ],
+        [
+          "2026-01-02",
+          2,
+          "Apple,Zebra"
+        ]
+      ]
+    },
+    {
+      "name": "Case and NULL products",
+      "setup": "CREATE TABLE Activities(sell_date TEXT NOT NULL,product TEXT); INSERT INTO Activities VALUES ('2026-01-01','T-Shirt'),('2026-01-01','T-shirt'),('2026-01-01',NULL),('2026-01-02',NULL);",
+      "expected": [
+        [
+          "2026-01-01",
+          2,
+          "T-Shirt,T-shirt"
+        ],
+        [
+          "2026-01-02",
+          0,
+          null
+        ]
+      ]
+    }
+  ]
+}
