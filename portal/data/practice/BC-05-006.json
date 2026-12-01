@@ -1,0 +1,33 @@
+{
+  "id": "BC-05-006",
+  "task": "Return customer_id and customer_name for customers who purchased both A and B, but never C. Other products and repeated purchases do not affect eligibility. Match product labels exactly. Sort customer_id ascending.",
+  "schema": "Customers(customer_id INTEGER PRIMARY KEY,customer_name TEXT); Orders(order_id INTEGER PRIMARY KEY,customer_id INTEGER,product_name TEXT)",
+  "columns": [
+    "customer_id",
+    "customer_name"
+  ],
+  "ordered": true,
+  "solution": "SELECT c.customer_id,c.customer_name FROM Customers c JOIN Orders o ON o.customer_id=c.customer_id GROUP BY c.customer_id,c.customer_name HAVING MAX(CASE WHEN o.product_name='A' THEN 1 ELSE 0 END)=1 AND MAX(CASE WHEN o.product_name='B' THEN 1 ELSE 0 END)=1 AND MAX(CASE WHEN o.product_name='C' THEN 1 ELSE 0 END)=0 ORDER BY c.customer_id;",
+  "hint": "Evaluate all three purchase conditions across the full customer history.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 90724715a11e01dcb4611c2dff172bdef3e7dc23. Source constraints retained; relevant data assumptions stated in task.",
+  "solutionProvenance": "Independently adapted reference; archived learner status unchanged.",
+  "fixtures": [
+    {
+      "name": "Exclusions and repeated purchases",
+      "setup": "CREATE TABLE Customers(customer_id INTEGER PRIMARY KEY,customer_name TEXT); CREATE TABLE Orders(order_id INTEGER PRIMARY KEY,customer_id INTEGER,product_name TEXT); INSERT INTO Customers VALUES (1,'Ari'),(2,'Dev'),(3,'Lee'),(4,'Uma'); INSERT INTO Orders VALUES (1,1,'A'),(2,1,'B'),(3,1,'C'),(4,2,'A'),(5,2,'A'),(6,3,'A'),(7,3,'B'),(8,3,'D'),(9,3,NULL);",
+      "expected": [
+        [
+          3,
+          "Lee"
+        ]
+      ]
+    },
+    {
+      "name": "Separate customers with identical names",
+      "setup": "CREATE TABLE Customers(customer_id INTEGER PRIMARY KEY,customer_name TEXT); CREATE TABLE Orders(order_id INTEGER PRIMARY KEY,customer_id INTEGER,product_name TEXT); INSERT INTO Customers VALUES (1,'Sam'),(2,'Sam'); INSERT INTO Orders VALUES (1,1,'A'),(2,2,'B');",
+      "expected": []
+    }
+  ]
+}
