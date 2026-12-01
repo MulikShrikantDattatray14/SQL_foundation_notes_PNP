@@ -1,0 +1,41 @@
+{
+  "id": "BC-03-009",
+  "task": "Return actor_id and director_id for pairs with at least three collaboration records. Sort by actor_id then director_id ascending.",
+  "schema": "ActorDirector(actor_id INTEGER NOT NULL,director_id INTEGER NOT NULL,timestamp INTEGER PRIMARY KEY)",
+  "columns": [
+    "actor_id",
+    "director_id"
+  ],
+  "ordered": true,
+  "solution": "SELECT actor_id,director_id FROM ActorDirector GROUP BY actor_id,director_id HAVING COUNT(*)>=3 ORDER BY actor_id,director_id;",
+  "hint": "Group by both identifiers; count records per pair.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 8c75c51584f8a9fd42b9bb4684e40b3cdc835159. Added director_id tie-breaker for deterministic grading.",
+  "solutionProvenance": "Independently adapted reference; no official solution supplied in archive.",
+  "fixtures": [
+    {
+      "name": "Exact threshold and separate directors",
+      "setup": "CREATE TABLE ActorDirector(actor_id INTEGER NOT NULL,director_id INTEGER NOT NULL,timestamp INTEGER PRIMARY KEY); INSERT INTO ActorDirector VALUES (2,1,1),(2,1,2),(2,1,3),(1,2,4),(1,2,5),(1,2,6),(1,2,7),(1,3,8),(1,3,9),(1,1,10),(1,1,11),(1,1,12);",
+      "expected": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Actor total is not pair total",
+      "setup": "CREATE TABLE ActorDirector(actor_id INTEGER NOT NULL,director_id INTEGER NOT NULL,timestamp INTEGER PRIMARY KEY); INSERT INTO ActorDirector VALUES (1,1,1),(1,2,2),(1,3,3);",
+      "expected": []
+    }
+  ]
+}
