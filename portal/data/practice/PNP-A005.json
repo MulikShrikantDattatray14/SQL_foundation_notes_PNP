@@ -1,0 +1,34 @@
+{
+  "id": "PNP-A005",
+  "task": "Return order_id for delivered orders with no matching payment row. Any order.",
+  "schema": "orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); payments(payment_id INTEGER PRIMARY KEY,order_id INTEGER,paid_at TEXT,amount REAL,method TEXT)",
+  "columns": [
+    "order_id"
+  ],
+  "solution": "SELECT o.order_id FROM orders o WHERE o.status='DELIVERED' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id=o.order_id);",
+  "hint": "Check the order status and absence of any payment row; zero payment amount is still a payment row.",
+  "version": 1,
+  "ordered": false,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob dac439085707ed03c458bfd8fae06a9455131559. Projection follows archived learner answer; archived MySQL answer also returns amount.",
+  "solutionProvenance": "Adapted reference query; not independently authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Delivered, unpaid and NULL references",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE payments(payment_id INTEGER PRIMARY KEY,order_id INTEGER,paid_at TEXT,amount REAL,method TEXT); INSERT INTO orders(order_id,status) VALUES (1,'DELIVERED'),(2,'DELIVERED'),(3,'PLACED'),(4,'DELIVERED'); INSERT INTO payments(payment_id,order_id,amount) VALUES (1,1,0),(2,1,50),(3,NULL,20);",
+      "expected": [
+        [
+          2
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "name": "No qualifying status",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT,status TEXT,amount REAL); CREATE TABLE payments(payment_id INTEGER PRIMARY KEY,order_id INTEGER,paid_at TEXT,amount REAL,method TEXT); INSERT INTO orders(order_id,status) VALUES (1,'PLACED'),(2,'CANCELLED'),(3,NULL);",
+      "expected": []
+    }
+  ]
+}
