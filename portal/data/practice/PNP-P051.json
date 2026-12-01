@@ -1,0 +1,50 @@
+{
+  "id": "PNP-P051",
+  "task": "Return supplier_mix, orders and pct_of_orders rounded to two decimals for observed buckets of distinct non-NULL supplier counts per non-NULL OrderID in OrderDetails. Labels: No supplier recorded, Single supplier, 2 suppliers, 3+ suppliers. Sort in that order. Denominator is all distinct non-NULL order IDs with lines.",
+  "schema": "OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "supplier_mix",
+    "orders",
+    "pct_of_orders"
+  ],
+  "solution": "WITH a AS (SELECT OrderID,MIN(COUNT(DISTINCT SupplierID),3) AS bucket FROM OrderDetails WHERE OrderID IS NOT NULL GROUP BY OrderID), b AS (SELECT bucket,COUNT(*) AS orders FROM a GROUP BY bucket) SELECT CASE bucket WHEN 0 THEN 'No supplier recorded' WHEN 1 THEN 'Single supplier' WHEN 2 THEN '2 suppliers' ELSE '3+ suppliers' END AS supplier_mix,orders,ROUND(100.0*orders/(SELECT COUNT(*) FROM a),2) AS pct_of_orders FROM b ORDER BY bucket;",
+  "hint": "Reduce to one row per order before counting buckets; COUNT DISTINCT ignores NULL suppliers.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 3f1379343f171b902f5d0192cd6dd871615da4e0. Unknown order IDs excluded; absent buckets omitted.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Every bucket and repeated suppliers",
+      "setup": "CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO OrderDetails(OrderDetailID,OrderID,SupplierID) VALUES (1,1,NULL),(2,2,1),(3,2,1),(4,2,NULL),(5,3,1),(6,3,2),(7,4,1),(8,4,2),(9,4,3),(10,4,4),(11,5,1);",
+      "expected": [
+        [
+          "No supplier recorded",
+          1,
+          20
+        ],
+        [
+          "Single supplier",
+          2,
+          40
+        ],
+        [
+          "2 suppliers",
+          1,
+          20
+        ],
+        [
+          "3+ suppliers",
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "name": "Empty details",
+      "setup": "CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); ",
+      "expected": []
+    }
+  ]
+}
