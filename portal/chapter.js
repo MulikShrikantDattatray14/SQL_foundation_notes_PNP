@@ -53,7 +53,7 @@ async function load(key){
  const resource=resources.find(r=>r[0]===key)||resources[0],run=++request;
  const [id,label,file]=resource;
  for(const a of tabs.children)a.setAttribute('aria-current',a.dataset.resource===id?'page':'false');
- stopContents();status.textContent='Loading '+label+'…';content.replaceChildren();toc.replaceChildren();content.dataset.resource=id;
+ stopContents();status.textContent='Loading '+label+'…';content.replaceChildren();toc.replaceChildren();content.dataset.resource=id;content.classList.remove('academy-pilot');
  const source=byId('source-links');source.replaceChildren(link('Open original '+label,resourcePath(file)));
  try{
   const response=await fetch(resourcePath(file));if(!response.ok)throw Error('Resource unavailable');
@@ -65,12 +65,16 @@ async function load(key){
    const fragment=DOMPurify.sanitize(marked.parse(raw),{RETURN_DOM_FRAGMENT:true,FORBID_TAGS:['style','iframe','form','input','button','object','embed','svg','math'],FORBID_ATTR:['style']});
    for(const el of fragment.querySelectorAll('a[href],img[src]')){const attr=el.tagName==='A'?'href':'src',value=el.getAttribute(attr);if(attr==='href'&&value.startsWith('#'))continue;const url=safeUrl(value);if(url)el.setAttribute(attr,url);else el.removeAttribute(attr);}
    content.append(fragment);
-   let n=0;for(const heading of content.querySelectorAll('h1,h2,h3,h4')){heading.id='section-'+(++n);const entry=link(heading.textContent,'#'+heading.id);entry.dataset.level=heading.tagName.slice(1);toc.append(entry);}
+   if(chapter.id==='01'&&id==='notes'&&!new URLSearchParams(location.search).has('reference')){
+    try{const [{mountAcademy},res]=await Promise.all([import('./academy-ch01.js'),fetch('Chapter-01/Academy.json')]);if(!res.ok)throw Error('Pilot data unavailable');const lessons=await res.json();if(run!==request)return;mountAcademy(content,lessons);}catch(e){console.warn('Chapter 1 pilot unavailable; original notes retained.',e);}
+   }
+   let n=0;for(const heading of content.querySelectorAll('h1,h2,h3,h4')){heading.id='section-'+(++n);const entry=link(heading.textContent,'#'+heading.id);entry.dataset.level=heading.tagName.slice(1);entry.addEventListener('click',()=>{for(let p=heading.parentElement;p&&p!==content;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});toc.append(entry);}
    for(const table of content.querySelectorAll('table')){const wrap=document.createElement('div');wrap.className='table-wrap';table.before(wrap);wrap.append(table);}
    styleLearningContent(id);
-   status.textContent='Original '+label+' · content audit pending.';
+   status.textContent=content.classList.contains('academy-pilot')?'Chapter 1 mastery pilot · original references preserved.':'Original '+label+' · content audit pending.';
    // Use native SVG labels so the strict SVG sanitizer can retain text without foreignObject.
    const diagrams=[...content.querySelectorAll('pre code.language-mermaid')];
+   const closedReferences=[...content.querySelectorAll('.academy-reference:not([open])')];closedReferences.forEach(d=>d.open=true);
    if(diagrams.length){
     try{
      const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
@@ -100,6 +104,7 @@ async function load(key){
      }
     }catch{/* Keep the exact source visible if the renderer is unavailable. */}
    }
+   closedReferences.forEach(d=>d.open=false);
   }catch{if(run!==request)return;content.replaceChildren(pre(raw));status.textContent='Formatted view unavailable. Full original text shown instead.';}
  }catch{if(run===request)status.textContent='Unable to load this resource. Use the original source link or retry.';}
 }

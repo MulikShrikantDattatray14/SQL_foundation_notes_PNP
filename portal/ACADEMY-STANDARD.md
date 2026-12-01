@@ -1,0 +1,3 @@
+# SQL Mastery Academy — approved standard
+
+Approved by learner 2026-12-01. Beginner-first, concise visible theory, playful but accurate analogies, meaningful interactive visualisations, colour-coded named tables, real isolated SQLite, active recall, independent practice and advanced interview depth. Preserve every original concept, example, dialect caveat, flashcard and checklist item; core learning is additive, full original reference remains available. Avoid fake XP or automatic solve credit. Salary target motivates depth, not a guaranteed outcome. Chapter 1 pilot only until learner approves deployed experience. Do not migrate Chapters 2–16 or change other repositories. Future supplements must be identified separately.

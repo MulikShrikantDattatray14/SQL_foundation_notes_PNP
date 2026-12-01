@@ -1,0 +1,155 @@
+[
+  {
+    "id": 1,
+    "sourceTitle": "Introduction to Data and Databases",
+    "title": "Data is everywhere",
+    "core": "Every order, rating, price and delivery timestamp is a fact. A database is the organised home for those facts.",
+    "analogy": "Think of a food delivery app: your midnight pizza order is also a data event.",
+    "question": "What is the difference between data and a database?",
+    "answer": "Data is a fact or value; a database is an organised collection of data."
+  },
+  {
+    "id": 2,
+    "sourceTitle": "Why businesses need data analysis",
+    "title": "Be a data detective",
+    "core": "A 50% sales drop is a symptom, not a diagnosis. Compare locations, delivery duration, reviews, prices and charges before drawing conclusions.",
+    "analogy": "A dashboard is not a detective badge. Find the evidence first.",
+    "question": "Does a city with the biggest decline prove the cause?",
+    "answer": "No. It identifies where to investigate; further evidence is needed."
+  },
+  {
+    "id": 3,
+    "sourceTitle": "Database Management System (DBMS)",
+    "title": "Meet the database manager",
+    "core": "The database holds the records; the DBMS creates, retrieves, updates and manages them. Files remain useful; a DBMS adds structured queries, relationships and integrity mechanisms.",
+    "analogy": "The database is the library; the DBMS is the librarian.",
+    "question": "Is SQLite a database file or a DBMS?",
+    "answer": "SQLite is a database engine (DBMS); a .db file contains the data."
+  },
+  {
+    "id": 4,
+    "sourceTitle": "Relational Database and RDBMS",
+    "title": "Relational databases",
+    "core": "A relational database organises data in tables. RDBMS software implements the relational model; SQLite, MySQL, PostgreSQL, SQL Server and Oracle are examples.",
+    "analogy": "Every RDBMS is a DBMS. The reverse is not always true.",
+    "question": "Are all DBMS relational?",
+    "answer": "No; some use other data models."
+  },
+  {
+    "id": 5,
+    "sourceTitle": "Understanding tables, rows and columns",
+    "title": "Rows, columns and cells",
+    "core": "Table = relation; row = tuple or record; column = attribute or field; cell = value. Degree counts columns; cardinality counts rows.",
+    "analogy": "A row is one employee’s report card. A column is one subject across everyone.",
+    "question": "What is the degree of a four-column table?",
+    "answer": "Four."
+  },
+  {
+    "id": 6,
+    "sourceTitle": "Why do we need multiple tables?",
+    "title": "Stop copying Rahul’s phone number",
+    "core": "Unnecessary repeated information costs storage and risks inconsistent updates. Separate customers and orders, connect them by customer_id and retain legitimate repeated foreign keys.",
+    "analogy": "One phone change should not become a three-ticket engineering incident.",
+    "question": "Is repeating a foreign key always bad redundancy?",
+    "answer": "No. Repeated foreign keys can correctly represent relationships."
+  },
+  {
+    "id": 7,
+    "sourceTitle": "Introduction to SQL",
+    "title": "Talk to a database",
+    "core": "SQL is Structured Query Language. A query follows syntax rules; declarative SQL specifies what result is needed, not every physical execution step. SQL is a language; SQLite is an engine.",
+    "analogy": "Order the pizza, not the chef’s entire cooking algorithm.",
+    "question": "What does the star in SELECT * mean?",
+    "answer": "All columns."
+  },
+  {
+    "id": 8,
+    "sourceTitle": "Importance of SQL in data analysis",
+    "title": "Make data do useful work",
+    "core": "SELECT retrieves columns, WHERE filters rows, ORDER BY sorts, GROUP BY forms groups, and aggregate functions summarise. Arithmetic and AS create calculated outputs; CREATE, INSERT, UPDATE, DELETE and DROP change database objects or data.",
+    "analogy": "SQL is a spreadsheet superpower with a much better memory.",
+    "question": "Does a calculated SELECT expression update the stored salary?",
+    "answer": "No, it returns a calculated value without modifying the table."
+  },
+  {
+    "id": 9,
+    "sourceTitle": "Understanding database servers",
+    "title": "Servers and client tools",
+    "core": "A database server serves connected clients and can manage multiple databases. The engine executes queries; a client tool supplies the interface. Licensing and access vary.",
+    "analogy": "Workbench is the steering wheel, not the engine.",
+    "question": "Does installing MySQL Workbench alone start a MySQL server?",
+    "answer": "No."
+  },
+  {
+    "id": 10,
+    "sourceTitle": "Understanding SQLite architecture",
+    "title": "SQLite travels light",
+    "core": "SQLite is embedded and serverless, usually using a file or memory. Other systems often use a separate server; SQL dialects differ in functions and syntax.",
+    "analogy": "SQLite is the travel-size database engine.",
+    "question": "Does SQLite require a separate server process?",
+    "answer": "No."
+  },
+  {
+    "id": 11,
+    "sourceTitle": "Creating and selecting a database",
+    "title": "Open your first database",
+    "core": "Traditional SQL Server/MySQL use CREATE DATABASE and USE. SQLite opens a file through an app or sqlite3, can attach other files, and uses semicolons to delimit SQL statements.",
+    "analogy": "Do not delete a database just because its name already exists.",
+    "question": "What does opening an existing SQLite database do?",
+    "answer": "It opens the existing file rather than creating a duplicate."
+  },
+  {
+    "id": 12,
+    "sourceTitle": "SQL naming conventions and identifiers",
+    "title": "Name things like an engineer",
+    "core": "Prefer snake_case identifiers. Single quotes are for strings; double quotes quote identifiers. Spaces, hyphens and dots can require quoting. SQL keyword case is separate from value comparison case.",
+    "analogy": "Future-you will thank present-you for readable names.",
+    "question": "Which quote marks are preferred for text values?",
+    "answer": "Single quotes."
+  },
+  {
+    "id": 13,
+    "sourceTitle": "Introduction to creating tables",
+    "title": "Build an empty table",
+    "core": "CREATE TABLE defines columns, declared types and optional constraints. IF NOT EXISTS does not overwrite the existing schema. SQLite has five storage classes and type affinity.",
+    "analogy": "Creating a table is building the shelves, not stocking them.",
+    "question": "Does CREATE TABLE automatically insert rows?",
+    "answer": "No."
+  },
+  {
+    "id": 14,
+    "sourceTitle": "Hands-on SQLite practical",
+    "title": "Your first SQLite mission",
+    "core": "Open a fresh database, create employees, insert the five rows once, query, filter, sort, aggregate, group and inspect schema. Re-inserting the same primary keys can fail.",
+    "analogy": "Small dataset, real SQL muscles.",
+    "question": "Which SQLite command inspects column metadata?",
+    "answer": "PRAGMA table_info(employees)."
+  },
+  {
+    "id": 15,
+    "sourceTitle": "Complete conceptual hierarchy",
+    "title": "Connect the whole picture",
+    "core": "Business activity generates data; databases organise it; relational tables contain rows, columns and values; SQL communicates through the engine.",
+    "analogy": "Zoom out: you now know the map, not just the street names.",
+    "question": "What connects the learner’s SQL query to stored data?",
+    "answer": "The database engine / RDBMS."
+  },
+  {
+    "id": 16,
+    "sourceTitle": "Chapter 1 — Interview revision questions",
+    "title": "Interview recall",
+    "core": "Use all 26 original flashcards. Explain concepts out loud before revealing answers; repeat uncertain answers.",
+    "analogy": "If you can explain it to a friend, you probably understand it better than if you just recognise it.",
+    "question": "Where are the original flashcards?",
+    "answer": "The Flashcards resource and the existing interactive page."
+  },
+  {
+    "id": 17,
+    "sourceTitle": "Chapter 1 — Mastery checklist",
+    "title": "Mastery is earned",
+    "core": "Use all 24 original checklist items. Explain, predict, solve independently and debug before marking mastery.",
+    "analogy": "Reading a gym workout does not build muscle. Reading SQL is similar.",
+    "question": "Does opening a chapter count as mastery?",
+    "answer": "No. Demonstrate independent understanding and practice."
+  }
+]
