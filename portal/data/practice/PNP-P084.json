@@ -1,0 +1,82 @@
+{
+  "id": "PNP-P084",
+  "task": "For orders with valid calendar dates order <= ship <= delivery, return state, shipper_name, row_level, delivered_orders and avg_delivery_days. Map missing customer state to Unknown and missing shipper to Unknown shipper. Include State x shipper rows, State subtotal rows labeled All shippers, and a Grand total row labeled All states / All shippers. Suppress averages below five orders; otherwise round to two decimals. Sort states alphabetically, details by shipper name, subtotal after details, grand total last.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT)",
+  "columns": [
+    "state",
+    "shipper_name",
+    "row_level",
+    "delivered_orders",
+    "avg_delivery_days"
+  ],
+  "solution": "WITH a AS (SELECT COALESCE(c.State,'Unknown') AS state,COALESCE(s.CompanyName,'Unknown shipper') AS shipper_name,julianday(date(o.DeliveryDate))-julianday(date(o.OrderDate)) AS days FROM Orders o LEFT JOIN Customers c ON c.CustomerID=o.CustomerID LEFT JOIN Shippers s ON s.ShipperID=o.ShipperID WHERE date(o.OrderDate)<=date(o.ShipDate) AND date(o.ShipDate)<=date(o.DeliveryDate)), b AS (SELECT state,shipper_name,'State x shipper' AS row_level,COUNT(*) AS delivered_orders,AVG(days) AS av,0 AS lev FROM a GROUP BY state,shipper_name UNION ALL SELECT state,'All shippers','State subtotal',COUNT(*),AVG(days),1 FROM a GROUP BY state UNION ALL SELECT 'All states','All shippers','Grand total',COUNT(*),AVG(days),2 FROM a) SELECT state,shipper_name,row_level,delivered_orders,CASE WHEN delivered_orders>=5 THEN ROUND(av,2) END AS avg_delivery_days FROM b ORDER BY lev=2,state,lev,shipper_name;",
+  "hint": "Build every subtotal from the same valid raw orders, not from averages of displayed cells.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob e019aa308f9726e1328a44e24e89c7c4db677701. Calendar-date interpretation, grouping by displayed labels, deterministic order and empty grand total explicitly added.",
+  "solutionProvenance": "Independently adapted reference; not authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Five-order threshold and weighted subtotal",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); INSERT INTO Customers(CustomerID,State) VALUES (1,'CA'); INSERT INTO Shippers VALUES (1,'Swift',NULL),(2,'Slow',NULL); INSERT INTO Orders(OrderID,CustomerID,ShipperID,OrderDate,ShipDate,DeliveryDate) VALUES (1,1,1,'2026-01-01','2026-01-02','2026-01-03'),(2,1,1,'2026-01-01','2026-01-02','2026-01-03'),(3,1,1,'2026-01-01','2026-01-02','2026-01-03'),(4,1,1,'2026-01-01','2026-01-02','2026-01-03'),(5,1,1,'2026-01-01','2026-01-02','2026-01-03'),(6,1,2,'2026-01-01','2026-01-02','2026-01-05'),(7,1,2,'2026-01-02','2026-01-01','2026-01-05');",
+      "expected": [
+        [
+          "CA",
+          "Slow",
+          "State x shipper",
+          1,
+          null
+        ],
+        [
+          "CA",
+          "Swift",
+          "State x shipper",
+          5,
+          2
+        ],
+        [
+          "CA",
+          "All shippers",
+          "State subtotal",
+          6,
+          2.33
+        ],
+        [
+          "All states",
+          "All shippers",
+          "Grand total",
+          6,
+          2.33
+        ]
+      ]
+    },
+    {
+      "name": "Unknown dimensions",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); CREATE TABLE Shippers(ShipperID INTEGER PRIMARY KEY,CompanyName TEXT,Phone TEXT); INSERT INTO Orders(OrderID,OrderDate,ShipDate,DeliveryDate) VALUES (1,'2026-01-01','2026-01-01','2026-01-02');",
+      "expected": [
+        [
+          "Unknown",
+          "Unknown shipper",
+          "State x shipper",
+          1,
+          null
+        ],
+        [
+          "Unknown",
+          "All shippers",
+          "State subtotal",
+          1,
+          null
+        ],
+        [
+          "All states",
+          "All shippers",
+          "Grand total",
+          1,
+          null
+        ]
+      ]
+    }
+  ]
+}
