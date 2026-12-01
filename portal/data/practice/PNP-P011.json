@@ -1,0 +1,60 @@
+{
+  "id": "PNP-P011",
+  "task": "Return rows_after_join, sale_lines, listed_products, products_sold and pct_sold in one row. Start with Products LEFT JOIN OrderDetails. Count matched lines and distinct listed and sold products; round sold percentage to two decimals. Return NULL percentage for an empty catalogue.",
+  "schema": "Products(ProductID INTEGER PRIMARY KEY,Product TEXT); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "rows_after_join",
+    "sale_lines",
+    "listed_products",
+    "products_sold",
+    "pct_sold"
+  ],
+  "solution": "SELECT COUNT(*) AS rows_after_join,COUNT(d.OrderDetailID) AS sale_lines,COUNT(DISTINCT p.ProductID) AS listed_products,COUNT(DISTINCT d.ProductID) AS products_sold,ROUND(100.0*COUNT(DISTINCT d.ProductID)/NULLIF(COUNT(DISTINCT p.ProductID),0),2) AS pct_sold FROM Products p LEFT JOIN OrderDetails d ON d.ProductID=p.ProductID;",
+  "hint": "Count the placeholder rows separately from actual detail matches.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob f8d950741d1020668a7c421b6bdc869ffc4fdbb0. Original full dataset not tested. Standard SQL NULL and empty-table behavior explicitly specified.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Fan-out and orphan lines",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products VALUES (1,'A'),(2,'B'),(3,'C'); INSERT INTO OrderDetails VALUES (1,10,1,2,1),(2,11,1,3,1),(3,11,2,0,1),(4,12,99,100,1);",
+      "expected": [
+        [
+          4,
+          3,
+          3,
+          2,
+          66.67
+        ]
+      ]
+    },
+    {
+      "name": "No sales",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products VALUES (1,'A'),(2,'B');",
+      "expected": [
+        [
+          2,
+          0,
+          2,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Empty catalogue",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO OrderDetails VALUES (1,10,99,1,1);",
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          0,
+          null
+        ]
+      ]
+    }
+  ]
+}
