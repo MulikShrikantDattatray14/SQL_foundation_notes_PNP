@@ -1,0 +1,37 @@
+{
+  "id": "PNP-P050",
+  "task": "Return CustomerID, categories_bought, category_ids (distinct numeric category IDs separated by comma and space in numeric ascending order), and orders (distinct orders with at least one detail line) for customers covering at least ten distinct categories. Exclude NULL customer IDs and NULL category IDs from category counting. Include orders with unmatched products in order count. Sort categories_bought descending, orders descending, CustomerID ascending.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER)",
+  "columns": [
+    "CustomerID",
+    "categories_bought",
+    "category_ids",
+    "orders"
+  ],
+  "solution": "WITH lines AS (SELECT o.CustomerID,o.OrderID,p.CategoryID FROM Orders o JOIN OrderDetails d ON d.OrderID=o.OrderID LEFT JOIN Products p ON p.ProductID=d.ProductID WHERE o.CustomerID IS NOT NULL), cats AS (SELECT DISTINCT CustomerID,CategoryID FROM lines WHERE CategoryID IS NOT NULL), coverage AS (SELECT CustomerID,COUNT(*) AS categories_bought,group_concat(CategoryID, ', ' ORDER BY CategoryID) AS category_ids FROM cats GROUP BY CustomerID HAVING COUNT(*)>=10), ord AS (SELECT CustomerID,COUNT(DISTINCT OrderID) AS orders FROM lines GROUP BY CustomerID) SELECT c.CustomerID,c.categories_bought,c.category_ids,o.orders FROM coverage c JOIN ord o ON o.CustomerID=c.CustomerID ORDER BY c.categories_bought DESC,o.orders DESC,c.CustomerID;",
+  "hint": "Deduplicate customer-category pairs separately from order counts; sort category IDs numerically inside the concatenation.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob cdbac6cd158e97b6dea4097096f10a7fb1474577. Requires SQLite 3.44+ for aggregate ORDER BY. Order count includes all matched order headers with lines even if product references fail; NULL customer IDs excluded.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Numeric ordering and extra unmatched order",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products(ProductID,CategoryID) VALUES (1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(7,8),(8,9),(9,10),(10,11); INSERT INTO Orders(OrderID,CustomerID) VALUES (1,1),(2,1),(3,2); INSERT INTO OrderDetails(OrderDetailID,OrderID,ProductID) VALUES (1,1,10),(2,1,9),(3,1,8),(4,1,7),(5,1,6),(6,1,5),(7,1,4),(8,1,3),(9,1,2),(10,1,1),(11,1,1),(12,2,999),(13,3,1);",
+      "expected": [
+        [
+          1,
+          10,
+          "2, 3, 4, 5, 6, 7, 8, 9, 10, 11",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Repeated category cannot meet threshold",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); INSERT INTO Products(ProductID,CategoryID) VALUES (1,1),(2,1); INSERT INTO Orders(OrderID,CustomerID) VALUES (1,1); INSERT INTO OrderDetails(OrderDetailID,OrderID,ProductID) VALUES (1,1,1),(2,1,2),(3,1,1),(4,1,2),(5,1,1),(6,1,2),(7,1,1),(8,1,2),(9,1,1),(10,1,2),(11,1,1),(12,1,2);",
+      "expected": []
+    }
+  ]
+}
