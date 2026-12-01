@@ -1,0 +1,56 @@
+{
+  "id": "PNP-P055",
+  "task": "Return CategoryName, prev_year_value, latest_year_value and yoy_growth_pct for categories with matched product sales in the latest order calendar year or the preceding year. Map missing category references to Unmapped. Value is Quantity times Sale_Price; absent yearly value is zero. Round growth to two decimals; NULL when previous value is zero. Sort growth descending NULL last, then CategoryName.",
+  "schema": "Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER)",
+  "columns": [
+    "CategoryName",
+    "prev_year_value",
+    "latest_year_value",
+    "yoy_growth_pct"
+  ],
+  "solution": "WITH y AS (SELECT CAST(strftime('%Y',MAX(OrderDate)) AS INTEGER) AS yr FROM Orders), a AS (SELECT c.CategoryID AS cid,COALESCE(c.CategoryName,'Unmapped') AS CategoryName,CAST(strftime('%Y',o.OrderDate) AS INTEGER) AS yr,d.Quantity*p.Sale_Price AS val FROM Orders o JOIN OrderDetails d ON d.OrderID=o.OrderID JOIN Products p ON p.ProductID=d.ProductID LEFT JOIN Category c ON c.CategoryID=p.CategoryID), b AS (SELECT CategoryName,COALESCE(SUM(CASE WHEN a.yr=y.yr-1 THEN val END),0) AS prev_year_value,COALESCE(SUM(CASE WHEN a.yr=y.yr THEN val END),0) AS latest_year_value FROM a CROSS JOIN y WHERE a.yr IN (y.yr-1,y.yr) GROUP BY cid,CategoryName) SELECT *,ROUND(100.0*(latest_year_value-prev_year_value)/NULLIF(prev_year_value,0),2) AS yoy_growth_pct FROM b ORDER BY yoy_growth_pct DESC NULLS LAST,CategoryName;",
+  "hint": "Anchor the year to all orders, then calculate each year's value separately before computing growth.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 2415c76713a73b642a0e67f2635adfa23dceffb6. Observed categories only, unknown products excluded, missing prices ignored in sums, secondary ordering explicitly added.",
+  "solutionProvenance": "Independently adapted reference; not authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Dynamic year, unmapped category and zero baseline",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); INSERT INTO Category VALUES (1,'Audio',1),(2,'Home',1); INSERT INTO Products(ProductID,CategoryID,Sale_Price) VALUES (1,1,10),(2,2,5),(3,99,2); INSERT INTO Orders(OrderID,OrderDate) VALUES (1,'2027-12-31'),(2,'2028-01-01'),(3,'2026-12-31'); INSERT INTO OrderDetails(OrderDetailID,OrderID,ProductID,Quantity) VALUES (1,1,1,2),(2,2,1,3),(3,2,2,2),(4,1,3,5),(5,3,1,99);",
+      "expected": [
+        [
+          "Audio",
+          20,
+          30,
+          50
+        ],
+        [
+          "Unmapped",
+          10,
+          0,
+          -100
+        ],
+        [
+          "Home",
+          0,
+          10,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Latest order without lines anchors year",
+      "setup": "CREATE TABLE Orders(OrderID INTEGER PRIMARY KEY,CustomerID INTEGER,PaymentID INTEGER,OrderDate TEXT,ShipperID INTEGER,Total_Order_Amount REAL,ShipDate TEXT,DeliveryDate TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER,Sub_Category TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL,Type TEXT,Rating REAL); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,OrderID INTEGER,ProductID INTEGER,Quantity INTEGER,SupplierID INTEGER); CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT,Active INTEGER); INSERT INTO Category VALUES (1,'Audio',1); INSERT INTO Products(ProductID,CategoryID,Sale_Price) VALUES (1,1,10); INSERT INTO Orders(OrderID,OrderDate) VALUES (1,'2024-01-01'),(2,'2025-01-01'); INSERT INTO OrderDetails(OrderDetailID,OrderID,ProductID,Quantity) VALUES (1,1,1,2);",
+      "expected": [
+        [
+          "Audio",
+          20,
+          0,
+          -100
+        ]
+      ]
+    }
+  ]
+}
