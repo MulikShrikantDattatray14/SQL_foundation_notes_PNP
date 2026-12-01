@@ -1,0 +1,34 @@
+{
+  "id": "BC-03-008",
+  "task": "Return Email for each lowercase non-NULL email address occurring more than once, once per distinct address, sorted alphabetically.",
+  "schema": "Person(id INTEGER PRIMARY KEY,email TEXT NOT NULL)",
+  "columns": [
+    "Email"
+  ],
+  "ordered": true,
+  "solution": "SELECT email AS Email FROM Person GROUP BY email HAVING COUNT(*)>1 ORDER BY Email;",
+  "hint": "Grouping by email already produces one row per email; filter counts using HAVING.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob 11f5d49cb4c8e8bacb407da34415888cab71d95f. Preserves source requirements.",
+  "solutionProvenance": "Independently adapted reference; no official solution supplied in archive.",
+  "fixtures": [
+    {
+      "name": "Multiple duplicate groups",
+      "setup": "CREATE TABLE Person(id INTEGER PRIMARY KEY,email TEXT NOT NULL); INSERT INTO Person VALUES (1,'z@example.com'),(2,'a@example.com'),(3,'z@example.com'),(4,'a@example.com'),(5,'a@example.com'),(6,'b@example.com');",
+      "expected": [
+        [
+          "a@example.com"
+        ],
+        [
+          "z@example.com"
+        ]
+      ]
+    },
+    {
+      "name": "All unique",
+      "setup": "CREATE TABLE Person(id INTEGER PRIMARY KEY,email TEXT NOT NULL); INSERT INTO Person VALUES (1,'a@example.com'),(2,'b@example.com');",
+      "expected": []
+    }
+  ]
+}
