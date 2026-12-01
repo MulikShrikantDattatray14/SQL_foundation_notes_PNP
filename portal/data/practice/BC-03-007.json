@@ -1,0 +1,33 @@
+{
+  "id": "BC-03-007",
+  "task": "Return name and balance of users whose net balance is strictly greater than 10000. Accounts start at zero; sum all signed transaction amounts. Any order.",
+  "schema": "Users(account INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL); Transactions(trans_id INTEGER PRIMARY KEY,account INTEGER,amount INTEGER,transacted_on TEXT)",
+  "columns": [
+    "name",
+    "balance"
+  ],
+  "ordered": false,
+  "solution": "SELECT u.name,SUM(t.amount) AS balance FROM Users u JOIN Transactions t ON t.account=u.account GROUP BY u.account,u.name HAVING SUM(t.amount)>10000;",
+  "hint": "Include negative transactions in the sum and apply the threshold in HAVING.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob b5548d06e3817241413eff3d0f5ab66669d5c72e. Preserves source requirements.",
+  "solutionProvenance": "Independently adapted reference; no official solution supplied in archive.",
+  "fixtures": [
+    {
+      "name": "Strict threshold and withdrawals",
+      "setup": "CREATE TABLE Users(account INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL); CREATE TABLE Transactions(trans_id INTEGER PRIMARY KEY,account INTEGER,amount INTEGER,transacted_on TEXT); INSERT INTO Users VALUES (1,'Ari'),(2,'Dev'),(3,'Lee'),(4,'Uma'); INSERT INTO Transactions VALUES (1,1,8000,'2026-01-01'),(2,1,4000,'2026-01-02'),(3,1,-1000,'2026-01-03'),(4,2,10000,'2026-01-01'),(5,3,15000,'2026-01-01'),(6,3,-6000,'2026-01-02');",
+      "expected": [
+        [
+          "Ari",
+          11000
+        ]
+      ]
+    },
+    {
+      "name": "No qualifying balances",
+      "setup": "CREATE TABLE Users(account INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL); CREATE TABLE Transactions(trans_id INTEGER PRIMARY KEY,account INTEGER,amount INTEGER,transacted_on TEXT); INSERT INTO Users VALUES (1,'Ari'); INSERT INTO Transactions VALUES (1,1,-500,'2026-01-01'),(2,99,20000,'2026-01-02');",
+      "expected": []
+    }
+  ]
+}
