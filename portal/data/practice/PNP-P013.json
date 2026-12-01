@@ -1,0 +1,50 @@
+{
+  "id": "PNP-P013",
+  "task": "Return State and customer_count for groups with at least five registered customers. Map SQL NULL state to Unknown before grouping, including any literal Unknown in the same group. Sort count descending then State ascending.",
+  "schema": "Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT)",
+  "columns": [
+    "State",
+    "customer_count"
+  ],
+  "solution": "SELECT COALESCE(State,'Unknown') AS State,COUNT(*) AS customer_count FROM Customers GROUP BY COALESCE(State,'Unknown') HAVING COUNT(*)>=5 ORDER BY customer_count DESC,State ASC;",
+  "hint": "Group on the normalized state expression, then apply HAVING.",
+  "version": 1,
+  "ordered": true,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archive blob bd16f49572bc74b52b88f914287d5b218786c08f. Original full dataset not tested. Missing means SQL NULL; literal Unknown merged and threshold applies to all groups.",
+  "solutionProvenance": "Independently authored reference; archived learner and official answers pending.",
+  "fixtures": [
+    {
+      "name": "Threshold and ties",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); INSERT INTO Customers(CustomerID,State) VALUES (1,'Maharashtra'),(2,'Maharashtra'),(3,'Maharashtra'),(4,'Maharashtra'),(5,'Maharashtra'),(6,'Maharashtra'),(101,'Goa'),(102,'Goa'),(103,'Goa'),(104,'Goa'),(105,'Goa'),(201,'Karnataka'),(202,'Karnataka'),(203,'Karnataka'),(204,'Karnataka'),(205,'Karnataka'),(301,'Kerala'),(302,'Kerala'),(303,'Kerala'),(304,'Kerala'),(401,NULL),(402,NULL),(403,NULL),(404,NULL),(405,NULL);",
+      "expected": [
+        [
+          "Maharashtra",
+          6
+        ],
+        [
+          "Goa",
+          5
+        ],
+        [
+          "Karnataka",
+          5
+        ],
+        [
+          "Unknown",
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Missing and literal Unknown",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY,FirstName TEXT,LastName TEXT,City TEXT,State TEXT,Country TEXT,PostalCode TEXT,Phone TEXT,Email TEXT,DateEntered TEXT); INSERT INTO Customers(CustomerID,State) VALUES (1,NULL),(2,NULL),(3,NULL),(4,'Unknown'),(5,'Unknown'),(6,'Goa');",
+      "expected": [
+        [
+          "Unknown",
+          5
+        ]
+      ]
+    }
+  ]
+}
