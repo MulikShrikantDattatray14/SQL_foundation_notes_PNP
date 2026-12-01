@@ -1,0 +1,76 @@
+{
+  "id": "BC-02-009",
+  "task": "Return Name, Grade, Marks using inclusive grade ranges. Use actual SQL NULL for names below grade 8. Sort Grade descending, then Name ascending for grades 8–10 and Marks ascending for grades 1–7. Fixtures avoid unspecified ties.",
+  "schema": "Students(ID INTEGER PRIMARY KEY,Name TEXT,Marks INTEGER); Grades(Grade INTEGER PRIMARY KEY,Min_Mark INTEGER,Max_Mark INTEGER)",
+  "columns": [
+    "Name",
+    "Grade",
+    "Marks"
+  ],
+  "ordered": true,
+  "solution": "SELECT CASE WHEN g.Grade<8 THEN NULL ELSE s.Name END AS Name,g.Grade,s.Marks FROM Students s JOIN Grades g ON s.Marks BETWEEN g.Min_Mark AND g.Max_Mark ORDER BY g.Grade DESC,CASE WHEN g.Grade>=8 THEN s.Name END,CASE WHEN g.Grade<8 THEN s.Marks END;",
+  "hint": "Use a non-equi join with inclusive endpoints and conditional sorting.",
+  "version": 1,
+  "starter": "-- Write your SELECT query here\n",
+  "provenance": "Independent synthetic SQLite adaptation of archived blob 3e4b7adaeaa6ef160d942ea88b4eaa57b8eee9b1. Relevant columns; original dataset not tested. Archived learner returns text 'NULL'; this adaptation explicitly requires actual SQL NULL, distinct from a string. No official SQL answer supplied.",
+  "solutionProvenance": "Independently adapted reference query; not an authenticated official answer.",
+  "fixtures": [
+    {
+      "name": "Grade boundaries and sorting",
+      "setup": "CREATE TABLE Students(ID INTEGER PRIMARY KEY,Name TEXT,Marks INTEGER); CREATE TABLE Grades(Grade INTEGER PRIMARY KEY,Min_Mark INTEGER,Max_Mark INTEGER); INSERT INTO Grades VALUES (1,0,9),(2,10,19),(3,20,29),(4,30,39),(5,40,49),(6,50,59),(7,60,69),(8,70,79),(9,80,89),(10,90,100); INSERT INTO Students VALUES (1,'Zara',80),(2,'Ari',89),(3,'Dev',69),(4,'Ira',60),(5,'Lee',70),(6,'Uma',100);",
+      "expected": [
+        [
+          "Uma",
+          10,
+          100
+        ],
+        [
+          "Ari",
+          9,
+          89
+        ],
+        [
+          "Zara",
+          9,
+          80
+        ],
+        [
+          "Lee",
+          8,
+          70
+        ],
+        [
+          null,
+          7,
+          60
+        ],
+        [
+          null,
+          7,
+          69
+        ]
+      ]
+    },
+    {
+      "name": "Lowest and highest boundary",
+      "setup": "CREATE TABLE Students(ID INTEGER PRIMARY KEY,Name TEXT,Marks INTEGER); CREATE TABLE Grades(Grade INTEGER PRIMARY KEY,Min_Mark INTEGER,Max_Mark INTEGER); INSERT INTO Grades VALUES (1,0,9),(10,90,100); INSERT INTO Students VALUES (1,'A',0),(2,'B',9),(3,'C',90);",
+      "expected": [
+        [
+          "C",
+          10,
+          90
+        ],
+        [
+          null,
+          1,
+          0
+        ],
+        [
+          null,
+          1,
+          9
+        ]
+      ]
+    }
+  ]
+}
