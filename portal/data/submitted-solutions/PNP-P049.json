@@ -1,0 +1,205 @@
+{
+  "id": "PNP-P049",
+  "version": 1,
+  "submittedSql": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n),\n\nranked_products AS (\n    SELECT\n        CategoryName,\n        DENSE_RANK() OVER (\n            PARTITION BY CategoryName\n            ORDER BY units_sold DESC\n        ) AS product_rank,\n        ProductID,\n        Product,\n        units_sold\n    FROM product_sales\n)\n\nSELECT\n    CategoryName,\n    product_rank,\n    ProductID,\n    Product,\n    units_sold\nFROM ranked_products\nWHERE product_rank <= 3\nORDER BY\n    CategoryName ASC,\n    product_rank ASC,\n    ProductID ASC;",
+  "source": "Historical guided learner submission · 2026-12-02 · source commit 807e1952",
+  "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,ProductID INTEGER,Quantity INTEGER); INSERT INTO Category VALUES (1,'Drinks'),(2,'Snacks'); INSERT INTO Products VALUES (1,'Tea',1),(2,'Coffee',1),(3,'Juice',1),(4,'Water',1),(5,'Soda',1),(6,'Cookie',2),(7,'Mystery',99),(8,'Unused',1); INSERT INTO OrderDetails VALUES (11,1,6),(12,1,4),(13,2,8),(14,3,8),(15,4,3),(16,5,1),(17,6,2),(18,7,5);",
+  "steps": [
+    {
+      "title": "Identify the driving table",
+      "fragment": "FROM Products AS P",
+      "explanation": "Start from Products because the result grain is one row per eligible product.",
+      "grain": "One row per product",
+      "count": 8,
+      "query": "SELECT * FROM Products ORDER BY ProductID;",
+      "rule": "Choose the table whose entity is central to the requested output."
+    },
+    {
+      "title": "Preserve unmatched categories",
+      "fragment": "LEFT JOIN Category AS C ON P.CategoryID = C.CategoryID",
+      "explanation": "Mystery survives with a NULL category name. Unused remains for now.",
+      "grain": "One row per product",
+      "count": 8,
+      "query": "SELECT P.ProductID,P.Product,P.CategoryID,C.CategoryName FROM Products P LEFT JOIN Category C ON P.CategoryID=C.CategoryID ORDER BY P.ProductID;",
+      "rule": "The left side preserves unmatched rows."
+    },
+    {
+      "title": "Keep products with sales",
+      "fragment": "INNER JOIN OrderDetails AS OD ON P.ProductID = OD.ProductID",
+      "explanation": "Tea expands to two order lines; Unused disappears. Mystery still has a sale. The count stays eight, but the grain changes.",
+      "grain": "One row per matching order line",
+      "count": 8,
+      "query": "SELECT C.CategoryName,P.ProductID,P.Product,OD.OrderDetailID,OD.Quantity FROM Products AS P LEFT JOIN Category AS C ON P.CategoryID=C.CategoryID INNER JOIN OrderDetails AS OD ON P.ProductID=OD.ProductID ORDER BY P.ProductID,OD.OrderDetailID;",
+      "rule": "Check grain, not just row count, after a join."
+    },
+    {
+      "title": "Replace missing category names",
+      "fragment": "COALESCE(C.CategoryName, 'Unmapped') AS CategoryName",
+      "explanation": "Drinks stays Drinks; NULL becomes Unmapped. This is an illustrative projection before aggregation, not a separate physical operation.",
+      "grain": "One row per matching order line",
+      "count": 8,
+      "query": "SELECT COALESCE(C.CategoryName,'Unmapped') AS CategoryName,P.ProductID,P.Product,OD.Quantity FROM Products AS P LEFT JOIN Category AS C ON P.CategoryID=C.CategoryID INNER JOIN OrderDetails AS OD ON P.ProductID=OD.ProductID ORDER BY P.ProductID,OD.OrderDetailID;",
+      "rule": "COALESCE returns the first non-NULL argument."
+    },
+    {
+      "title": "Aggregate product sales",
+      "fragment": "SUM(OD.Quantity) AS units_sold\nGROUP BY COALESCE(C.CategoryName, 'Unmapped'), P.ProductID, P.Product",
+      "explanation": "Tea: 6 + 4 = 10. Group by product and category label, not just category.",
+      "grain": "One row per sold product",
+      "count": 7,
+      "query": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n)\nSELECT * FROM product_sales ORDER BY CategoryName, ProductID;",
+      "rule": "GROUP BY establishes the aggregated grain."
+    },
+    {
+      "title": "Create ranking partitions",
+      "fragment": "PARTITION BY CategoryName",
+      "explanation": "Drinks has five products, Snacks one, Unmapped one. Partitioning does not collapse rows.",
+      "grain": "One row per sold product",
+      "count": 7,
+      "query": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n)\nSELECT * FROM product_sales ORDER BY CategoryName, ProductID;",
+      "rule": "PARTITION BY defines where ranking restarts."
+    },
+    {
+      "title": "Order within each partition",
+      "fragment": "ORDER BY units_sold DESC",
+      "explanation": "Higher sales receive better ranks. Coffee and Juice are peers. The displayed ordering is a teaching projection, not a guaranteed window output order.",
+      "grain": "One row per sold product",
+      "count": 7,
+      "query": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n)\nSELECT * FROM product_sales ORDER BY CategoryName,units_sold DESC,ProductID;",
+      "rule": "Window ORDER BY defines calculation sequence, not final display order."
+    },
+    {
+      "title": "Assign dense ranks",
+      "fragment": "DENSE_RANK() OVER (PARTITION BY CategoryName ORDER BY units_sold DESC) AS product_rank",
+      "explanation": "Tied sales share a rank; the next distinct total receives the next rank without a gap.",
+      "grain": "One row per ranked product",
+      "count": 7,
+      "query": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n),\n\nranked_products AS (\n    SELECT\n        CategoryName,\n        DENSE_RANK() OVER (\n            PARTITION BY CategoryName\n            ORDER BY units_sold DESC\n        ) AS product_rank,\n        ProductID,\n        Product,\n        units_sold\n    FROM product_sales\n)\n\nSELECT * FROM ranked_products ORDER BY CategoryName,product_rank,ProductID;",
+      "rule": "DENSE_RANK preserves ties without skipping rank numbers."
+    },
+    {
+      "title": "Filter calculated ranks",
+      "fragment": "WHERE product_rank <= 3",
+      "explanation": "Soda is removed. Use an outer query because WHERE at the window calculation level cannot filter a window result.",
+      "grain": "One row per qualifying product",
+      "count": 6,
+      "query": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n),\n\nranked_products AS (\n    SELECT\n        CategoryName,\n        DENSE_RANK() OVER (\n            PARTITION BY CategoryName\n            ORDER BY units_sold DESC\n        ) AS product_rank,\n        ProductID,\n        Product,\n        units_sold\n    FROM product_sales\n)\n\nSELECT CategoryName,product_rank,ProductID,Product,units_sold FROM ranked_products WHERE product_rank<=3 ORDER BY CategoryName,product_rank,ProductID;",
+      "rule": "Calculate window results inside; filter outside."
+    },
+    {
+      "title": "Sort final result",
+      "fragment": "ORDER BY CategoryName ASC, product_rank ASC, ProductID ASC",
+      "explanation": "Sort category, rank and ID. ProductID is a display tie-breaker only, not a ranking key.",
+      "grain": "One row per qualifying product",
+      "count": 6,
+      "query": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n),\n\nranked_products AS (\n    SELECT\n        CategoryName,\n        DENSE_RANK() OVER (\n            PARTITION BY CategoryName\n            ORDER BY units_sold DESC\n        ) AS product_rank,\n        ProductID,\n        Product,\n        units_sold\n    FROM product_sales\n)\n\nSELECT\n    CategoryName,\n    product_rank,\n    ProductID,\n    Product,\n    units_sold\nFROM ranked_products\nWHERE product_rank <= 3\nORDER BY\n    CategoryName ASC,\n    product_rank ASC,\n    ProductID ASC;",
+      "rule": "Final ORDER BY determines presentation order."
+    }
+  ],
+  "assumptions": "Category names must uniquely identify categories, with no genuine category named Unmapped and no missing names on mapped categories. Actual PNP dataset and SQL Server execution remain unverified.",
+  "scenarios": [
+    [
+      "Tea",
+      "Multiple order lines"
+    ],
+    [
+      "Coffee and Juice",
+      "Equal sales"
+    ],
+    [
+      "Mystery",
+      "Missing category"
+    ],
+    [
+      "Unused",
+      "No order lines"
+    ],
+    [
+      "Soda",
+      "Outside top three ranks"
+    ],
+    [
+      "Cookie",
+      "Separate category"
+    ]
+  ],
+  "blocks": [
+    {
+      "name": "CTE 1 · product_sales",
+      "stages": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "note": "FROM and joins establish eligible order lines. GROUP BY uses the COALESCE expression, then SUM and projection return product totals. COALESCE is not an independent logical processing phase."
+    },
+    {
+      "name": "CTE 2 · ranked_products",
+      "stages": [
+        5,
+        6,
+        7
+      ],
+      "note": "FROM product_sales supplies seven aggregated rows. Window partition, ordering and DENSE_RANK calculate rank, then SELECT projects the columns."
+    },
+    {
+      "name": "Outer SELECT",
+      "stages": [
+        8,
+        9
+      ],
+      "note": "FROM ranked_products supplies seven rows. WHERE retains six, SELECT projects, then ORDER BY sorts. Each query block has a separate logical order."
+    }
+  ],
+  "quiz": [
+    [
+      "Which side preserves products with missing categories?",
+      [
+        "Category",
+        "Products"
+      ],
+      1
+    ],
+    [
+      "Which join excludes products without sales?",
+      [
+        "LEFT JOIN",
+        "INNER JOIN"
+      ],
+      1
+    ],
+    [
+      "What is the grain after aggregation?",
+      [
+        "One row per category",
+        "One row per sold product"
+      ],
+      1
+    ],
+    [
+      "Which rank sequence is dense?",
+      [
+        "1, 2, 2, 4",
+        "1, 2, 2, 3"
+      ],
+      1
+    ],
+    [
+      "Does window ORDER BY guarantee display order?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ],
+    [
+      "Can WHERE filter a window result in the same SQLite query block?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

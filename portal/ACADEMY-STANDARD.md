@@ -11,3 +11,6 @@ Implementation-first rollout: each of Chapters 2–16 receives a real SQLite top
 
 
 2026-12-02: Approved desktop foundation, desktop practice and mobile mockups are the visual benchmark. First shared shell pass: navy header, internal learning navigation, neutral canvas, restrained panels, compact sidebar and dark SQL surfaces. No fabricated progress counts. Further visual matching and content/fixture integration remain.
+
+## Submitted-solution learning tabs (approved 2026-12-02)
+For authentic user submissions only, retain exact SQL and independently authored progressive explanation and logical query-block order views, using one consistent fixture, actual runnable stage queries, expected row counts/grain, visual comparisons, revision and recall. Never substitute a reference answer or invent a submission. Unintegrated tabs explain availability. P049 is first pilot; historical import and authenticated future submission storage remain pending. Logical order is conceptual, not a physical plan. Preserve source and caveats.

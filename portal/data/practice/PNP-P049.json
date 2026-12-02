@@ -1,0 +1,87 @@
+{
+  "id": "PNP-P049",
+  "version": 1,
+  "task": "Rank sold products by total units sold within each category. Return all products in dense ranks 1–3, preserving ties. Missing category matches use Unmapped. Exclude unsold products. Sort by category name, rank, then product ID.",
+  "schema": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,ProductID INTEGER,Quantity INTEGER);",
+  "starter": "SELECT * FROM Products;",
+  "ordered": true,
+  "columns": [
+    "CategoryName",
+    "product_rank",
+    "ProductID",
+    "Product",
+    "units_sold"
+  ],
+  "fixtures": [
+    {
+      "name": "Extended walkthrough example",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,ProductID INTEGER,Quantity INTEGER); INSERT INTO Category VALUES (1,'Drinks'),(2,'Snacks'); INSERT INTO Products VALUES (1,'Tea',1),(2,'Coffee',1),(3,'Juice',1),(4,'Water',1),(5,'Soda',1),(6,'Cookie',2),(7,'Mystery',99),(8,'Unused',1); INSERT INTO OrderDetails VALUES (11,1,6),(12,1,4),(13,2,8),(14,3,8),(15,4,3),(16,5,1),(17,6,2),(18,7,5);",
+      "expected": [
+        [
+          "Drinks",
+          1,
+          1,
+          "Tea",
+          10
+        ],
+        [
+          "Drinks",
+          2,
+          2,
+          "Coffee",
+          8
+        ],
+        [
+          "Drinks",
+          2,
+          3,
+          "Juice",
+          8
+        ],
+        [
+          "Drinks",
+          3,
+          4,
+          "Water",
+          3
+        ],
+        [
+          "Snacks",
+          1,
+          6,
+          "Cookie",
+          2
+        ],
+        [
+          "Unmapped",
+          1,
+          7,
+          "Mystery",
+          5
+        ]
+      ]
+    },
+    {
+      "name": "No order lines",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,ProductID INTEGER,Quantity INTEGER); INSERT INTO Category VALUES (1,'Drinks'); INSERT INTO Products VALUES(1,'Tea',1);",
+      "expected": []
+    },
+    {
+      "name": "Only unmapped sold product",
+      "setup": "CREATE TABLE Category(CategoryID INTEGER PRIMARY KEY,CategoryName TEXT); CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,CategoryID INTEGER); CREATE TABLE OrderDetails(OrderDetailID INTEGER PRIMARY KEY,ProductID INTEGER,Quantity INTEGER); INSERT INTO Products VALUES(3,'Mystery',99); INSERT INTO OrderDetails VALUES(1,3,2),(2,3,4);",
+      "expected": [
+        [
+          "Unmapped",
+          1,
+          3,
+          "Mystery",
+          6
+        ]
+      ]
+    }
+  ],
+  "hint": "Aggregate product sales first, then rank within each category and filter the ranks at an outer query level.",
+  "solution": "WITH product_sales AS (\n    SELECT\n        COALESCE(C.CategoryName, 'Unmapped') AS CategoryName,\n        P.ProductID,\n        P.Product,\n        SUM(OD.Quantity) AS units_sold\n    FROM Products AS P\n    LEFT JOIN Category AS C\n        ON P.CategoryID = C.CategoryID\n    INNER JOIN OrderDetails AS OD\n        ON P.ProductID = OD.ProductID\n    GROUP BY\n        COALESCE(C.CategoryName, 'Unmapped'),\n        P.ProductID,\n        P.Product\n),\n\nranked_products AS (\n    SELECT\n        CategoryName,\n        DENSE_RANK() OVER (\n            PARTITION BY CategoryName\n            ORDER BY units_sold DESC\n        ) AS product_rank,\n        ProductID,\n        Product,\n        units_sold\n    FROM product_sales\n)\n\nSELECT\n    CategoryName,\n    product_rank,\n    ProductID,\n    Product,\n    units_sold\nFROM ranked_products\nWHERE product_rank <= 3\nORDER BY\n    CategoryName ASC,\n    product_rank ASC,\n    ProductID ASC;",
+  "provenance": "Original P049 task and learner walkthrough inspected at source commit 807e1952. Compact illustrative SQLite fixtures, not the full PNP database.",
+  "solutionProvenance": "Verbatim guided learner submission, 2026-12-02, from source commit 807e1952. No new personal solve credit."
+}

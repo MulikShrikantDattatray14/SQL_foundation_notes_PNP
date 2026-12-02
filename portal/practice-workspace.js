@@ -55,7 +55,7 @@ window.openPracticeWorkspace=async id=>{
    }status.textContent=passed+' / '+fixtures.length+' public fixtures matched. No personal solve credit saved.';
    }finally{for(const b of [run,check,reset])b.disabled=false;editor.disabled=false;}
   }
-  run.onclick=()=>execute(false);check.onclick=()=>execute(true);await tablesReady;
+  run.onclick=()=>execute(false);check.onclick=()=>execute(true);const {mountSolutionTabs}=await import('./solution-tabs.js');await mountSolutionTabs(target,id,runFixture,panel);await tablesReady;
  }catch(e){target.textContent='Practice fixture could not be loaded: '+e.message;}
 };
 })();
