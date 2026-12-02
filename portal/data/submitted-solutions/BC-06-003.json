@@ -1,0 +1,105 @@
+{
+  "id": "BC-06-003",
+  "version": 1,
+  "submittedSql": "SELECT\n    CASE\n        WHEN id % 2 = 0 THEN id - 1\n        WHEN id % 2 = 1 AND (SELECT MAX(id) FROM Seat) > id THEN id + 1\n        ELSE id\n    END AS id,\n    student\nFROM Seat\nORDER BY id ASC;",
+  "source": "Verbatim historical learner SQLite solution, archived solved badge inspected.",
+  "setup": "CREATE TABLE Seat(id INTEGER PRIMARY KEY,student TEXT); INSERT INTO Seat VALUES (1,'Abbot'),(2,'Doris'),(3,'Emerson'),(4,'Green'),(5,'Jeames');",
+  "steps": [
+    {
+      "title": "Read seats",
+      "fragment": "FROM Seat",
+      "explanation": "Five students occupy continuous seat IDs.",
+      "query": "SELECT * FROM Seat ORDER BY id",
+      "count": 5,
+      "grain": "One row per student",
+      "rule": "Preserve all students."
+    },
+    {
+      "title": "Find final seat",
+      "fragment": "SELECT MAX(id) FROM Seat",
+      "explanation": "Maximum ID is 5. It is the unpaired odd seat.",
+      "query": "SELECT MAX(id) AS last_id FROM Seat",
+      "count": 1,
+      "grain": "One scalar result",
+      "rule": "Scalar aggregation supplies the boundary."
+    },
+    {
+      "title": "Inspect parity",
+      "fragment": "id % 2",
+      "explanation": "Even IDs move left; nonfinal odd IDs move right.",
+      "query": "SELECT id,student,id%2 AS parity FROM Seat ORDER BY id",
+      "count": 5,
+      "grain": "One row per student",
+      "rule": "Modulo identifies odd and even."
+    },
+    {
+      "title": "Compute new IDs",
+      "fragment": "CASE WHEN id % 2 = 0 THEN id-1 WHEN id % 2 = 1 AND (SELECT MAX(id) FROM Seat)>id THEN id+1 ELSE id END",
+      "explanation": "Abbot moves to 2, Doris to 1, Emerson to 4, Green to 3; Jeames stays 5.",
+      "query": "SELECT id AS original_id,student,CASE WHEN id%2=0 THEN id-1 WHEN id%2=1 AND (SELECT MAX(id) FROM Seat)>id THEN id+1 ELSE id END AS new_id FROM Seat ORDER BY original_id",
+      "count": 5,
+      "grain": "One row per student",
+      "rule": "Compute before ordering."
+    },
+    {
+      "title": "Final output",
+      "fragment": "SELECT\n    CASE\n        WHEN id % 2 = 0 THEN id - 1\n        WHEN id % 2 = 1 AND (SELECT MAX(id) FROM Seat) > id THEN id + 1\n        ELSE id\n    END AS id,\n    student\nFROM Seat\nORDER BY id ASC;",
+      "explanation": "Return the required output using the original submitted SQL.",
+      "query": "SELECT\n    CASE\n        WHEN id % 2 = 0 THEN id - 1\n        WHEN id % 2 = 1 AND (SELECT MAX(id) FROM Seat) > id THEN id + 1\n        ELSE id\n    END AS id,\n    student\nFROM Seat\nORDER BY id ASC;",
+      "count": 5,
+      "grain": "One row per student",
+      "rule": "Compare result columns and required order."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Scalar MAX subquery",
+      "stages": [
+        1
+      ],
+      "note": "FROM Seat → MAX(id) → scalar projection."
+    },
+    {
+      "name": "Outer SELECT",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM Seat → CASE projection using the maximum → ORDER BY the new id alias."
+    }
+  ],
+  "scenarios": [
+    [
+      "Odd pair member",
+      "Moves to next seat"
+    ],
+    [
+      "Even member",
+      "Moves to previous seat"
+    ],
+    [
+      "Final odd ID",
+      "Remains unchanged"
+    ]
+  ],
+  "assumptions": "Continuous IDs starting at one are essential; this solution is not a general swap-by-position algorithm for gapped IDs.",
+  "quiz": [
+    [
+      "What happens to the final odd seat?",
+      [
+        "Stays unchanged",
+        "Moves to a new nonexistent seat"
+      ],
+      0
+    ],
+    [
+      "What is id % 2 for even IDs?",
+      [
+        "0",
+        "1"
+      ],
+      0
+    ]
+  ]
+}

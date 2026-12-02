@@ -1,0 +1,105 @@
+{
+  "id": "BC-06-002",
+  "version": 1,
+  "submittedSql": "SELECT employee_id\nFROM Employees\nWHERE manager_id NOT IN (\n    SELECT employee_id\n    FROM Employees\n)\n  AND salary < 30000\nORDER BY employee_id;",
+  "source": "Verbatim historical learner SQLite solution, archived solved badge inspected.",
+  "setup": "CREATE TABLE Employees(employee_id INTEGER PRIMARY KEY,name TEXT,manager_id INTEGER,salary INTEGER); INSERT INTO Employees VALUES (3,'Mila',9,60301),(12,'Antonella',NULL,31000),(13,'Emery',NULL,67084),(1,'Kalel',11,21241),(9,'Mikaela',NULL,50937),(11,'Joziah',6,28485);",
+  "steps": [
+    {
+      "title": "Read employee roster",
+      "fragment": "FROM Employees",
+      "explanation": "Six employees are present, including two low-salary reports.",
+      "query": "SELECT * FROM Employees ORDER BY employee_id",
+      "count": 6,
+      "grain": "One row per employee",
+      "rule": "A self-reference can use the same table twice."
+    },
+    {
+      "title": "Build current employee ID set",
+      "fragment": "SELECT employee_id FROM Employees",
+      "explanation": "The manager lookup set contains IDs 1, 3, 9, 11, 12, 13.",
+      "query": "SELECT employee_id FROM Employees ORDER BY employee_id",
+      "count": 6,
+      "grain": "One row per current employee",
+      "rule": "Primary keys are non-NULL."
+    },
+    {
+      "title": "Inspect missing managers",
+      "fragment": "manager_id NOT IN (SELECT employee_id FROM Employees)",
+      "explanation": "Joziah's manager 6 is absent. Kalel's manager 11 exists. NULL manager IDs mean no manager, not a departed one.",
+      "query": "SELECT employee_id,manager_id,manager_id NOT IN (SELECT employee_id FROM Employees) AS departed FROM Employees ORDER BY employee_id",
+      "count": 6,
+      "grain": "One row per employee",
+      "rule": "Unknown is not true."
+    },
+    {
+      "title": "Apply salary boundary",
+      "fragment": "AND salary < 30000",
+      "explanation": "Only employee 11 meets both conditions.",
+      "query": "SELECT * FROM Employees WHERE manager_id NOT IN (SELECT employee_id FROM Employees) AND salary<30000 ORDER BY employee_id",
+      "count": 1,
+      "grain": "One row per qualifying employee",
+      "rule": "Strict boundaries matter."
+    },
+    {
+      "title": "Final output",
+      "fragment": "SELECT employee_id\nFROM Employees\nWHERE manager_id NOT IN (\n    SELECT employee_id\n    FROM Employees\n)\n  AND salary < 30000\nORDER BY employee_id;",
+      "explanation": "Return the required output using the original submitted SQL.",
+      "query": "SELECT employee_id\nFROM Employees\nWHERE manager_id NOT IN (\n    SELECT employee_id\n    FROM Employees\n)\n  AND salary < 30000\nORDER BY employee_id;",
+      "count": 1,
+      "grain": "One row per employee",
+      "rule": "Compare result columns and required order."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Employee ID subquery",
+      "stages": [
+        1
+      ],
+      "note": "FROM Employees → SELECT employee_id."
+    },
+    {
+      "name": "Outer SELECT",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM Employees → WHERE membership and salary predicates → SELECT → ORDER BY."
+    }
+  ],
+  "scenarios": [
+    [
+      "Kalel",
+      "Low salary but current manager"
+    ],
+    [
+      "Joziah",
+      "Low salary and absent manager"
+    ],
+    [
+      "No manager",
+      "NULL is not evidence of departure"
+    ]
+  ],
+  "assumptions": "The employee primary key prevents NULL in the comparison set. No manager is not a departed manager.",
+  "quiz": [
+    [
+      "Does salary 30000 qualify?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ],
+    [
+      "Does NULL manager_id satisfy NOT IN against a nonempty non-NULL list?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

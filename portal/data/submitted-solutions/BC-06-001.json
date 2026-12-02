@@ -1,0 +1,101 @@
+{
+  "id": "BC-06-001",
+  "version": 1,
+  "submittedSql": "SELECT\n    id,\n    name\nFROM Students\nWHERE department_id NOT IN (\n    SELECT id\n    FROM Departments\n)\nORDER BY id ASC;",
+  "source": "Verbatim historical learner SQLite solution, archived solved badge inspected.",
+  "setup": "CREATE TABLE Departments(id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE Students(id INTEGER PRIMARY KEY,name TEXT,department_id INTEGER); INSERT INTO Departments VALUES (1,'Electrical Engineering'),(7,'Computer Engineering'),(13,'Bussiness Administration'); INSERT INTO Students VALUES (23,'Alice',1),(1,'Bob',7),(5,'Jennifer',13),(2,'John',14),(4,'Jasmine',77),(3,'Steve',74),(6,'Luis',1),(8,'Jonathan',7),(7,'Daiana',33),(11,'Madelynn',1);",
+  "steps": [
+    {
+      "title": "Read enrolled students",
+      "fragment": "FROM Students",
+      "explanation": "Ten student records are the driving input.",
+      "query": "SELECT * FROM Students ORDER BY id",
+      "count": 10,
+      "grain": "One row per student",
+      "rule": "Start with the target entity."
+    },
+    {
+      "title": "Build valid department set",
+      "fragment": "SELECT id FROM Departments",
+      "explanation": "Departments 1, 7 and 13 still exist. This independent subquery supplies membership keys.",
+      "query": "SELECT id FROM Departments ORDER BY id",
+      "count": 3,
+      "grain": "One row per department",
+      "rule": "Subquery returns the comparison set."
+    },
+    {
+      "title": "Inspect membership",
+      "fragment": "department_id NOT IN (SELECT id FROM Departments)",
+      "explanation": "The four invalid department IDs produce true. A NULL department ID generally produces unknown when the set is nonempty.",
+      "query": "SELECT id,name,department_id,department_id NOT IN (SELECT id FROM Departments) AS invalid_department FROM Students ORDER BY id",
+      "count": 10,
+      "grain": "One row per student",
+      "rule": "NOT IN requires careful NULL reasoning."
+    },
+    {
+      "title": "Filter invalid departments",
+      "fragment": "WHERE department_id NOT IN (...)",
+      "explanation": "John, Steve, Jasmine and Daiana survive.",
+      "query": "SELECT * FROM Students WHERE department_id NOT IN (SELECT id FROM Departments) ORDER BY id",
+      "count": 4,
+      "grain": "One row per qualifying student",
+      "rule": "Anti-membership excludes matched keys."
+    },
+    {
+      "title": "Final output",
+      "fragment": "SELECT\n    id,\n    name\nFROM Students\nWHERE department_id NOT IN (\n    SELECT id\n    FROM Departments\n)\nORDER BY id ASC;",
+      "explanation": "Return the required output using the original submitted SQL.",
+      "query": "SELECT\n    id,\n    name\nFROM Students\nWHERE department_id NOT IN (\n    SELECT id\n    FROM Departments\n)\nORDER BY id ASC;",
+      "count": 4,
+      "grain": "One row per student",
+      "rule": "Compare result columns and required order."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Department subquery",
+      "stages": [
+        1
+      ],
+      "note": "FROM Departments → SELECT id."
+    },
+    {
+      "name": "Outer student query",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM Students → WHERE against the subquery set → SELECT id and name → ORDER BY id."
+    }
+  ],
+  "scenarios": [
+    [
+      "Source ordering",
+      "Archived example is unsorted; explicit requested ascending order is used."
+    ],
+    [
+      "Missing key",
+      "14, 74, 77 and 33 are absent"
+    ]
+  ],
+  "assumptions": "NOT IN with a NULL left key and a nonempty right set yields unknown. With an empty right set SQLite returns true even for a NULL left key; source does not specify unknown enrollments. A stricter production variant would explicitly exclude NULL department IDs.",
+  "quiz": [
+    [
+      "Which operation identifies missing department keys?",
+      [
+        "NOT IN",
+        "INNER JOIN"
+      ],
+      0
+    ],
+    [
+      "What order is required?",
+      [
+        "Student ID ascending",
+        "Department ID descending"
+      ],
+      0
+    ]
+  ]
+}

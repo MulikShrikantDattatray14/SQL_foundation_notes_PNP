@@ -1,0 +1,105 @@
+{
+  "id": "BC-01-003",
+  "version": 1,
+  "submittedSql": "SELECT N,\n       CASE\n           WHEN P IS NULL THEN 'Root'\n           WHEN N IN (SELECT DISTINCT P FROM BST WHERE P IS NOT NULL) THEN 'Inner'\n           ELSE 'Leaf'\n       END AS NodeType\nFROM BST\nORDER BY N;",
+  "source": "Verbatim historical learner SQLite solution, archived solved badge inspected.",
+  "setup": "CREATE TABLE BST(N INTEGER PRIMARY KEY,P INTEGER); INSERT INTO BST VALUES (1,2),(3,2),(6,8),(9,8),(2,5),(8,5),(5,NULL);",
+  "steps": [
+    {
+      "title": "Read tree nodes",
+      "fragment": "FROM BST",
+      "explanation": "Seven nodes form the sample tree.",
+      "query": "SELECT * FROM BST ORDER BY N",
+      "count": 7,
+      "grain": "One row per node",
+      "rule": "N identifies a node; P identifies its parent."
+    },
+    {
+      "title": "Find nodes with children",
+      "fragment": "SELECT DISTINCT P FROM BST WHERE P IS NOT NULL",
+      "explanation": "2, 5 and 8 occur as parents. NULL is not a node.",
+      "query": "SELECT DISTINCT P FROM BST WHERE P IS NOT NULL ORDER BY P",
+      "count": 3,
+      "grain": "One row per distinct parent",
+      "rule": "DISTINCT removes duplicate parent keys."
+    },
+    {
+      "title": "Identify root and membership",
+      "fragment": "P IS NULL / N IN (...)",
+      "explanation": "Node 5 has no parent and also occurs in the parent set. Root classification must win.",
+      "query": "SELECT N,P,P IS NULL AS root_flag,N IN (SELECT DISTINCT P FROM BST WHERE P IS NOT NULL) AS has_children FROM BST ORDER BY N",
+      "count": 7,
+      "grain": "One row per node",
+      "rule": "CASE branch order is significant."
+    },
+    {
+      "title": "Assign node types",
+      "fragment": "CASE WHEN P IS NULL THEN 'Root' WHEN N IN (...) THEN 'Inner' ELSE 'Leaf' END",
+      "explanation": "Root: 5; inner: 2, 8; leaves: 1, 3, 6, 9.",
+      "query": "SELECT N,CASE WHEN P IS NULL THEN 'Root' WHEN N IN (SELECT DISTINCT P FROM BST WHERE P IS NOT NULL) THEN 'Inner' ELSE 'Leaf' END AS NodeType FROM BST",
+      "count": 7,
+      "grain": "One row per node",
+      "rule": "First true CASE branch wins."
+    },
+    {
+      "title": "Final output",
+      "fragment": "SELECT N,\n       CASE\n           WHEN P IS NULL THEN 'Root'\n           WHEN N IN (SELECT DISTINCT P FROM BST WHERE P IS NOT NULL) THEN 'Inner'\n           ELSE 'Leaf'\n       END AS NodeType\nFROM BST\nORDER BY N;",
+      "explanation": "Return the required output using the original submitted SQL.",
+      "query": "SELECT N,\n       CASE\n           WHEN P IS NULL THEN 'Root'\n           WHEN N IN (SELECT DISTINCT P FROM BST WHERE P IS NOT NULL) THEN 'Inner'\n           ELSE 'Leaf'\n       END AS NodeType\nFROM BST\nORDER BY N;",
+      "count": 7,
+      "grain": "One row per node",
+      "rule": "Compare result columns and required order."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Parent-key subquery",
+      "stages": [
+        1
+      ],
+      "note": "FROM BST → WHERE P IS NOT NULL → SELECT P → DISTINCT."
+    },
+    {
+      "name": "Outer SELECT",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM BST → SELECT CASE using parent membership → ORDER BY N."
+    }
+  ],
+  "scenarios": [
+    [
+      "Root 5",
+      "No parent"
+    ],
+    [
+      "Inner 2 and 8",
+      "Have children and a parent"
+    ],
+    [
+      "Leaves",
+      "Never appear as parent IDs"
+    ]
+  ],
+  "assumptions": "Assumes a valid tree. A single-node tree is classified Root because the first branch wins.",
+  "quiz": [
+    [
+      "Why check root before inner?",
+      [
+        "Root may also have children",
+        "Root is always the largest ID"
+      ],
+      0
+    ],
+    [
+      "Does DISTINCT in the subquery change the outer grain?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}
