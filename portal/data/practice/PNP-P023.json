@@ -1,0 +1,61 @@
+{
+  "id": "PNP-P023",
+  "version": 1,
+  "task": "Return ProductID, Product, Sub_Category, Sale_Price for chocolate or cookie sub-categories (any case), Sale_Price strictly below 250, and names not marked sugar-free. Sort Sale_Price then ProductID.",
+  "schema": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY, Product TEXT, Sub_Category TEXT, Sale_Price REAL);",
+  "columns": [
+    "ProductID",
+    "Product",
+    "Sub_Category",
+    "Sale_Price"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Products;",
+  "fixtures": [
+    {
+      "name": "Archive illustrative sample",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY, Product TEXT, Sub_Category TEXT, Sale_Price REAL); INSERT INTO Products VALUES (1,'Cocoa Cookie','Cookies',200),(2,'Sugar-free Choc','Chocolate',150),(3,'Tea Biscuit','Biscuits',100),(4,'Dark Bar','CHOCOLATE',249);",
+      "expected": [
+        [
+          1,
+          "Cocoa Cookie",
+          "Cookies",
+          200
+        ],
+        [
+          4,
+          "Dark Bar",
+          "CHOCOLATE",
+          249
+        ]
+      ]
+    },
+    {
+      "name": "Boundary and ties",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY, Product TEXT, Sub_Category TEXT, Sale_Price REAL); INSERT INTO Products VALUES (5,'Bar','Chocolate',250),(4,'Cookie','COOKIE',100),(2,'Dark','Chocolate',100),(3,'SUGAR-FREE Bar','Chocolate',50),(1,'Other','Tea',20);",
+      "expected": [
+        [
+          2,
+          "Dark",
+          "Chocolate",
+          100
+        ],
+        [
+          4,
+          "Cookie",
+          "COOKIE",
+          100
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY, Product TEXT, Sub_Category TEXT, Sale_Price REAL);",
+      "expected": []
+    }
+  ],
+  "hint": "Group the OR conditions before applying price and exclusion filters.",
+  "solution": "SELECT ProductID,Product,Sub_Category,Sale_Price FROM Products WHERE (LOWER(Sub_Category) LIKE '%chocolate%' OR LOWER(Sub_Category) LIKE '%cookie%') AND Sale_Price<250 AND LOWER(Product) NOT LIKE '%sugar-free%' ORDER BY Sale_Price,ProductID;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. Independent adapted answer; original official answer remains deferred.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

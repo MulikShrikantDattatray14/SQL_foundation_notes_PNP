@@ -1,0 +1,64 @@
+{
+  "id": "BC-08-012",
+  "version": 1,
+  "task": "Return distinct CITY names that either do not start with a vowel OR do not end with a vowel. Treat uppercase and lowercase vowels alike; no required order.",
+  "schema": "CREATE TABLE STATION(ID INTEGER, CITY TEXT, STATE TEXT, LAT_N REAL, LONG_W REAL);",
+  "columns": [
+    "CITY"
+  ],
+  "ordered": false,
+  "starter": "SELECT * FROM STATION;",
+  "fixtures": [
+    {
+      "name": "Archive sample",
+      "setup": "CREATE TABLE STATION(ID INTEGER, CITY TEXT, STATE TEXT, LAT_N REAL, LONG_W REAL); INSERT INTO STATION VALUES (1,'ABC','CA',10,20),(2,'DEF','TX',15,25),(3,'BOSTON','MA',20,30),(4,'CHICAGO','IL',30,40),(5,'AUSTIN','TX',25,35);",
+      "expected": [
+        [
+          "ABC"
+        ],
+        [
+          "DEF"
+        ],
+        [
+          "BOSTON"
+        ],
+        [
+          "CHICAGO"
+        ],
+        [
+          "AUSTIN"
+        ]
+      ]
+    },
+    {
+      "name": "Vowels and duplicates",
+      "setup": "CREATE TABLE STATION(ID INTEGER, CITY TEXT, STATE TEXT, LAT_N REAL, LONG_W REAL); INSERT INTO STATION VALUES (1,'Ada','CA',10,20),(2,'Oslo','CA',10,20),(3,'Boston','CA',10,20),(4,'Austin','CA',10,20),(5,'Chicago','CA',10,20),(6,'Boston','CA',10,20),(7,'','CA',10,20),(8,NULL,'CA',10,20),(9,'aBc','CA',10,20);",
+      "expected": [
+        [
+          "Boston"
+        ],
+        [
+          "Austin"
+        ],
+        [
+          "Chicago"
+        ],
+        [
+          ""
+        ],
+        [
+          "aBc"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE STATION(ID INTEGER, CITY TEXT, STATE TEXT, LAT_N REAL, LONG_W REAL);",
+      "expected": []
+    }
+  ],
+  "hint": "One failed vowel endpoint is enough; remove repeated city names.",
+  "solution": "SELECT DISTINCT CITY FROM STATION WHERE CITY NOT GLOB '[AEIOUaeiou]*' OR CITY NOT GLOB '*[AEIOUaeiou]';",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. ",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

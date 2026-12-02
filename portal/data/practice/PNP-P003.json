@@ -1,0 +1,115 @@
+{
+  "id": "PNP-P003",
+  "version": 1,
+  "task": "Return CustomerID, FirstName, LastName, trimmed City and State for Bengaluru, Mumbai, Delhi, Hyderabad and Chennai, including Bangalore, Bombay and New Delhi. Match case-insensitively after trimming. Sort normalized city then CustomerID.",
+  "schema": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, City TEXT, State TEXT);",
+  "columns": [
+    "CustomerID",
+    "FirstName",
+    "LastName",
+    "City",
+    "State"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Customers;",
+  "fixtures": [
+    {
+      "name": "Archive illustrative sample",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, City TEXT, State TEXT); INSERT INTO Customers VALUES (12,'Asha','Rao',' Bengaluru ','Karnataka'),(5,'Nisha','Shah','MUMBAI','Maharashtra'),(21,'Riya','Patil','Pune','Maharashtra'),(3,'Dev','Kumar','Delhi','Delhi'),(7,'Mira','Das','Bengaluru','Karnataka'),(9,'Farah','Ali',' Chennai ','Tamil Nadu'),(14,'Isha','Kumar','Bangalore','Karnataka'),(6,'Omar','Khan',' Bombay ','Maharashtra'),(8,'Lea','Singh','New Delhi','Delhi');",
+      "expected": [
+        [
+          14,
+          "Isha",
+          "Kumar",
+          "Bangalore",
+          "Karnataka"
+        ],
+        [
+          7,
+          "Mira",
+          "Das",
+          "Bengaluru",
+          "Karnataka"
+        ],
+        [
+          12,
+          "Asha",
+          "Rao",
+          "Bengaluru",
+          "Karnataka"
+        ],
+        [
+          6,
+          "Omar",
+          "Khan",
+          "Bombay",
+          "Maharashtra"
+        ],
+        [
+          9,
+          "Farah",
+          "Ali",
+          "Chennai",
+          "Tamil Nadu"
+        ],
+        [
+          3,
+          "Dev",
+          "Kumar",
+          "Delhi",
+          "Delhi"
+        ],
+        [
+          5,
+          "Nisha",
+          "Shah",
+          "MUMBAI",
+          "Maharashtra"
+        ],
+        [
+          8,
+          "Lea",
+          "Singh",
+          "New Delhi",
+          "Delhi"
+        ]
+      ]
+    },
+    {
+      "name": "Normalization and missing",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, City TEXT, State TEXT); INSERT INTO Customers VALUES (4,'A','B',' mumbai ','MH'),(1,'C','D','Mumbai','MH'),(2,'E','F','Hyderabad','TS'),(3,'G','H',NULL,'MH');",
+      "expected": [
+        [
+          2,
+          "E",
+          "F",
+          "Hyderabad",
+          "TS"
+        ],
+        [
+          1,
+          "C",
+          "D",
+          "Mumbai",
+          "MH"
+        ],
+        [
+          4,
+          "A",
+          "B",
+          "mumbai",
+          "MH"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, City TEXT, State TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Normalize the city in filtering and ordering, not in its displayed case.",
+  "solution": "SELECT CustomerID,FirstName,LastName,TRIM(City) AS City,State FROM Customers WHERE UPPER(TRIM(City)) IN ('BENGALURU','MUMBAI','DELHI','HYDERABAD','CHENNAI','BANGALORE','BOMBAY','NEW DELHI') ORDER BY LOWER(TRIM(City)),CustomerID;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. Ordering follows archived SQLite learner solution and illustrative output; case-sensitive reference ordering can differ.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

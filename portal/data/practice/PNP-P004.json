@@ -1,0 +1,87 @@
+{
+  "id": "PNP-P004",
+  "version": 1,
+  "task": "Return CustomerID, FirstName, LastName, original Email and issue for missing email, literal spaces, or failure of the simplified name@domain.tld shape. Use issue labels Missing, Contains a space, Not in name@domain.tld form in that priority. Sort CustomerID.",
+  "schema": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, Email TEXT);",
+  "columns": [
+    "CustomerID",
+    "FirstName",
+    "LastName",
+    "Email",
+    "issue"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Customers;",
+  "fixtures": [
+    {
+      "name": "Archive illustrative sample",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, Email TEXT); INSERT INTO Customers VALUES (1,'Asha','Rao',NULL),(2,'Ben','Das','ben das@example.com'),(3,'Cia','Sen','cia.example.com'),(4,'Dev','Roy','dev@example.com');",
+      "expected": [
+        [
+          1,
+          "Asha",
+          "Rao",
+          null,
+          "Missing"
+        ],
+        [
+          2,
+          "Ben",
+          "Das",
+          "ben das@example.com",
+          "Contains a space"
+        ],
+        [
+          3,
+          "Cia",
+          "Sen",
+          "cia.example.com",
+          "Not in name@domain.tld form"
+        ]
+      ]
+    },
+    {
+      "name": "Priority and boundaries",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, Email TEXT); INSERT INTO Customers VALUES (1,'A','B','   '),(2,'C','D',''),(3,'E','F','a b'),(4,'G','H','a@b.c'),(5,'I','J','a@b.'),(6,'K','L','a@@b.c');",
+      "expected": [
+        [
+          1,
+          "A",
+          "B",
+          "   ",
+          "Missing"
+        ],
+        [
+          2,
+          "C",
+          "D",
+          "",
+          "Missing"
+        ],
+        [
+          3,
+          "E",
+          "F",
+          "a b",
+          "Contains a space"
+        ],
+        [
+          5,
+          "I",
+          "J",
+          "a@b.",
+          "Not in name@domain.tld form"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, Email TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Compute the label first, then keep rows with a non-NULL issue.",
+  "solution": "WITH issues AS (SELECT CustomerID,FirstName,LastName,Email,CASE WHEN Email IS NULL OR TRIM(Email)='' THEN 'Missing' WHEN Email LIKE '% %' THEN 'Contains a space' WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form' END AS issue FROM Customers) SELECT * FROM issues WHERE issue IS NOT NULL ORDER BY CustomerID;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. Simplified LIKE shape is not real-world email validation.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

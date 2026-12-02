@@ -1,0 +1,59 @@
+{
+  "id": "BC-0A-018",
+  "version": 1,
+  "task": "Return CompanyName and UPPER(Country) as CountryUpper for company names beginning with A, E, I, O or U (case-insensitive). Sort CompanyName ascending.",
+  "schema": "CREATE TABLE Customers(CompanyName TEXT, Country TEXT);",
+  "columns": [
+    "CompanyName",
+    "CountryUpper"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Customers;",
+  "fixtures": [
+    {
+      "name": "Illustrative companies",
+      "setup": "CREATE TABLE Customers(CompanyName TEXT, Country TEXT); INSERT INTO Customers VALUES ('Alfreds','Germany'),('Bravo','Spain'),('Island','uk'),('eastern','India');",
+      "expected": [
+        [
+          "Alfreds",
+          "GERMANY"
+        ],
+        [
+          "Island",
+          "UK"
+        ],
+        [
+          "eastern",
+          "INDIA"
+        ]
+      ]
+    },
+    {
+      "name": "Case and missing values",
+      "setup": "CREATE TABLE Customers(CompanyName TEXT, Country TEXT); INSERT INTO Customers VALUES ('U','usa'),('ocean',NULL),('Eagle','France'),('','India'),(NULL,'India'),(' Ada','India');",
+      "expected": [
+        [
+          "Eagle",
+          "FRANCE"
+        ],
+        [
+          "U",
+          "USA"
+        ],
+        [
+          "ocean",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Customers(CompanyName TEXT, Country TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Normalize only the initial character for matching; preserve CompanyName.",
+  "solution": "SELECT CompanyName, UPPER(Country) AS CountryUpper FROM Customers WHERE UPPER(SUBSTR(CompanyName,1,1)) IN ('A','E','I','O','U') ORDER BY CompanyName;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. Original archive expects 12 full-dataset rows; SQLite binary ordering is used in these fixtures.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

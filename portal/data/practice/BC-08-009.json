@@ -1,0 +1,56 @@
+{
+  "id": "BC-08-009",
+  "version": 1,
+  "task": "Return patient_id, patient_name and conditions for patients with a space-separated condition code beginning with uppercase DIAB1. Sort by patient_id ascending.",
+  "schema": "CREATE TABLE Patients(patient_id INTEGER PRIMARY KEY, patient_name TEXT, conditions TEXT);",
+  "columns": [
+    "patient_id",
+    "patient_name",
+    "conditions"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Patients;",
+  "fixtures": [
+    {
+      "name": "Archive sample",
+      "setup": "CREATE TABLE Patients(patient_id INTEGER PRIMARY KEY, patient_name TEXT, conditions TEXT); INSERT INTO Patients VALUES (1,'Daniel','YFEV COUGH'),(2,'Alice',''),(3,'Bob','DIAB100 MYOP'),(4,'George','ACNE DIAB100'),(5,'Alain','DIAB201');",
+      "expected": [
+        [
+          3,
+          "Bob",
+          "DIAB100 MYOP"
+        ],
+        [
+          4,
+          "George",
+          "ACNE DIAB100"
+        ]
+      ]
+    },
+    {
+      "name": "Code boundaries",
+      "setup": "CREATE TABLE Patients(patient_id INTEGER PRIMARY KEY, patient_name TEXT, conditions TEXT); INSERT INTO Patients VALUES (5,'E','XDIAB100'),(4,'D','DIAB1 DIAB123'),(3,'C','A DIAB1'),(2,'B','diab100'),(1,'A',NULL);",
+      "expected": [
+        [
+          3,
+          "C",
+          "A DIAB1"
+        ],
+        [
+          4,
+          "D",
+          "DIAB1 DIAB123"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Patients(patient_id INTEGER PRIMARY KEY, patient_name TEXT, conditions TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Test the beginning of the whole string and the beginning of a subsequent code separately.",
+  "solution": "SELECT patient_id, patient_name, conditions FROM Patients WHERE conditions GLOB 'DIAB1*' OR conditions GLOB '* DIAB1*' ORDER BY patient_id;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. ",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

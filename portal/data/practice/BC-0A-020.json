@@ -1,0 +1,55 @@
+{
+  "id": "BC-0A-020",
+  "version": 1,
+  "task": "Combine TitleOfCourtesy, FirstName and LastName with one space between each. Return EmployeeID and DisplayName, sorted by EmployeeID ascending.",
+  "schema": "CREATE TABLE Employees(EmployeeID INTEGER PRIMARY KEY, TitleOfCourtesy TEXT, FirstName TEXT, LastName TEXT);",
+  "columns": [
+    "EmployeeID",
+    "DisplayName"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Employees;",
+  "fixtures": [
+    {
+      "name": "Illustrative employees",
+      "setup": "CREATE TABLE Employees(EmployeeID INTEGER PRIMARY KEY, TitleOfCourtesy TEXT, FirstName TEXT, LastName TEXT); INSERT INTO Employees VALUES (2,'Dr.','Andrew','Fuller'),(1,'Ms.','Nancy','Davolio');",
+      "expected": [
+        [
+          1,
+          "Ms. Nancy Davolio"
+        ],
+        [
+          2,
+          "Dr. Andrew Fuller"
+        ]
+      ]
+    },
+    {
+      "name": "Missing and empty parts",
+      "setup": "CREATE TABLE Employees(EmployeeID INTEGER PRIMARY KEY, TitleOfCourtesy TEXT, FirstName TEXT, LastName TEXT); INSERT INTO Employees VALUES (3,NULL,'Ada','Ray'),(1,'Mr.','','Lee'),(2,'Ms.','Jo','Li');",
+      "expected": [
+        [
+          1,
+          "Mr.  Lee"
+        ],
+        [
+          2,
+          "Ms. Jo Li"
+        ],
+        [
+          3,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Employees(EmployeeID INTEGER PRIMARY KEY, TitleOfCourtesy TEXT, FirstName TEXT, LastName TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Use SQLite concatenation and literal spaces.",
+  "solution": "SELECT EmployeeID, TitleOfCourtesy || ' ' || FirstName || ' ' || LastName AS DisplayName FROM Employees ORDER BY EmployeeID;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. Full archive expects nine rows; missing-component behavior follows SQLite concatenation, since source does not prescribe replacement.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

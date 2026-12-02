@@ -38,15 +38,15 @@ window.openPracticeWorkspace=async id=>{
   const p=await res.json();if(p.id!==id||p.version!==1||!p.fixtures.length)throw Error('Invalid fixture');
   target.replaceChildren(create('p',p.task));const provenance=create('details');provenance.append(create('summary','Dataset notes'),create('p',p.provenance));target.append(provenance);
   const dataPanel=create('div');dataPanel.className='practice-data-panel';const editorPanel=create('div');editorPanel.className='practice-editor-panel';const layout=create('div');layout.className='practice-split';layout.append(dataPanel,editorPanel);target.append(layout);const tablesReady=fixtureTables(dataPanel,p);
-  const label=create('label','Your SQL query');const editor=create('textarea');editor.rows=8;editor.spellcheck=false;editor.value=p.starter;label.append(editor);editorPanel.append(label);
+  const label=create('label','Your SQL query');const editor=create('textarea');editor.rows=8;editor.spellcheck=false;editor.value=p.starter;editor.setAttribute('aria-label','Your SQL query');editor.setAttribute('autocapitalize','off');label.append(editor);editorPanel.append(label);
   const controls=create('div');controls.className='sql-controls';
-  const run=create('button','Run sample'),check=create('button','Check all public fixtures'),reset=create('button','Reset editor');for(const b of [run,check,reset])b.type='button';controls.append(run,check,reset);editorPanel.append(controls);
+  const run=create('button','Run selected case'),check=create('button','Check all public fixtures'),reset=create('button','Reset editor');for(const b of [run,check,reset])b.type='button';const copy=create('button','Copy SQL');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(editor.value);status.textContent='Query copied.';}catch{status.textContent='Clipboard unavailable; select the query to copy manually.';}};controls.append(run,check,reset,copy);editorPanel.append(controls);
   const status=create('p');status.setAttribute('role','status');editorPanel.append(status);const output=create('div');editorPanel.append(output);
   const hint=create('details');hint.append(create('summary','Hint'),create('p',p.hint));const solution=create('details');solution.append(create('summary','Show adapted solution'),create('p',p.solutionProvenance),create('pre',p.solution));editorPanel.append(hint,solution);
   reset.onclick=()=>{editor.value=p.starter;output.replaceChildren();status.textContent='Editor reset.';};
   async function execute(all){
    const sql=editor.value;for(const b of [run,check,reset])b.disabled=true;editor.disabled=true;output.replaceChildren();status.textContent='Executing in isolated SQLite worker…';
-   let passed=0;const fixtures=all?p.fixtures:p.fixtures.slice(0,1);
+   let passed=0;const selected=Number(dataPanel.querySelector('select')?.value||0);const fixtures=all?p.fixtures:p.fixtures.slice(selected,selected+1);
    try{for(const f of fixtures){const result=await runFixture(sql,f);const section=create('section');section.append(create('h3',f.name));output.append(section);
     if(!result.ok){section.append(create('p','Execution error: '+result.error));continue;}
     const match=same(result.columns,p.columns)&&rowsMatch(result.rows,f.expected,p.ordered);if(match)passed++;

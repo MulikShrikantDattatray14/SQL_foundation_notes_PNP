@@ -1,0 +1,59 @@
+{
+  "id": "BC-0A-019",
+  "version": 1,
+  "task": "Group customers by Region, replacing NULL with Unknown. Return RegionLabel and CustomerCount sorted by count descending then label ascending.",
+  "schema": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, Region TEXT);",
+  "columns": [
+    "RegionLabel",
+    "CustomerCount"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Customers;",
+  "fixtures": [
+    {
+      "name": "Archive illustrative sample",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, Region TEXT); INSERT INTO Customers VALUES ('A','East'),('B',NULL),('C','West'),('D','East'),('E',NULL),('F','Unknown');",
+      "expected": [
+        [
+          "Unknown",
+          3
+        ],
+        [
+          "East",
+          2
+        ],
+        [
+          "West",
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Ties and blank distinct",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, Region TEXT); INSERT INTO Customers VALUES ('A',NULL),('B','Unknown'),('C','East'),('D','East'),('E','');",
+      "expected": [
+        [
+          "East",
+          2
+        ],
+        [
+          "Unknown",
+          2
+        ],
+        [
+          "",
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, Region TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Group by the transformed region rather than the original Region.",
+  "solution": "SELECT COALESCE(Region,'Unknown') AS RegionLabel, COUNT(*) AS CustomerCount FROM Customers GROUP BY COALESCE(Region,'Unknown') ORDER BY CustomerCount DESC,RegionLabel;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. Original archive expects ten full-dataset rows; fixtures are illustrative.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

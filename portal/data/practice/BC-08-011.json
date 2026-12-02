@@ -1,0 +1,55 @@
+{
+  "id": "BC-08-011",
+  "version": 1,
+  "task": "Return Name for students with Marks strictly above 75. Sort by the last three characters of Name, then ID ascending. Short names use their whole name.",
+  "schema": "CREATE TABLE STUDENTS(ID INTEGER PRIMARY KEY, Name TEXT, Marks INTEGER);",
+  "columns": [
+    "Name"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM STUDENTS;",
+  "fixtures": [
+    {
+      "name": "Archive sample",
+      "setup": "CREATE TABLE STUDENTS(ID INTEGER PRIMARY KEY, Name TEXT, Marks INTEGER); INSERT INTO STUDENTS VALUES (1,'Ashley',81),(2,'Samantha',75),(4,'Julia',76),(3,'Belvet',84);",
+      "expected": [
+        [
+          "Ashley"
+        ],
+        [
+          "Julia"
+        ],
+        [
+          "Belvet"
+        ]
+      ]
+    },
+    {
+      "name": "Ties and short names",
+      "setup": "CREATE TABLE STUDENTS(ID INTEGER PRIMARY KEY, Name TEXT, Marks INTEGER); INSERT INTO STUDENTS VALUES (9,'Bobby',80),(2,'Robby',90),(1,'Al',80),(3,'Ab',80),(4,'Z',75);",
+      "expected": [
+        [
+          "Ab"
+        ],
+        [
+          "Al"
+        ],
+        [
+          "Robby"
+        ],
+        [
+          "Bobby"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE STUDENTS(ID INTEGER PRIMARY KEY, Name TEXT, Marks INTEGER);",
+      "expected": []
+    }
+  ],
+  "hint": "Filter before sorting; SQLite negative SUBSTR positions count backward.",
+  "solution": "SELECT Name FROM STUDENTS WHERE Marks > 75 ORDER BY SUBSTR(Name,-3), ID;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. The archived statement omits the cutoff; title and sample establish 75.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

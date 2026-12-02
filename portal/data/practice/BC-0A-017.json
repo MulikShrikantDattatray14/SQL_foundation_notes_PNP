@@ -1,0 +1,61 @@
+{
+  "id": "BC-0A-017",
+  "version": 1,
+  "task": "Each ContactName contains exactly one space. Return CustomerID, original ContactName, FirstName before the space and LastName after it. Sort CustomerID ascending.",
+  "schema": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, ContactName TEXT);",
+  "columns": [
+    "CustomerID",
+    "ContactName",
+    "FirstName",
+    "LastName"
+  ],
+  "ordered": true,
+  "starter": "SELECT * FROM Customers;",
+  "fixtures": [
+    {
+      "name": "Illustrative contacts",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, ContactName TEXT); INSERT INTO Customers VALUES ('B','Ana Silva'),('A','Maria Anders');",
+      "expected": [
+        [
+          "A",
+          "Maria Anders",
+          "Maria",
+          "Anders"
+        ],
+        [
+          "B",
+          "Ana Silva",
+          "Ana",
+          "Silva"
+        ]
+      ]
+    },
+    {
+      "name": "Single-letter parts",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, ContactName TEXT); INSERT INTO Customers VALUES ('C','X Y'),('A','A Longname');",
+      "expected": [
+        [
+          "A",
+          "A Longname",
+          "A",
+          "Longname"
+        ],
+        [
+          "C",
+          "X Y",
+          "X",
+          "Y"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, ContactName TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Find the space position and use it as the boundary.",
+  "solution": "SELECT CustomerID, ContactName, SUBSTR(ContactName,1,INSTR(ContactName,' ')-1) AS FirstName, SUBSTR(ContactName,INSTR(ContactName,' ')+1) AS LastName FROM Customers ORDER BY CustomerID;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. Original archive expects 93 full-dataset rows; these are deliberately small teaching fixtures, not that dataset.",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

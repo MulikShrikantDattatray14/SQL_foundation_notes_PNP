@@ -1,0 +1,52 @@
+{
+  "id": "BC-01-009",
+  "version": 1,
+  "task": "Return names of customers not referred by customer 2, including those with no referee. No required output order.",
+  "schema": "CREATE TABLE Customer(id INTEGER PRIMARY KEY,name TEXT,referee_id INTEGER);",
+  "columns": [
+    "name"
+  ],
+  "ordered": false,
+  "starter": "SELECT * FROM Customer;",
+  "fixtures": [
+    {
+      "name": "Archive sample",
+      "setup": "CREATE TABLE Customer(id INTEGER PRIMARY KEY,name TEXT,referee_id INTEGER); INSERT INTO Customer VALUES (1,'Will',NULL),(2,'Jane',NULL),(3,'Alex',2),(4,'Bill',NULL),(5,'Zack',1),(6,'Mark',2);",
+      "expected": [
+        [
+          "Will"
+        ],
+        [
+          "Jane"
+        ],
+        [
+          "Bill"
+        ],
+        [
+          "Zack"
+        ]
+      ]
+    },
+    {
+      "name": "Duplicate names and NULL",
+      "setup": "CREATE TABLE Customer(id INTEGER PRIMARY KEY,name TEXT,referee_id INTEGER); INSERT INTO Customer VALUES (1,'A',NULL),(2,'A',3),(3,'B',2);",
+      "expected": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Customer(id INTEGER PRIMARY KEY,name TEXT,referee_id INTEGER);",
+      "expected": []
+    }
+  ],
+  "hint": "An inequality against NULL is unknown; include missing referees explicitly.",
+  "solution": "SELECT name FROM Customer WHERE referee_id<>2 OR referee_id IS NULL;",
+  "provenance": "Source archive question inspected on 2026-12-02. Compact SQLite dataset; sample rows and additional independent edge cases. ",
+  "solutionProvenance": "SQLite reference adaptation for practice, not a new learner submission or official answer."
+}

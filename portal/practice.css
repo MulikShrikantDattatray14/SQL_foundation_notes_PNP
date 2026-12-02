@@ -23,3 +23,6 @@
 .practice-detail .academy-fixture{margin:10px 0 18px}
 .practice-detail .academy-fixture h4{font-size:14px}
 @media(min-width:1250px){.practice-detail .layout[data-right=false]{grid-template-columns:230px minmax(0,1fr)}.practice-detail .layout[data-right=false][data-left=false]{grid-template-columns:minmax(0,1fr)}.practice-detail .layout[data-right=false] main{max-width:1300px}.practice-detail .layout[data-right=false] .practice-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Practice interaction polish */
+.practice-editor-panel label{font-weight:650;font-size:15px}.practice-editor-panel .sql-controls{gap:8px}.practice-editor-panel [role=status]{min-height:24px;font-size:13px;color:var(--muted)}.fixture-data select{border-radius:8px;min-height:44px}.practice-editor-panel details{border:1px solid var(--border);border-radius:10px;padding:10px 12px}.practice-editor-panel details pre{font-size:13px}.practice-editor-panel textarea{tab-size:4}.practice-data-panel .academy-fixture h4{letter-spacing:.01em}
