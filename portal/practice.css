@@ -10,3 +10,16 @@
 
 /* Unified practice workspace: split only when genuinely spacious. */
 .practice-split{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}.practice-data-panel,.practice-editor-panel{min-width:0}.practice-editor-panel{border:1px solid var(--border);padding:16px;border-radius:14px;background:var(--surface)}.practice-editor-panel textarea{background:var(--bg)!important}.practice-editor-panel .sql-controls{background:var(--surface)}@media(min-width:1450px){body.practice-detail main{max-width:1250px;width:100%}.practice-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.practice-editor-panel{position:sticky;top:75px;max-height:calc(100vh - 95px);overflow:auto}}.practice-question{border-radius:12px}.practice-question:hover{border-color:var(--accent)}
+
+/* Approved practice mockup: spacious data panel and dark query editor. */
+.practice-detail #detail-view{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:clamp(12px,2vw,24px);box-shadow:var(--shadow)}
+.practice-detail #detail-meta{font-size:13px;color:var(--muted)}
+.practice-detail #practice-workspace textarea{background:#142033!important;color:#e6edf9;border-color:#34465f}
+.practice-editor-panel{background:var(--panel);box-shadow:var(--shadow)}
+.practice-editor-panel .sql-controls{background:var(--panel)}
+.practice-editor-panel .sql-controls button{font-size:13px;padding:8px 12px}
+.practice-editor-panel .sql-controls button:first-child{background:#185bc3;color:#fff}
+.practice-data-panel h3{font-size:19px;margin:24px 0 12px}
+.practice-detail .academy-fixture{margin:10px 0 18px}
+.practice-detail .academy-fixture h4{font-size:14px}
+@media(min-width:1250px){.practice-detail .layout[data-right=false]{grid-template-columns:230px minmax(0,1fr)}.practice-detail .layout[data-right=false][data-left=false]{grid-template-columns:minmax(0,1fr)}.practice-detail .layout[data-right=false] main{max-width:1300px}.practice-detail .layout[data-right=false] .practice-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

@@ -8,3 +8,6 @@ Learner approved all 16 chapters. All learner-facing links must remain within th
 
 
 Implementation-first rollout: each of Chapters 2–16 receives a real SQLite topic lab, retained source sections and recall; this is a first interactive pass, not exhaustive concept-level teaching. The universal practice layout applies to available fixtures; missing fixtures remain explicitly unavailable. Full site audit follows implementation.
+
+
+2026-12-02: Approved desktop foundation, desktop practice and mobile mockups are the visual benchmark. First shared shell pass: navy header, internal learning navigation, neutral canvas, restrained panels, compact sidebar and dark SQL surfaces. No fabricated progress counts. Further visual matching and content/fixture integration remain.
