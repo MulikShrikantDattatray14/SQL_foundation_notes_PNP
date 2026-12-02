@@ -1,0 +1,112 @@
+{
+  "id": "BC-06-006",
+  "version": 1,
+  "submittedSql": "SELECT ROUND(SUM(tiv_2016), 2) AS tiv_2016\nFROM Insurance\nWHERE tiv_2015 IN (\n    SELECT tiv_2015\n    FROM Insurance\n    GROUP BY tiv_2015\n    HAVING COUNT(pid) >= 2\n)\nAND (lat, lon) IN (\n    SELECT lat, lon\n    FROM Insurance\n    GROUP BY lat, lon\n    HAVING COUNT(pid) = 1\n);",
+  "source": "Verbatim historical learner SQLite submission; archived solved badge inspected.",
+  "setup": "CREATE TABLE Insurance(pid INTEGER PRIMARY KEY,tiv_2015 REAL,tiv_2016 REAL,lat REAL NOT NULL,lon REAL NOT NULL); INSERT INTO Insurance VALUES (1,10,5,10,10),(2,20,20,20,20),(3,10,30,20,20),(4,10,40,40,40);",
+  "steps": [
+    {
+      "title": "Read policies",
+      "fragment": "FROM Insurance",
+      "explanation": "Four policies are the driving input.",
+      "query": "SELECT * FROM Insurance ORDER BY pid",
+      "count": 4,
+      "grain": "One row per policy",
+      "rule": "Identify the input grain."
+    },
+    {
+      "title": "Find repeated investments",
+      "fragment": "GROUP BY tiv_2015 HAVING COUNT(pid) >= 2",
+      "explanation": "The 2015 investment value 10 occurs three times; 20 occurs once.",
+      "query": "SELECT tiv_2015,COUNT(pid) AS occurrences FROM Insurance GROUP BY tiv_2015 HAVING COUNT(pid)>=2",
+      "count": 1,
+      "grain": "One row per qualifying investment value",
+      "rule": "HAVING filters aggregate groups."
+    },
+    {
+      "title": "Find unique locations",
+      "fragment": "GROUP BY lat, lon HAVING COUNT(pid) = 1",
+      "explanation": "Locations (10,10) and (40,40) occur once; (20,20) occurs twice.",
+      "query": "SELECT lat,lon,COUNT(pid) AS occurrences FROM Insurance GROUP BY lat,lon HAVING COUNT(pid)=1 ORDER BY lat,lon",
+      "count": 2,
+      "grain": "One row per qualifying coordinate pair",
+      "rule": "Group by both coordinates, not either alone."
+    },
+    {
+      "title": "Keep policies meeting both tests",
+      "fragment": "WHERE tiv_2015 IN (...) AND (lat,lon) IN (...)",
+      "explanation": "Only policies 1 and 4 satisfy both membership conditions. Their 2016 values are 5 and 40.",
+      "query": "SELECT * FROM Insurance WHERE tiv_2015 IN (SELECT tiv_2015 FROM Insurance GROUP BY tiv_2015 HAVING COUNT(pid)>=2) AND (lat,lon) IN (SELECT lat,lon FROM Insurance GROUP BY lat,lon HAVING COUNT(pid)=1) ORDER BY pid",
+      "count": 2,
+      "grain": "One row per qualifying policy",
+      "rule": "AND requires both conditions."
+    },
+    {
+      "title": "Aggregate and round",
+      "fragment": "ROUND(SUM(tiv_2016), 2)",
+      "explanation": "Sum 5 + 40 = 45. The final aggregate is one row.",
+      "query": "SELECT ROUND(SUM(tiv_2016), 2) AS tiv_2016\nFROM Insurance\nWHERE tiv_2015 IN (\n    SELECT tiv_2015\n    FROM Insurance\n    GROUP BY tiv_2015\n    HAVING COUNT(pid) >= 2\n)\nAND (lat, lon) IN (\n    SELECT lat, lon\n    FROM Insurance\n    GROUP BY lat, lon\n    HAVING COUNT(pid) = 1\n);",
+      "count": 1,
+      "grain": "One aggregate row",
+      "rule": "Verify the final output against the requirements."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Repeated 2015 investment subquery",
+      "stages": [
+        1
+      ],
+      "note": "FROM Insurance → GROUP BY tiv_2015 → COUNT → HAVING → SELECT."
+    },
+    {
+      "name": "Unique location subquery",
+      "stages": [
+        2
+      ],
+      "note": "FROM Insurance → GROUP BY both coordinates → COUNT → HAVING → SELECT."
+    },
+    {
+      "name": "Outer SELECT",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM Insurance → WHERE both membership predicates → SUM → ROUND and SELECT."
+    }
+  ],
+  "scenarios": [
+    [
+      "Policy 1",
+      "Repeated investment and unique location"
+    ],
+    [
+      "Policy 3",
+      "Repeated investment but shared location"
+    ],
+    [
+      "Policy 4",
+      "Repeated investment and unique location"
+    ]
+  ],
+  "assumptions": "Coordinates are non-NULL by source contract. SUM over zero qualifying rows returns NULL. Exact floating-point equality is assumed by the exercise.",
+  "quiz": [
+    [
+      "Why group lat and lon together?",
+      [
+        "Uniqueness belongs to the pair",
+        "Either coordinate alone defines a city"
+      ],
+      0
+    ],
+    [
+      "Which clause filters COUNT results?",
+      [
+        "WHERE",
+        "HAVING"
+      ],
+      1
+    ]
+  ]
+}

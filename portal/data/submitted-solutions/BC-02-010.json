@@ -1,0 +1,112 @@
+{
+  "id": "BC-02-010",
+  "version": 1,
+  "submittedSql": "SELECT w.id,\n       p.age,\n       w.coins_needed,\n       w.power\nFROM Wands AS w\nJOIN Wands_Property AS p\n    ON w.code = p.code\nWHERE p.is_evil = 0\n  AND w.coins_needed = (\n      SELECT MIN(w2.coins_needed)\n      FROM Wands AS w2\n      JOIN Wands_Property AS p2\n          ON w2.code = p2.code\n      WHERE p2.is_evil = 0\n        AND w2.power = w.power\n        AND p2.age = p.age\n  )\nORDER BY w.power DESC, p.age DESC;",
+  "source": "Verbatim historical learner SQLite submission; archived solved badge inspected.",
+  "setup": "CREATE TABLE Wands(id INTEGER PRIMARY KEY,code INTEGER,coins_needed INTEGER,power INTEGER); CREATE TABLE Wands_Property(code INTEGER PRIMARY KEY,age INTEGER UNIQUE,is_evil INTEGER); INSERT INTO Wands VALUES (1,4,3688,8),(2,3,9365,3),(3,3,7187,10),(4,3,734,8),(5,1,6020,2),(6,2,6773,7),(7,3,9873,9),(8,3,7721,7),(9,1,1647,10),(10,4,504,5),(11,2,7587,5),(12,5,9897,10),(13,3,4651,8),(14,2,5408,1),(15,2,6018,7),(16,4,7710,5),(17,2,8798,7),(18,2,3312,3),(19,4,7651,6),(20,5,5689,3); INSERT INTO Wands_Property VALUES (1,45,0),(2,40,0),(3,4,1),(4,20,0),(5,17,0);",
+  "steps": [
+    {
+      "title": "Read wand inventory",
+      "fragment": "FROM Wands AS w",
+      "explanation": "Twenty wands enter the sample.",
+      "query": "SELECT * FROM Wands ORDER BY id",
+      "count": 20,
+      "grain": "One row per wand",
+      "rule": "Begin with the desired entity."
+    },
+    {
+      "title": "Attach properties",
+      "fragment": "JOIN Wands_Property AS p ON w.code = p.code",
+      "explanation": "The property join adds age and evil status for every sample wand.",
+      "query": "SELECT w.id,p.age,w.coins_needed,w.power,p.is_evil FROM Wands w JOIN Wands_Property p ON w.code=p.code ORDER BY w.id",
+      "count": 20,
+      "grain": "One row per matching wand",
+      "rule": "Unique property keys avoid fanout."
+    },
+    {
+      "title": "Exclude evil wands",
+      "fragment": "WHERE p.is_evil = 0",
+      "explanation": "The six code-3 wands are evil and excluded; fourteen candidates remain.",
+      "query": "SELECT w.id,p.age,w.coins_needed,w.power FROM Wands w JOIN Wands_Property p ON w.code=p.code WHERE p.is_evil=0 ORDER BY w.id",
+      "count": 14,
+      "grain": "One row per non-evil wand",
+      "rule": "Filter business eligibility before comparing cost."
+    },
+    {
+      "title": "Inspect each power-age minimum",
+      "fragment": "SELECT MIN(w2.coins_needed) ... WHERE w2.power = w.power AND p2.age = p.age",
+      "explanation": "The correlated inner query uses the outer wand's power and age. This teaching query displays the same minimum for each group without changing the candidate grain.",
+      "query": "SELECT w.id,p.age,w.coins_needed,w.power,(SELECT MIN(w2.coins_needed) FROM Wands w2 JOIN Wands_Property p2 ON w2.code=p2.code WHERE p2.is_evil=0 AND w2.power=w.power AND p2.age=p.age) AS group_min FROM Wands w JOIN Wands_Property p ON w.code=p.code WHERE p.is_evil=0 ORDER BY w.id",
+      "count": 14,
+      "grain": "One row per non-evil wand",
+      "rule": "Correlation ties a subquery to the current outer row."
+    },
+    {
+      "title": "Retain the cheapest wand in each group",
+      "fragment": "w.coins_needed = (SELECT MIN(...))",
+      "explanation": "Eleven wands survive the minimum-cost comparison.",
+      "query": "SELECT w.id,\n       p.age,\n       w.coins_needed,\n       w.power\nFROM Wands AS w\nJOIN Wands_Property AS p\n    ON w.code = p.code\nWHERE p.is_evil = 0\n  AND w.coins_needed = (\n      SELECT MIN(w2.coins_needed)\n      FROM Wands AS w2\n      JOIN Wands_Property AS p2\n          ON w2.code = p2.code\n      WHERE p2.is_evil = 0\n        AND w2.power = w.power\n        AND p2.age = p.age\n  )\nORDER BY w.power DESC, p.age DESC;",
+      "count": 11,
+      "grain": "One row per cheapest qualifying wand",
+      "rule": "Verify the final output against the requirements."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Outer input and eligibility",
+      "stages": [
+        0,
+        1,
+        2
+      ],
+      "note": "FROM Wands → JOIN properties → eligible non-evil candidates."
+    },
+    {
+      "name": "Correlated subquery",
+      "stages": [
+        3
+      ],
+      "note": "For the current outer power and age: FROM Wands → JOIN properties → WHERE evil status, matching power and age → MIN → scalar result."
+    },
+    {
+      "name": "Outer filter and final projection",
+      "stages": [
+        4
+      ],
+      "note": "Compare cost with the scalar minimum → SELECT requested columns → ORDER BY power DESC, age DESC."
+    }
+  ],
+  "scenarios": [
+    [
+      "Evil code 3",
+      "Excluded regardless of cost"
+    ],
+    [
+      "Power 7, age 40",
+      "Cheapest wand is ID 15"
+    ],
+    [
+      "Same power, different ages",
+      "Separate minimum calculations"
+    ]
+  ],
+  "assumptions": "The source maps code to age one-to-one. Minimum-cost ties survive; order within identical power and age is unspecified. The logical correlated explanation does not prescribe a physical per-row execution strategy.",
+  "quiz": [
+    [
+      "Which columns define each minimum-cost group?",
+      [
+        "Power and age",
+        "Power only"
+      ],
+      0
+    ],
+    [
+      "What happens to tied cheapest eligible wands?",
+      [
+        "Both survive",
+        "Only one is returned"
+      ],
+      0
+    ]
+  ]
+}
