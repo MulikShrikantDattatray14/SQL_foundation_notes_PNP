@@ -1,0 +1,43 @@
+{
+  "id": "PNP-A036",
+  "version": 1,
+  "task": "Return dept_id and dept_name for departments with at least one employee earning strictly above 100000. No required order.",
+  "schema": "CREATE TABLE departments(dept_id INTEGER PRIMARY KEY,dept_name TEXT); CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL);",
+  "starter": "SELECT * FROM departments;",
+  "columns": [
+    "dept_id",
+    "dept_name"
+  ],
+  "solution": "SELECT d.dept_id,d.dept_name FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id=d.dept_id AND e.salary>100000);",
+  "ordered": false,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE departments(dept_id INTEGER PRIMARY KEY,dept_name TEXT); CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL); INSERT INTO departments VALUES (10,'Sales'),(20,'Support'); INSERT INTO employees VALUES (1,10,120000),(2,10,80000),(3,20,90000);",
+      "expected": [
+        [
+          10,
+          "Sales"
+        ]
+      ]
+    },
+    {
+      "name": "Duplicate qualifying employees and boundary",
+      "setup": "CREATE TABLE departments(dept_id INTEGER PRIMARY KEY,dept_name TEXT); CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL); INSERT INTO departments VALUES (1,'A'),(2,'B'),(3,'C'); INSERT INTO employees VALUES (1,1,100001),(2,1,200000),(3,2,100000),(4,3,NULL);",
+      "expected": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "name": "No employees",
+      "setup": "CREATE TABLE departments(dept_id INTEGER PRIMARY KEY,dept_name TEXT); CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL); INSERT INTO departments VALUES (1,'A');",
+      "expected": []
+    }
+  ],
+  "hint": "EXISTS checks for at least one match without multiplying department rows.",
+  "provenance": "Original archived task inspected. Compact SQLite sample and independent edge cases. ",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission."
+}

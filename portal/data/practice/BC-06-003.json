@@ -1,0 +1,73 @@
+{
+  "id": "BC-06-003",
+  "version": 1,
+  "task": "Swap seat IDs of consecutive pairs, leaving the final odd seat unchanged. IDs start at 1 and are continuous. Return id and student sorted id.",
+  "schema": "CREATE TABLE Seat(id INTEGER PRIMARY KEY,student TEXT);",
+  "starter": "SELECT * FROM Seat;",
+  "columns": [
+    "id",
+    "student"
+  ],
+  "solution": "SELECT\n    CASE\n        WHEN id % 2 = 0 THEN id - 1\n        WHEN id % 2 = 1 AND (SELECT MAX(id) FROM Seat) > id THEN id + 1\n        ELSE id\n    END AS id,\n    student\nFROM Seat\nORDER BY id ASC;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive sample",
+      "setup": "CREATE TABLE Seat(id INTEGER PRIMARY KEY,student TEXT); INSERT INTO Seat VALUES (1,'Abbot'),(2,'Doris'),(3,'Emerson'),(4,'Green'),(5,'Jeames');",
+      "expected": [
+        [
+          1,
+          "Doris"
+        ],
+        [
+          2,
+          "Abbot"
+        ],
+        [
+          3,
+          "Green"
+        ],
+        [
+          4,
+          "Emerson"
+        ],
+        [
+          5,
+          "Jeames"
+        ]
+      ]
+    },
+    {
+      "name": "Even seats",
+      "setup": "CREATE TABLE Seat(id INTEGER PRIMARY KEY,student TEXT); INSERT INTO Seat VALUES (1,'A'),(2,'B');",
+      "expected": [
+        [
+          1,
+          "B"
+        ],
+        [
+          2,
+          "A"
+        ]
+      ]
+    },
+    {
+      "name": "Single seat",
+      "setup": "CREATE TABLE Seat(id INTEGER PRIMARY KEY,student TEXT); INSERT INTO Seat VALUES (1,'A');",
+      "expected": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Seat(id INTEGER PRIMARY KEY,student TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Use parity and MAX(id) to identify an unpaired final seat.",
+  "provenance": "Original archived task inspected. Compact SQLite sample and independent edge cases. Continuous IDs are essential.",
+  "solutionProvenance": "Verbatim archived learner SQLite submission; solved badge inspected."
+}

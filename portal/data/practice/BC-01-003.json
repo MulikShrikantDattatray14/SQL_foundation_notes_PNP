@@ -1,0 +1,67 @@
+{
+  "id": "BC-01-003",
+  "version": 1,
+  "task": "Classify each node as Root if it has no parent, Inner if non-root with children, Leaf otherwise. Return N and NodeType sorted N.",
+  "schema": "CREATE TABLE BST(N INTEGER PRIMARY KEY,P INTEGER);",
+  "starter": "SELECT * FROM BST;",
+  "columns": [
+    "N",
+    "NodeType"
+  ],
+  "solution": "SELECT N,\n       CASE\n           WHEN P IS NULL THEN 'Root'\n           WHEN N IN (SELECT DISTINCT P FROM BST WHERE P IS NOT NULL) THEN 'Inner'\n           ELSE 'Leaf'\n       END AS NodeType\nFROM BST\nORDER BY N;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive sample",
+      "setup": "CREATE TABLE BST(N INTEGER PRIMARY KEY,P INTEGER); INSERT INTO BST VALUES (1,2),(3,2),(6,8),(9,8),(2,5),(8,5),(5,NULL);",
+      "expected": [
+        [
+          1,
+          "Leaf"
+        ],
+        [
+          2,
+          "Inner"
+        ],
+        [
+          3,
+          "Leaf"
+        ],
+        [
+          5,
+          "Root"
+        ],
+        [
+          6,
+          "Leaf"
+        ],
+        [
+          8,
+          "Inner"
+        ],
+        [
+          9,
+          "Leaf"
+        ]
+      ]
+    },
+    {
+      "name": "Single root",
+      "setup": "CREATE TABLE BST(N INTEGER PRIMARY KEY,P INTEGER); INSERT INTO BST VALUES (1,NULL);",
+      "expected": [
+        [
+          1,
+          "Root"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE BST(N INTEGER PRIMARY KEY,P INTEGER);",
+      "expected": []
+    }
+  ],
+  "hint": "A node with children appears in the parent column. Root classification takes priority.",
+  "provenance": "Original archived task inspected. Compact SQLite sample and independent edge cases. Assumes valid tree data.",
+  "solutionProvenance": "Verbatim archived learner SQLite submission; solved badge inspected."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "BC-06-002",
+  "version": 1,
+  "task": "Find IDs of employees earning strictly below 30000 whose manager ID is recorded but no longer exists. Sort employee_id.",
+  "schema": "CREATE TABLE Employees(employee_id INTEGER PRIMARY KEY,name TEXT,manager_id INTEGER,salary INTEGER);",
+  "starter": "SELECT * FROM Employees;",
+  "columns": [
+    "employee_id"
+  ],
+  "solution": "SELECT employee_id\nFROM Employees\nWHERE manager_id NOT IN (\n    SELECT employee_id\n    FROM Employees\n)\n  AND salary < 30000\nORDER BY employee_id;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive sample",
+      "setup": "CREATE TABLE Employees(employee_id INTEGER PRIMARY KEY,name TEXT,manager_id INTEGER,salary INTEGER); INSERT INTO Employees VALUES (3,'Mila',9,60301),(12,'Antonella',NULL,31000),(13,'Emery',NULL,67084),(1,'Kalel',11,21241),(9,'Mikaela',NULL,50937),(11,'Joziah',6,28485);",
+      "expected": [
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Salary boundary, no manager, present manager",
+      "setup": "CREATE TABLE Employees(employee_id INTEGER PRIMARY KEY,name TEXT,manager_id INTEGER,salary INTEGER); INSERT INTO Employees VALUES (1,'A',NULL,100),(2,'B',99,29999),(3,'C',99,30000),(4,'D',1,100),(5,'E',99,NULL);",
+      "expected": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Employees(employee_id INTEGER PRIMARY KEY,name TEXT,manager_id INTEGER,salary INTEGER);",
+      "expected": []
+    }
+  ],
+  "hint": "Use the same table to find existing employee IDs.",
+  "provenance": "Original archived task inspected. Compact SQLite sample and independent edge cases. Primary key is non-NULL; absent manager ID must be distinguished from no manager.",
+  "solutionProvenance": "Verbatim archived learner SQLite submission; solved badge inspected."
+}

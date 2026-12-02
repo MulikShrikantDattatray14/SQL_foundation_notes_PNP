@@ -1,0 +1,53 @@
+{
+  "id": "PNP-A002",
+  "version": 1,
+  "task": "Return second_highest_salary, the second distinct highest non-NULL salary. Do not use LIMIT or window functions. Return NULL if no second distinct salary exists.",
+  "schema": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL);",
+  "starter": "SELECT * FROM employees;",
+  "columns": [
+    "second_highest_salary"
+  ],
+  "solution": "SELECT MAX(salary) AS second_highest_salary FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL); INSERT INTO employees VALUES (1,300),(2,200),(3,100);",
+      "expected": [
+        [
+          200
+        ]
+      ]
+    },
+    {
+      "name": "Tied maximum and NULL",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL); INSERT INTO employees VALUES (1,300),(2,300),(3,200),(4,NULL);",
+      "expected": [
+        [
+          200
+        ]
+      ]
+    },
+    {
+      "name": "No second distinct salary",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL); INSERT INTO employees VALUES (1,300),(2,300);",
+      "expected": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL);",
+      "expected": [
+        [
+          null
+        ]
+      ]
+    }
+  ],
+  "hint": "Find the maximum salary below the overall maximum.",
+  "provenance": "Original archived task inspected. Compact SQLite sample and independent edge cases. Second distinct salary and NULL fallback explicitly specified as lab conventions.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission."
+}
