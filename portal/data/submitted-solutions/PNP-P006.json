@@ -1,0 +1,99 @@
+{
+  "id": "PNP-P006",
+  "version": 1,
+  "submittedSql": "SELECT\n    ProductID,\n    Product,\n    Brand,\n    Sale_Price,\n    Market_Price,\n    'Full price' AS discount_display\nFROM Products\nWHERE Market_Price - Sale_Price = 0\nORDER BY Sale_Price DESC, ProductID ASC\nLIMIT 10;",
+  "source": "Archived learner SQLite submission (original source inspected)",
+  "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL); INSERT INTO Products VALUES (1,'Mug','Home',100,100),(2,'Lamp','Home',150,150),(3,'Mystery','Home',NULL,100),(4,'Bottle','Home',90,100);",
+  "steps": [
+    {
+      "title": "Read products",
+      "fragment": "FROM Products",
+      "explanation": "Four products enter; one has an unknown sale price.",
+      "query": "SELECT * FROM Products",
+      "count": 4,
+      "grain": "One row per product",
+      "rule": "Identify input grain."
+    },
+    {
+      "title": "Inspect discount difference",
+      "fragment": "Market_Price - Sale_Price",
+      "explanation": "Mug and Lamp have zero difference; Mystery is unknown, Bottle has 10 discount.",
+      "query": "SELECT ProductID,Product,Market_Price-Sale_Price AS difference FROM Products",
+      "count": 4,
+      "grain": "One row per product",
+      "rule": "NULL arithmetic remains NULL."
+    },
+    {
+      "title": "Keep equal known prices",
+      "fragment": "WHERE Market_Price - Sale_Price = 0",
+      "explanation": "Only Mug and Lamp survive; NULL comparison is unknown.",
+      "query": "SELECT * FROM Products WHERE Market_Price-Sale_Price=0",
+      "count": 2,
+      "grain": "One row per eligible product",
+      "rule": "WHERE retains true only."
+    },
+    {
+      "title": "Project full price label",
+      "fragment": "'Full price' AS discount_display",
+      "explanation": "The exact submitted query uses a literal label after filtering, not a nullable discount intermediate.",
+      "query": "SELECT ProductID,Product,Brand,Sale_Price,Market_Price,'Full price' AS discount_display FROM Products WHERE Market_Price-Sale_Price=0",
+      "count": 2,
+      "grain": "One row per eligible product",
+      "rule": "A literal expression is valid projection."
+    },
+    {
+      "title": "Sort and limit",
+      "fragment": "ORDER BY Sale_Price DESC, ProductID ASC LIMIT 10",
+      "explanation": "Lamp precedes Mug; only two rows qualify, so LIMIT 10 does not invent rows.",
+      "query": "SELECT\n    ProductID,\n    Product,\n    Brand,\n    Sale_Price,\n    Market_Price,\n    'Full price' AS discount_display\nFROM Products\nWHERE Market_Price - Sale_Price = 0\nORDER BY Sale_Price DESC, ProductID ASC\nLIMIT 10;",
+      "count": 2,
+      "grain": "One row per eligible product",
+      "rule": "Sort before limiting."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Single SELECT",
+      "stages": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "note": "FROM → WHERE → SELECT → ORDER BY → LIMIT. The arithmetic inspection is a teaching stage."
+    }
+  ],
+  "scenarios": [
+    [
+      "Missing price",
+      "Mystery excluded"
+    ],
+    [
+      "Known discount",
+      "Bottle excluded"
+    ],
+    [
+      "Equal prices",
+      "Mug and Lamp included"
+    ]
+  ],
+  "assumptions": "The submitted SQL meets the displayed output directly; it does not materialize NULLIF(discount,0). Full dataset unverified.",
+  "quiz": [
+    [
+      "Does an unknown discount equal zero?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ],
+    [
+      "Which operation limits sorted results?",
+      [
+        "LIMIT",
+        "WHERE"
+      ],
+      0
+    ]
+  ]
+}

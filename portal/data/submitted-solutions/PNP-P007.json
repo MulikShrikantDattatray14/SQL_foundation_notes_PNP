@@ -1,0 +1,106 @@
+{
+  "id": "PNP-P007",
+  "version": 1,
+  "submittedSql": "WITH cte AS (\n    SELECT\n        ProductID,\n        Product,\n        Market_Price,\n        Sale_Price,\n        CASE\n            WHEN Market_Price = 0 THEN NULL\n            ELSE Market_Price - Sale_Price\n        END AS discount_amount\n    FROM Products\n)\nSELECT\n    ProductID,\n    Product,\n    Market_Price,\n    Sale_Price,\n    discount_amount,\n    ROUND(discount_amount * 100.0 / Market_Price, 2) AS discount_pct\nFROM cte\nORDER BY discount_pct DESC;",
+  "source": "Archived learner SQLite submission (original source inspected)",
+  "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Market_Price REAL,Sale_Price REAL); INSERT INTO Products VALUES (1,'Mug',100,80),(2,'Sticker',0,0),(3,'Lamp',200,150);",
+  "steps": [
+    {
+      "title": "Read products",
+      "fragment": "FROM Products",
+      "explanation": "Three products enter, including Sticker with zero market price.",
+      "query": "SELECT * FROM Products",
+      "count": 3,
+      "grain": "One row per product",
+      "rule": "Identify input grain."
+    },
+    {
+      "title": "Guard invalid market price",
+      "fragment": "CASE WHEN Market_Price = 0 THEN NULL ELSE Market_Price - Sale_Price END",
+      "explanation": "Sticker gets NULL, Mug 20, Lamp 50. Missing prices propagate NULL.",
+      "query": "SELECT ProductID,Product,Market_Price,Sale_Price,CASE WHEN Market_Price=0 THEN NULL ELSE Market_Price-Sale_Price END AS discount_amount FROM Products",
+      "count": 3,
+      "grain": "One row per product",
+      "rule": "Do not treat unknown discount as zero."
+    },
+    {
+      "title": "Expose the CTE result",
+      "fragment": "WITH cte AS (...)",
+      "explanation": "The outer query can reference discount_amount as an input column.",
+      "query": "WITH cte AS (\n    SELECT\n        ProductID,\n        Product,\n        Market_Price,\n        Sale_Price,\n        CASE\n            WHEN Market_Price = 0 THEN NULL\n            ELSE Market_Price - Sale_Price\n        END AS discount_amount\n    FROM Products\n)\nSELECT * FROM cte;",
+      "count": 3,
+      "grain": "One row per product",
+      "rule": "Each query block has its own logical order."
+    },
+    {
+      "title": "Calculate percentage",
+      "fragment": "ROUND(discount_amount * 100.0 / Market_Price, 2)",
+      "explanation": "Lamp 25%, Mug 20%, Sticker NULL. Real multiplication prevents integer truncation.",
+      "query": "WITH cte AS (\n    SELECT\n        ProductID,\n        Product,\n        Market_Price,\n        Sale_Price,\n        CASE\n            WHEN Market_Price = 0 THEN NULL\n            ELSE Market_Price - Sale_Price\n        END AS discount_amount\n    FROM Products\n)\nSELECT *, ROUND(discount_amount*100.0/Market_Price,2) AS discount_pct FROM cte;",
+      "count": 3,
+      "grain": "One row per product",
+      "rule": "Guard denominator and preserve NULL."
+    },
+    {
+      "title": "Sort by percentage",
+      "fragment": "ORDER BY discount_pct DESC",
+      "explanation": "SQLite descending order places NULL last; no tie order is prescribed.",
+      "query": "WITH cte AS (\n    SELECT\n        ProductID,\n        Product,\n        Market_Price,\n        Sale_Price,\n        CASE\n            WHEN Market_Price = 0 THEN NULL\n            ELSE Market_Price - Sale_Price\n        END AS discount_amount\n    FROM Products\n)\nSELECT\n    ProductID,\n    Product,\n    Market_Price,\n    Sale_Price,\n    discount_amount,\n    ROUND(discount_amount * 100.0 / Market_Price, 2) AS discount_pct\nFROM cte\nORDER BY discount_pct DESC;",
+      "count": 3,
+      "grain": "One row per product",
+      "rule": "ORDER BY may reference output aliases."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "CTE · cte",
+      "stages": [
+        0,
+        1,
+        2
+      ],
+      "note": "FROM → SELECT with guarded discount expression."
+    },
+    {
+      "name": "Outer SELECT",
+      "stages": [
+        3,
+        4
+      ],
+      "note": "FROM cte → SELECT percentage → ORDER BY."
+    }
+  ],
+  "scenarios": [
+    [
+      "Mug",
+      "20%"
+    ],
+    [
+      "Lamp",
+      "25%"
+    ],
+    [
+      "Sticker",
+      "Unknown discount"
+    ]
+  ],
+  "assumptions": "SQLite descending NULL placement is dialect-specific; no secondary sort required by source. Full dataset unverified.",
+  "quiz": [
+    [
+      "Why multiply by 100.0?",
+      [
+        "Preserve fractional arithmetic",
+        "Remove NULL values"
+      ],
+      0
+    ],
+    [
+      "Can outer SELECT reference a CTE column?",
+      [
+        "Yes",
+        "No"
+      ],
+      0
+    ]
+  ]
+}

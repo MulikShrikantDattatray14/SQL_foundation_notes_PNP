@@ -1,0 +1,52 @@
+{
+  "id": "PNP-A095",
+  "version": 1,
+  "task": "Return avg_discount, sum_div_all_rows and sum_div_nonnull_rows to demonstrate why AVG(discount) may differ from SUM(discount)/COUNT(*). Avoid integer division and divide-by-zero.",
+  "schema": "CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,discount REAL);",
+  "starter": "SELECT * FROM order_items;",
+  "columns": [
+    "avg_discount",
+    "sum_div_all_rows",
+    "sum_div_nonnull_rows"
+  ],
+  "solution": "SELECT AVG(discount) AS avg_discount, SUM(discount)*1.0/NULLIF(COUNT(*),0) AS sum_div_all_rows,SUM(discount)*1.0/NULLIF(COUNT(discount),0) AS sum_div_nonnull_rows FROM order_items;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,discount REAL); INSERT INTO order_items VALUES (1,10),(2,NULL),(3,20);",
+      "expected": [
+        [
+          15,
+          10,
+          15
+        ]
+      ]
+    },
+    {
+      "name": "All NULL",
+      "setup": "CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,discount REAL); INSERT INTO order_items VALUES (1,NULL),(2,NULL);",
+      "expected": [
+        [
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE order_items(item_id INTEGER PRIMARY KEY,discount REAL);",
+      "expected": [
+        [
+          null,
+          null,
+          null
+        ]
+      ]
+    }
+  ],
+  "hint": "AVG ignores NULL; use the non-NULL denominator to reproduce it.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. Discount is a prompt-specific column missing from the shared schema.",
+  "solutionProvenance": "Independent SQLite adaptation; not a learner submission or official answer."
+}

@@ -1,0 +1,96 @@
+{
+  "id": "PNP-P007",
+  "version": 1,
+  "task": "Return ProductID, Product, Market_Price, Sale_Price, discount_amount and discount_pct rounded to two decimals. Missing or zero market price yields NULL for both discount outputs. Sort percentage descending, NULL last.",
+  "schema": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Market_Price REAL,Sale_Price REAL);",
+  "starter": "SELECT * FROM Products;",
+  "columns": [
+    "ProductID",
+    "Product",
+    "Market_Price",
+    "Sale_Price",
+    "discount_amount",
+    "discount_pct"
+  ],
+  "solution": "WITH cte AS (\n    SELECT\n        ProductID,\n        Product,\n        Market_Price,\n        Sale_Price,\n        CASE\n            WHEN Market_Price = 0 THEN NULL\n            ELSE Market_Price - Sale_Price\n        END AS discount_amount\n    FROM Products\n)\nSELECT\n    ProductID,\n    Product,\n    Market_Price,\n    Sale_Price,\n    discount_amount,\n    ROUND(discount_amount * 100.0 / Market_Price, 2) AS discount_pct\nFROM cte\nORDER BY discount_pct DESC;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Market_Price REAL,Sale_Price REAL); INSERT INTO Products VALUES (1,'Mug',100,80),(2,'Sticker',0,0),(3,'Lamp',200,150);",
+      "expected": [
+        [
+          3,
+          "Lamp",
+          200,
+          150,
+          50,
+          25
+        ],
+        [
+          1,
+          "Mug",
+          100,
+          80,
+          20,
+          20
+        ],
+        [
+          2,
+          "Sticker",
+          0,
+          0,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Rounding and markup",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Market_Price REAL,Sale_Price REAL); INSERT INTO Products VALUES (1,'A',3,2),(2,'B',100,120),(3,'C',100,NULL);",
+      "expected": [
+        [
+          1,
+          "A",
+          3,
+          2,
+          1,
+          33.33
+        ],
+        [
+          2,
+          "B",
+          100,
+          120,
+          -20,
+          -20
+        ],
+        [
+          3,
+          "C",
+          100,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Missing market price",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Market_Price REAL,Sale_Price REAL); INSERT INTO Products VALUES (1,'Unknown',NULL,10);",
+      "expected": [
+        [
+          1,
+          "Unknown",
+          null,
+          10,
+          null,
+          null
+        ]
+      ]
+    }
+  ],
+  "hint": "Guard the discount amount and then calculate a real percentage.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. ",
+  "solutionProvenance": "Archived learner SQLite SQL, preserved verbatim."
+}

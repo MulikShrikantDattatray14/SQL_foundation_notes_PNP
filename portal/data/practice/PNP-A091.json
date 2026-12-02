@@ -1,0 +1,52 @@
+{
+  "id": "PNP-A091",
+  "version": 1,
+  "task": "Explain and return COUNT(*) as all_rows, COUNT(manager_id) as non_null_mgr, and COUNT(DISTINCT manager_id) as uniq_mgr.",
+  "schema": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,manager_id INTEGER);",
+  "starter": "SELECT * FROM employees;",
+  "columns": [
+    "all_rows",
+    "non_null_mgr",
+    "uniq_mgr"
+  ],
+  "solution": "SELECT COUNT(*) AS all_rows,COUNT(manager_id) AS non_null_mgr,COUNT(DISTINCT manager_id) AS uniq_mgr FROM employees;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,manager_id INTEGER); INSERT INTO employees VALUES (1,NULL),(2,1),(3,1),(4,2);",
+      "expected": [
+        [
+          4,
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "All NULL",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,manager_id INTEGER); INSERT INTO employees VALUES (1,NULL),(2,NULL);",
+      "expected": [
+        [
+          2,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,manager_id INTEGER);",
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "hint": "COUNT(*) includes rows regardless of NULL. COUNT(expression) ignores NULL; DISTINCT removes repeated non-NULL values.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. Source is an explanation exercise with the query supplied; this lab checks its results, not independent authorship.",
+  "solutionProvenance": "Independent SQLite adaptation; not a learner submission or official answer."
+}

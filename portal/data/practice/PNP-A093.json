@@ -1,0 +1,59 @@
+{
+  "id": "PNP-A093",
+  "version": 1,
+  "task": "Return cust_id and contact, choosing first non-NULL work_phone, mobile, email; if all are NULL use 'no contact'. Sort cust_id for this lab.",
+  "schema": "CREATE TABLE customer_contacts(cust_id INTEGER PRIMARY KEY,work_phone TEXT,mobile TEXT,email TEXT);",
+  "starter": "SELECT * FROM customer_contacts;",
+  "columns": [
+    "cust_id",
+    "contact"
+  ],
+  "solution": "SELECT cust_id,COALESCE(work_phone,mobile,email,'no contact') AS contact FROM customer_contacts ORDER BY cust_id;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE customer_contacts(cust_id INTEGER PRIMARY KEY,work_phone TEXT,mobile TEXT,email TEXT); INSERT INTO customer_contacts VALUES (1,'555-0101','555-0201','ana@example.com'),(2,NULL,'555-0202','ben@example.com'),(3,NULL,NULL,'cy@example.com'),(4,NULL,NULL,NULL);",
+      "expected": [
+        [
+          1,
+          "555-0101"
+        ],
+        [
+          2,
+          "555-0202"
+        ],
+        [
+          3,
+          "cy@example.com"
+        ],
+        [
+          4,
+          "no contact"
+        ]
+      ]
+    },
+    {
+      "name": "Blank is non-NULL",
+      "setup": "CREATE TABLE customer_contacts(cust_id INTEGER PRIMARY KEY,work_phone TEXT,mobile TEXT,email TEXT); INSERT INTO customer_contacts VALUES (1,'','mobile','email'),(2,NULL,'','email');",
+      "expected": [
+        [
+          1,
+          ""
+        ],
+        [
+          2,
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE customer_contacts(cust_id INTEGER PRIMARY KEY,work_phone TEXT,mobile TEXT,email TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "COALESCE checks arguments left to right.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. The prompt-specific relation is not in the shared seven-table schema; blank handling is first non-NULL, not first nonblank.",
+  "solutionProvenance": "Independent SQLite adaptation; not a learner submission or official answer."
+}

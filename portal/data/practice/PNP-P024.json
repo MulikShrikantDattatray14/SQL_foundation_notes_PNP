@@ -1,0 +1,73 @@
+{
+  "id": "PNP-P024",
+  "version": 1,
+  "task": "Return SupplierID, CompanyName, Country, Email, issue for suppliers outside India, with missing country, or missing/blank email. Include every applicable issue; join two labels with '; '. Sort SupplierID.",
+  "schema": "CREATE TABLE Suppliers(SupplierID INTEGER PRIMARY KEY,CompanyName TEXT,Country TEXT,Email TEXT);",
+  "starter": "SELECT * FROM Suppliers;",
+  "columns": [
+    "SupplierID",
+    "CompanyName",
+    "Country",
+    "Email",
+    "issue"
+  ],
+  "solution": "WITH flags AS (SELECT *,CASE WHEN Country IS NULL OR TRIM(Country)='' THEN 'Country missing' WHEN LOWER(TRIM(Country))<>'india' THEN 'Outside India' ELSE '' END AS country_issue,CASE WHEN Email IS NULL OR TRIM(Email)='' THEN 'No email' ELSE '' END AS email_issue FROM Suppliers) SELECT SupplierID,CompanyName,Country,Email,country_issue||CASE WHEN country_issue<>'' AND email_issue<>'' THEN '; ' ELSE '' END||email_issue AS issue FROM flags WHERE country_issue<>'' OR email_issue<>'' ORDER BY SupplierID;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE Suppliers(SupplierID INTEGER PRIMARY KEY,CompanyName TEXT,Country TEXT,Email TEXT); INSERT INTO Suppliers VALUES (1,'Local Foods','India','local@example.com'),(2,'Global Goods','USA',NULL),(3,'Mystery Supply',NULL,'mystery@example.com');",
+      "expected": [
+        [
+          2,
+          "Global Goods",
+          "USA",
+          null,
+          "Outside India; No email"
+        ],
+        [
+          3,
+          "Mystery Supply",
+          null,
+          "mystery@example.com",
+          "Country missing"
+        ]
+      ]
+    },
+    {
+      "name": "Normalization and combined issues",
+      "setup": "CREATE TABLE Suppliers(SupplierID INTEGER PRIMARY KEY,CompanyName TEXT,Country TEXT,Email TEXT); INSERT INTO Suppliers VALUES (1,'A',' india ','a@b.com'),(2,'B','',NULL),(3,'C','India',' '),(4,'D','UK','d@b.com');",
+      "expected": [
+        [
+          2,
+          "B",
+          "",
+          null,
+          "Country missing; No email"
+        ],
+        [
+          3,
+          "C",
+          "India",
+          " ",
+          "No email"
+        ],
+        [
+          4,
+          "D",
+          "UK",
+          "d@b.com",
+          "Outside India"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Suppliers(SupplierID INTEGER PRIMARY KEY,CompanyName TEXT,Country TEXT,Email TEXT);",
+      "expected": []
+    }
+  ],
+  "hint": "Build each issue independently; add the separator only when both exist.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. Lab explicitly treats blank country as missing and normalizes country case/spaces; source does not specify these exact normalization rules.",
+  "solutionProvenance": "Independent SQLite adaptation; not a learner submission or official answer."
+}

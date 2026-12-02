@@ -1,0 +1,59 @@
+{
+  "id": "PNP-A094",
+  "version": 1,
+  "task": "Inner join stage and target on batch_code, matching equal non-NULL keys and also two NULL keys. Return stage_id and target_id. No required order.",
+  "schema": "CREATE TABLE stage(id INTEGER PRIMARY KEY,batch_code TEXT); CREATE TABLE target(id INTEGER PRIMARY KEY,batch_code TEXT);",
+  "starter": "SELECT * FROM stage;",
+  "columns": [
+    "stage_id",
+    "target_id"
+  ],
+  "solution": "SELECT s.id AS stage_id,t.id AS target_id FROM stage s JOIN target t ON s.batch_code IS t.batch_code;",
+  "ordered": false,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE stage(id INTEGER PRIMARY KEY,batch_code TEXT); CREATE TABLE target(id INTEGER PRIMARY KEY,batch_code TEXT); INSERT INTO stage VALUES (1,NULL),(2,'A'); INSERT INTO target VALUES (10,NULL),(20,'A');",
+      "expected": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          20
+        ]
+      ]
+    },
+    {
+      "name": "NULL and duplicate matches",
+      "setup": "CREATE TABLE stage(id INTEGER PRIMARY KEY,batch_code TEXT); CREATE TABLE target(id INTEGER PRIMARY KEY,batch_code TEXT); INSERT INTO stage VALUES (1,NULL),(2,'A'),(3,'B'); INSERT INTO target VALUES (10,NULL),(11,NULL),(20,'A'),(21,'A');",
+      "expected": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          20
+        ],
+        [
+          2,
+          21
+        ]
+      ]
+    },
+    {
+      "name": "Empty left",
+      "setup": "CREATE TABLE stage(id INTEGER PRIMARY KEY,batch_code TEXT); CREATE TABLE target(id INTEGER PRIMARY KEY,batch_code TEXT); INSERT INTO target VALUES (1,NULL);",
+      "expected": []
+    }
+  ],
+  "hint": "SQLite IS matches two NULL keys; ordinary equality does not. A portable OR condition is another approach.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. Prompt-specific stage and target are supplied as minimal tables.",
+  "solutionProvenance": "Independent SQLite adaptation; not a learner submission or official answer."
+}

@@ -1,0 +1,67 @@
+{
+  "id": "PNP-A092",
+  "version": 1,
+  "task": "Return emp_id and salary, sorting salaries descending with NULL salaries last. Use a portable explicit NULL sort key; break ties by emp_id for this lab.",
+  "schema": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL);",
+  "starter": "SELECT * FROM employees;",
+  "columns": [
+    "emp_id",
+    "salary"
+  ],
+  "solution": "SELECT emp_id,salary FROM employees ORDER BY salary IS NULL, salary DESC, emp_id;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL); INSERT INTO employees VALUES (1,NULL),(2,100),(3,50);",
+      "expected": [
+        [
+          2,
+          100
+        ],
+        [
+          3,
+          50
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Ties and negative salary",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL); INSERT INTO employees VALUES (4,NULL),(2,0),(3,100),(1,100),(5,-5);",
+      "expected": [
+        [
+          1,
+          100
+        ],
+        [
+          3,
+          100
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          4,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,salary REAL);",
+      "expected": []
+    }
+  ],
+  "hint": "Sort by the missingness flag before the actual salary.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. Source does not require a tie-breaker; emp_id is a disclosed deterministic lab convention.",
+  "solutionProvenance": "Independent SQLite adaptation; not a learner submission or official answer."
+}

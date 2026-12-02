@@ -1,0 +1,135 @@
+{
+  "id": "PNP-P006",
+  "version": 1,
+  "task": "Return ten most expensive full-price products with ProductID, Product, Brand, Sale_Price, Market_Price and discount_display='Full price'. Treat missing prices as unknown, never eligible. Conceptual discount amount is NULL for zero difference. Sort Sale_Price descending then ProductID.",
+  "schema": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL);",
+  "starter": "SELECT * FROM Products;",
+  "columns": [
+    "ProductID",
+    "Product",
+    "Brand",
+    "Sale_Price",
+    "Market_Price",
+    "discount_display"
+  ],
+  "solution": "SELECT\n    ProductID,\n    Product,\n    Brand,\n    Sale_Price,\n    Market_Price,\n    'Full price' AS discount_display\nFROM Products\nWHERE Market_Price - Sale_Price = 0\nORDER BY Sale_Price DESC, ProductID ASC\nLIMIT 10;",
+  "ordered": true,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL); INSERT INTO Products VALUES (1,'Mug','Home',100,100),(2,'Lamp','Home',150,150),(3,'Mystery','Home',NULL,100),(4,'Bottle','Home',90,100);",
+      "expected": [
+        [
+          2,
+          "Lamp",
+          "Home",
+          150,
+          150,
+          "Full price"
+        ],
+        [
+          1,
+          "Mug",
+          "Home",
+          100,
+          100,
+          "Full price"
+        ]
+      ]
+    },
+    {
+      "name": "Tie and top-ten cutoff",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL); INSERT INTO Products VALUES (1,'Item 1','B',100,100),(2,'Item 2','B',100,100),(3,'Item 3','B',100,100),(4,'Item 4','B',100,100),(5,'Item 5','B',100,100),(6,'Item 6','B',100,100),(7,'Item 7','B',100,100),(8,'Item 8','B',100,100),(9,'Item 9','B',100,100),(10,'Item 10','B',100,100),(11,'Item 11','B',100,100),(12,'Item 12','B',100,100),(13,'Unknown','B',100,NULL),(14,'Markup','B',120,100);",
+      "expected": [
+        [
+          1,
+          "Item 1",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          2,
+          "Item 2",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          3,
+          "Item 3",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          4,
+          "Item 4",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          5,
+          "Item 5",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          6,
+          "Item 6",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          7,
+          "Item 7",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          8,
+          "Item 8",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          9,
+          "Item 9",
+          "B",
+          100,
+          100,
+          "Full price"
+        ],
+        [
+          10,
+          "Item 10",
+          "B",
+          100,
+          100,
+          "Full price"
+        ]
+      ]
+    },
+    {
+      "name": "Empty",
+      "setup": "CREATE TABLE Products(ProductID INTEGER PRIMARY KEY,Product TEXT,Brand TEXT,Sale_Price REAL,Market_Price REAL);",
+      "expected": []
+    }
+  ],
+  "hint": "Equal known prices qualify; NULL arithmetic cannot equal zero.",
+  "provenance": "Archived source task inspected; compact illustrative SQLite dataset. ",
+  "solutionProvenance": "Archived learner SQL; preserved verbatim. It directly tests zero difference rather than materializing a nullable discount column."
+}
