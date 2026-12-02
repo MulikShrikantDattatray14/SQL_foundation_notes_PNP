@@ -1,0 +1,94 @@
+{
+  "id": "BC-01-009",
+  "version": 1,
+  "submittedSql": "SELECT name\nFROM Customer\nWHERE referee_id != 2 OR referee_id IS NULL;",
+  "source": "Archived learner SQLite submission; solved badge inspected · BC-01-009",
+  "setup": "CREATE TABLE Customer(id INTEGER PRIMARY KEY,name TEXT,referee_id INTEGER); INSERT INTO Customer VALUES (1,'Will',NULL),(2,'Jane',NULL),(3,'Alex',2),(4,'Bill',NULL),(5,'Zack',1),(6,'Mark',2);",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM Customer",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM Customer",
+      "count": 6,
+      "rule": "Identify the source and grain.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Inspect inequality",
+      "fragment": "referee_id != 2",
+      "explanation": "NULL returns unknown; only Zack has a known different referee.",
+      "query": "SELECT id,name,referee_id,referee_id != 2 AS different_from_2 FROM Customer ORDER BY id",
+      "count": 6,
+      "rule": "NULL comparisons generally yield unknown.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Check missing referee",
+      "fragment": "referee_id IS NULL",
+      "explanation": "Will, Jane and Bill have no referee.",
+      "query": "SELECT * FROM Customer WHERE referee_id IS NULL ORDER BY id",
+      "count": 3,
+      "rule": "Use IS NULL for missingness.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Combine qualifying cases",
+      "fragment": "WHERE referee_id != 2 OR referee_id IS NULL",
+      "explanation": "Alex and Mark are excluded; four customers survive.",
+      "query": "SELECT * FROM Customer WHERE referee_id != 2 OR referee_id IS NULL ORDER BY id",
+      "count": 4,
+      "rule": "WHERE keeps true, not unknown.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Return customer names",
+      "fragment": "SELECT name\nFROM Customer\nWHERE referee_id != 2 OR referee_id IS NULL;",
+      "explanation": "Return the requested columns and apply required final ordering.",
+      "query": "SELECT name\nFROM Customer\nWHERE referee_id != 2 OR referee_id IS NULL;",
+      "count": 4,
+      "rule": "Verify result columns, count and order.",
+      "grain": "One row per customer"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "Missing referees survive"
+    ],
+    [
+      "Scenario 2",
+      "Referee 2 excluded"
+    ]
+  ],
+  "assumptions": "No required order; duplicate qualifying names are retained.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM → WHERE → SELECT. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "Does NULL != 2 return true?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "PNP-P003",
+  "version": 1,
+  "submittedSql": "SELECT\n    CustomerID,\n    FirstName,\n    LastName,\n    TRIM(City) AS City,\n    State\nFROM Customers\nWHERE UPPER(TRIM(City)) IN (\n    'BENGALURU', 'MUMBAI', 'DELHI', 'HYDERABAD', 'CHENNAI',\n    'BANGALORE', 'BOMBAY', 'NEW DELHI'\n)\nORDER BY LOWER(TRIM(City)), CustomerID;",
+  "source": "Archived learner SQLite submission; solved badge inspected · PNP-P003",
+  "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, City TEXT, State TEXT); INSERT INTO Customers VALUES (12,'Asha','Rao',' Bengaluru ','Karnataka'),(5,'Nisha','Shah','MUMBAI','Maharashtra'),(21,'Riya','Patil','Pune','Maharashtra'),(3,'Dev','Kumar','Delhi','Delhi'),(7,'Mira','Das','Bengaluru','Karnataka'),(9,'Farah','Ali',' Chennai ','Tamil Nadu'),(14,'Isha','Kumar','Bangalore','Karnataka'),(6,'Omar','Khan',' Bombay ','Maharashtra'),(8,'Lea','Singh','New Delhi','Delhi');",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM Customers",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM Customers",
+      "count": 9,
+      "rule": "Identify the source and grain.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Normalize city",
+      "fragment": "UPPER(TRIM(City))",
+      "explanation": "Remove surrounding spaces and normalize case for matching; retain original case in displayed city.",
+      "query": "SELECT CustomerID,City,UPPER(TRIM(City)) AS normalized_city FROM Customers ORDER BY CustomerID",
+      "count": 9,
+      "rule": "Normalize comparison values without changing requested output.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Filter metro cities",
+      "fragment": "WHERE UPPER(TRIM(City)) IN (...)",
+      "explanation": "Pune fails; Bangalore, Bombay and New Delhi qualify alongside the five metro names.",
+      "query": "SELECT * FROM Customers WHERE UPPER(TRIM(City)) IN ('BENGALURU','MUMBAI','DELHI','HYDERABAD','CHENNAI','BANGALORE','BOMBAY','NEW DELHI') ORDER BY CustomerID",
+      "count": 8,
+      "rule": "WHERE filters individual rows.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Project trimmed city",
+      "fragment": "TRIM(City) AS City",
+      "explanation": "Display original case without surrounding spaces.",
+      "query": "SELECT CustomerID,FirstName,LastName,TRIM(City) AS City,State FROM Customers WHERE UPPER(TRIM(City)) IN ('BENGALURU','MUMBAI','DELHI','HYDERABAD','CHENNAI','BANGALORE','BOMBAY','NEW DELHI') ORDER BY CustomerID",
+      "count": 8,
+      "rule": "SELECT defines output expressions.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Sort normalized city and ID",
+      "fragment": "SELECT\n    CustomerID,\n    FirstName,\n    LastName,\n    TRIM(City) AS City,\n    State\nFROM Customers\nWHERE UPPER(TRIM(City)) IN (\n    'BENGALURU', 'MUMBAI', 'DELHI', 'HYDERABAD', 'CHENNAI',\n    'BANGALORE', 'BOMBAY', 'NEW DELHI'\n)\nORDER BY LOWER(TRIM(City)), CustomerID;",
+      "explanation": "Return the requested columns and apply required final ordering.",
+      "query": "SELECT\n    CustomerID,\n    FirstName,\n    LastName,\n    TRIM(City) AS City,\n    State\nFROM Customers\nWHERE UPPER(TRIM(City)) IN (\n    'BENGALURU', 'MUMBAI', 'DELHI', 'HYDERABAD', 'CHENNAI',\n    'BANGALORE', 'BOMBAY', 'NEW DELHI'\n)\nORDER BY LOWER(TRIM(City)), CustomerID;",
+      "count": 8,
+      "rule": "Verify result columns, count and order.",
+      "grain": "One row per customer"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "Pune excluded"
+    ],
+    [
+      "Scenario 2",
+      "Alternate names included"
+    ]
+  ],
+  "assumptions": "SQLite ordering follows the learner's LOWER(TRIM(City)); full dataset not tested.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "note": "FROM → WHERE → SELECT → ORDER BY. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "Which clause filters customers?",
+      [
+        "WHERE",
+        "HAVING"
+      ],
+      0
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

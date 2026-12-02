@@ -1,0 +1,98 @@
+{
+  "id": "PNP-P004",
+  "version": 1,
+  "submittedSql": "SELECT\n    CustomerID,\n    FirstName,\n    LastName,\n    Email,\n    CASE\n        WHEN Email IS NULL OR TRIM(Email) = '' THEN 'Missing'\n        WHEN Email LIKE '% %' THEN 'Contains a space'\n        WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form'\n    END AS issue\nFROM Customers\nWHERE (\n    CASE\n        WHEN Email IS NULL OR TRIM(Email) = '' THEN 'Missing'\n        WHEN Email LIKE '% %' THEN 'Contains a space'\n        WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form'\n    END\n) IS NOT NULL\nORDER BY CustomerID;",
+  "source": "Archived learner SQLite submission; solved badge inspected · PNP-P004",
+  "setup": "CREATE TABLE Customers(CustomerID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, Email TEXT); INSERT INTO Customers VALUES (1,'Asha','Rao',NULL),(2,'Ben','Das','ben das@example.com'),(3,'Cia','Sen','cia.example.com'),(4,'Dev','Roy','dev@example.com');",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM Customers",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM Customers",
+      "count": 4,
+      "rule": "Identify the source and grain.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Inspect missing email",
+      "fragment": "Email IS NULL OR TRIM(Email) = ''",
+      "explanation": "NULL or ordinary-space-only strings count as missing.",
+      "query": "SELECT CustomerID,Email,Email IS NULL OR TRIM(Email)='' AS missing FROM Customers ORDER BY CustomerID",
+      "count": 4,
+      "rule": "Use IS NULL to detect missing values.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Assign an issue",
+      "fragment": "CASE WHEN ... END AS issue",
+      "explanation": "CASE uses the first true branch; no ELSE yields NULL for an address that passes the checks.",
+      "query": "SELECT CustomerID,Email,CASE WHEN Email IS NULL OR TRIM(Email)='' THEN 'Missing' WHEN Email LIKE '% %' THEN 'Contains a space' WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form' END AS issue FROM Customers ORDER BY CustomerID",
+      "count": 4,
+      "rule": "CASE priority matters.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Filter issue rows",
+      "fragment": "WHERE (CASE ... END) IS NOT NULL",
+      "explanation": "The saved query repeats the expression in WHERE. The fourth customer is excluded.",
+      "query": "SELECT CustomerID,FirstName,LastName,Email FROM Customers WHERE (CASE WHEN Email IS NULL OR TRIM(Email)='' THEN 'Missing' WHEN Email LIKE '% %' THEN 'Contains a space' WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form' END) IS NOT NULL ORDER BY CustomerID",
+      "count": 3,
+      "rule": "WHERE precedes output projection.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Project issue and sort by ID",
+      "fragment": "SELECT\n    CustomerID,\n    FirstName,\n    LastName,\n    Email,\n    CASE\n        WHEN Email IS NULL OR TRIM(Email) = '' THEN 'Missing'\n        WHEN Email LIKE '% %' THEN 'Contains a space'\n        WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form'\n    END AS issue\nFROM Customers\nWHERE (\n    CASE\n        WHEN Email IS NULL OR TRIM(Email) = '' THEN 'Missing'\n        WHEN Email LIKE '% %' THEN 'Contains a space'\n        WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form'\n    END\n) IS NOT NULL\nORDER BY CustomerID;",
+      "explanation": "Return the requested columns and apply required final ordering.",
+      "query": "SELECT\n    CustomerID,\n    FirstName,\n    LastName,\n    Email,\n    CASE\n        WHEN Email IS NULL OR TRIM(Email) = '' THEN 'Missing'\n        WHEN Email LIKE '% %' THEN 'Contains a space'\n        WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form'\n    END AS issue\nFROM Customers\nWHERE (\n    CASE\n        WHEN Email IS NULL OR TRIM(Email) = '' THEN 'Missing'\n        WHEN Email LIKE '% %' THEN 'Contains a space'\n        WHEN Email NOT LIKE '%_@_%._%' THEN 'Not in name@domain.tld form'\n    END\n) IS NOT NULL\nORDER BY CustomerID;",
+      "count": 3,
+      "rule": "Verify result columns, count and order.",
+      "grain": "One row per customer"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "NULL email is Missing"
+    ],
+    [
+      "Scenario 2",
+      "Space has priority over shape failure"
+    ],
+    [
+      "Scenario 3",
+      "Valid address excluded"
+    ]
+  ],
+  "assumptions": "The simplified LIKE shape does not establish real deliverability or full email validity.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM → WHERE (evaluate CASE) → SELECT (evaluate CASE) → ORDER BY. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "Why does a valid address get NULL issue?",
+      [
+        "No matching CASE branch and no ELSE",
+        "LIKE always returns NULL"
+      ],
+      0
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "BC-08-009",
+  "version": 1,
+  "submittedSql": "SELECT patient_id, patient_name, conditions\nFROM Patients\nWHERE conditions GLOB 'DIAB1*'\n   OR conditions GLOB '* DIAB1*'\nORDER BY patient_id ASC;",
+  "source": "Archived learner SQLite submission; solved badge inspected · BC-08-009",
+  "setup": "CREATE TABLE Patients(patient_id INTEGER PRIMARY KEY, patient_name TEXT, conditions TEXT); INSERT INTO Patients VALUES (1,'Daniel','YFEV COUGH'),(2,'Alice',''),(3,'Bob','DIAB100 MYOP'),(4,'George','ACNE DIAB100'),(5,'Alain','DIAB201');",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM Patients",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM Patients",
+      "count": 5,
+      "rule": "Identify the source and grain.",
+      "grain": "One row per patient"
+    },
+    {
+      "title": "Match first code",
+      "fragment": "conditions GLOB 'DIAB1*'",
+      "explanation": "Bob qualifies at the beginning of the string.",
+      "query": "SELECT * FROM Patients WHERE conditions GLOB 'DIAB1*' ORDER BY patient_id",
+      "count": 1,
+      "rule": "GLOB uses * as a wildcard.",
+      "grain": "One row per patient"
+    },
+    {
+      "title": "Match a later code",
+      "fragment": "conditions GLOB '* DIAB1*'",
+      "explanation": "George qualifies because a literal space precedes the code.",
+      "query": "SELECT * FROM Patients WHERE conditions GLOB '* DIAB1*' ORDER BY patient_id",
+      "count": 1,
+      "rule": "Respect code boundaries.",
+      "grain": "One row per patient"
+    },
+    {
+      "title": "Combine alternatives",
+      "fragment": "WHERE ... OR ...",
+      "explanation": "Both possible positions qualify; each patient is retained only once.",
+      "query": "SELECT * FROM Patients WHERE conditions GLOB 'DIAB1*' OR conditions GLOB '* DIAB1*' ORDER BY patient_id",
+      "count": 2,
+      "rule": "OR combines alternatives.",
+      "grain": "One row per patient"
+    },
+    {
+      "title": "Project and order patient records",
+      "fragment": "SELECT patient_id, patient_name, conditions\nFROM Patients\nWHERE conditions GLOB 'DIAB1*'\n   OR conditions GLOB '* DIAB1*'\nORDER BY patient_id ASC;",
+      "explanation": "Return the requested columns and apply required final ordering.",
+      "query": "SELECT patient_id, patient_name, conditions\nFROM Patients\nWHERE conditions GLOB 'DIAB1*'\n   OR conditions GLOB '* DIAB1*'\nORDER BY patient_id ASC;",
+      "count": 2,
+      "rule": "Verify result columns, count and order.",
+      "grain": "One row per patient"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "Bob matches first code"
+    ],
+    [
+      "Scenario 2",
+      "George matches later code"
+    ],
+    [
+      "Scenario 3",
+      "DIAB201 excluded"
+    ]
+  ],
+  "assumptions": "Source assumes space-separated codes and uppercase DIAB1. GLOB is SQLite-specific.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        3,
+        4
+      ],
+      "note": "FROM → WHERE → SELECT → ORDER BY. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "Why use a literal space in the second pattern?",
+      [
+        "Code boundary",
+        "Arbitrary substring"
+      ],
+      0
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}
