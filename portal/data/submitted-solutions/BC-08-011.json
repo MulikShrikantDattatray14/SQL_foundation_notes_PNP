@@ -1,0 +1,94 @@
+{
+  "id": "BC-08-011",
+  "version": 1,
+  "submittedSql": "SELECT Name\nFROM STUDENTS\nWHERE Marks > 75\nORDER BY SUBSTR(Name, -3) ASC, ID ASC;",
+  "source": "Archived learner SQLite submission; solved badge inspected · BC-08-011",
+  "setup": "CREATE TABLE STUDENTS(ID INTEGER PRIMARY KEY, Name TEXT, Marks INTEGER); INSERT INTO STUDENTS VALUES (1,'Ashley',81),(2,'Samantha',75),(4,'Julia',76),(3,'Belvet',84);",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM STUDENTS",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM STUDENTS",
+      "count": 4,
+      "rule": "Identify source and grain.",
+      "grain": "One row per student"
+    },
+    {
+      "title": "Filter marks",
+      "fragment": "WHERE Marks > 75",
+      "explanation": "Samantha is excluded at exactly 75; three students survive.",
+      "query": "SELECT * FROM STUDENTS WHERE Marks>75 ORDER BY ID",
+      "count": 3,
+      "rule": "Strictly higher means >.",
+      "grain": "One row per student"
+    },
+    {
+      "title": "Inspect suffix",
+      "fragment": "SUBSTR(Name,-3)",
+      "explanation": "Ashley has ley, Julia lia, Belvet vet. Negative starting positions count from the end.",
+      "query": "SELECT ID,Name,SUBSTR(Name,-3) AS suffix FROM STUDENTS WHERE Marks>75 ORDER BY ID",
+      "count": 3,
+      "rule": "Sorting expressions need not be output columns.",
+      "grain": "One row per student"
+    },
+    {
+      "title": "Sort suffix and ID",
+      "fragment": "ORDER BY SUBSTR(Name,-3), ID",
+      "explanation": "Suffix order is ley, lia, vet. ID breaks equal suffix ties.",
+      "query": "SELECT ID,Name,SUBSTR(Name,-3) AS suffix FROM STUDENTS WHERE Marks>75 ORDER BY SUBSTR(Name,-3),ID",
+      "count": 3,
+      "rule": "Secondary sorting applies only to primary-key ties.",
+      "grain": "One row per student"
+    },
+    {
+      "title": "Return only Name",
+      "fragment": "SELECT Name\nFROM STUDENTS\nWHERE Marks > 75\nORDER BY SUBSTR(Name, -3) ASC, ID ASC;",
+      "explanation": "Return the requested output and apply required final operations.",
+      "query": "SELECT Name\nFROM STUDENTS\nWHERE Marks > 75\nORDER BY SUBSTR(Name, -3) ASC, ID ASC;",
+      "count": 3,
+      "rule": "Verify columns, row count and order.",
+      "grain": "One row per student"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "75 is excluded"
+    ],
+    [
+      "Scenario 2",
+      "Suffix determines sort; ID breaks ties"
+    ]
+  ],
+  "assumptions": "Title and sample establish the omitted cutoff of 75. SQLite collation applies.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        1,
+        4
+      ],
+      "note": "FROM → WHERE → SELECT → ORDER BY. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "Does a score of 75 qualify?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

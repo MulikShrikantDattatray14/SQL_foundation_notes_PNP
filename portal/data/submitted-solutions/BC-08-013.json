@@ -1,0 +1,89 @@
+{
+  "id": "BC-08-013",
+  "version": 1,
+  "submittedSql": "SELECT DISTINCT CITY\nFROM STATION\nWHERE CITY NOT GLOB '[AEIOUaeiou]*'\n  AND CITY NOT GLOB '*[AEIOUaeiou]';",
+  "source": "Archived learner SQLite submission; solved badge inspected · BC-08-013",
+  "setup": "CREATE TABLE STATION(ID INTEGER, CITY TEXT, STATE TEXT, LAT_N REAL, LONG_W REAL); INSERT INTO STATION VALUES (1,'Seattle','WA',47.6,-122.3),(2,'Austin','TX',30.3,-97.7),(3,'Chicago','IL',41.8,-87.6),(4,'Boston','MA',42.4,-71.1),(5,'Orlando','FL',28.5,-81.3);",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM STATION",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM STATION",
+      "count": 5,
+      "rule": "Identify source and grain.",
+      "grain": "One row per station until DISTINCT"
+    },
+    {
+      "title": "Inspect endpoint flags",
+      "fragment": "CITY NOT GLOB '[AEIOUaeiou]*' / CITY NOT GLOB '*[AEIOUaeiou]'",
+      "explanation": "Inspect the two Boolean flags for every city.",
+      "query": "SELECT CITY,CITY NOT GLOB '[AEIOUaeiou]*' AS not_start,CITY NOT GLOB '*[AEIOUaeiou]' AS not_end FROM STATION",
+      "count": 5,
+      "rule": "Check independent predicates.",
+      "grain": "One row per station until DISTINCT"
+    },
+    {
+      "title": "Combine with AND",
+      "fragment": "WHERE ... AND ...",
+      "explanation": "Only Boston passes both endpoint tests.",
+      "query": "SELECT CITY FROM STATION WHERE CITY NOT GLOB '[AEIOUaeiou]*' AND CITY NOT GLOB '*[AEIOUaeiou]'",
+      "count": 1,
+      "rule": "AND requires both conditions to be true.",
+      "grain": "One row per station until DISTINCT"
+    },
+    {
+      "title": "Remove duplicate names",
+      "fragment": "SELECT DISTINCT CITY\nFROM STATION\nWHERE CITY NOT GLOB '[AEIOUaeiou]*'\n  AND CITY NOT GLOB '*[AEIOUaeiou]';",
+      "explanation": "Return the requested output and apply required final operations.",
+      "query": "SELECT DISTINCT CITY\nFROM STATION\nWHERE CITY NOT GLOB '[AEIOUaeiou]*'\n  AND CITY NOT GLOB '*[AEIOUaeiou]';",
+      "count": 1,
+      "rule": "Verify columns, row count and order.",
+      "grain": "One row per distinct city"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "Austin starts with vowel"
+    ],
+    [
+      "Scenario 2",
+      "Chicago ends with vowel"
+    ],
+    [
+      "Scenario 3",
+      "Boston passes both tests"
+    ]
+  ],
+  "assumptions": "NULL cities fail; empty strings satisfy both NOT GLOB predicates. No required order.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        2,
+        3
+      ],
+      "note": "FROM → WHERE → SELECT → DISTINCT. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "Does Chicago qualify because it starts with a consonant?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

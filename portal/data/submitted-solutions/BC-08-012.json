@@ -1,0 +1,89 @@
+{
+  "id": "BC-08-012",
+  "version": 1,
+  "submittedSql": "SELECT DISTINCT CITY\nFROM STATION\nWHERE CITY NOT GLOB '[AEIOUaeiou]*'\n   OR CITY NOT GLOB '*[AEIOUaeiou]';",
+  "source": "Archived learner SQLite submission; solved badge inspected · BC-08-012",
+  "setup": "CREATE TABLE STATION(ID INTEGER, CITY TEXT, STATE TEXT, LAT_N REAL, LONG_W REAL); INSERT INTO STATION VALUES (1,'ABC','CA',10,20),(2,'DEF','TX',15,25),(3,'BOSTON','MA',20,30),(4,'CHICAGO','IL',30,40),(5,'AUSTIN','TX',25,35);",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM STATION",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM STATION",
+      "count": 5,
+      "rule": "Identify source and grain.",
+      "grain": "One row per station until DISTINCT"
+    },
+    {
+      "title": "Inspect endpoint flags",
+      "fragment": "CITY NOT GLOB '[AEIOUaeiou]*' / CITY NOT GLOB '*[AEIOUaeiou]'",
+      "explanation": "A true flag indicates that the relevant endpoint is not a vowel.",
+      "query": "SELECT CITY,CITY NOT GLOB '[AEIOUaeiou]*' AS not_start,CITY NOT GLOB '*[AEIOUaeiou]' AS not_end FROM STATION",
+      "count": 5,
+      "rule": "Inspect predicates independently.",
+      "grain": "One row per station until DISTINCT"
+    },
+    {
+      "title": "Combine with OR",
+      "fragment": "WHERE ... OR ...",
+      "explanation": "Every sample city fails at least one vowel endpoint test.",
+      "query": "SELECT CITY FROM STATION WHERE CITY NOT GLOB '[AEIOUaeiou]*' OR CITY NOT GLOB '*[AEIOUaeiou]'",
+      "count": 5,
+      "rule": "OR requires at least one true predicate.",
+      "grain": "One row per station until DISTINCT"
+    },
+    {
+      "title": "Remove duplicates",
+      "fragment": "SELECT DISTINCT CITY\nFROM STATION\nWHERE CITY NOT GLOB '[AEIOUaeiou]*'\n   OR CITY NOT GLOB '*[AEIOUaeiou]';",
+      "explanation": "Return the requested output and apply required final operations.",
+      "query": "SELECT DISTINCT CITY\nFROM STATION\nWHERE CITY NOT GLOB '[AEIOUaeiou]*'\n   OR CITY NOT GLOB '*[AEIOUaeiou]';",
+      "count": 5,
+      "rule": "Verify columns, row count and order.",
+      "grain": "One row per distinct city"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "ABC fails end-vowel test"
+    ],
+    [
+      "Scenario 2",
+      "CHICAGO fails start-vowel test"
+    ],
+    [
+      "Scenario 3",
+      "DEF fails both"
+    ]
+  ],
+  "assumptions": "NULL cities fail the filter; empty strings pass these predicates. No required order.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        2,
+        3
+      ],
+      "note": "FROM → WHERE → SELECT → DISTINCT. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "Does a vowel-start consonant-end name qualify?",
+      [
+        "Yes",
+        "No"
+      ],
+      0
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}

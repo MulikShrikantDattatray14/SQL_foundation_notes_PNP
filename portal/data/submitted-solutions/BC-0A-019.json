@@ -1,0 +1,85 @@
+{
+  "id": "BC-0A-019",
+  "version": 1,
+  "submittedSql": "select\n    (case\n        WHEN Region IS NULL THEN 'Unknown'\n        else Region\n    end) as RegionLabel,\n    count(CustomerID) as CustomerCount\nfrom Customers\ngroup by RegionLabel\norder by CustomerCount desc, RegionLabel asc",
+  "source": "Archived learner SQLite submission; solved badge inspected · BC-0A-019",
+  "setup": "CREATE TABLE Customers(CustomerID TEXT PRIMARY KEY, Region TEXT); INSERT INTO Customers VALUES ('A','East'),('B',NULL),('C','West'),('D','East'),('E',NULL),('F','Unknown');",
+  "steps": [
+    {
+      "title": "Inspect input",
+      "fragment": "FROM Customers",
+      "explanation": "Start with every input row.",
+      "query": "SELECT * FROM Customers",
+      "count": 6,
+      "rule": "Identify source and grain.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Create region labels",
+      "fragment": "CASE WHEN Region IS NULL THEN 'Unknown' ELSE Region END",
+      "explanation": "Two NULL regions become Unknown; existing Unknown remains unchanged.",
+      "query": "SELECT CustomerID,Region,CASE WHEN Region IS NULL THEN 'Unknown' ELSE Region END AS RegionLabel FROM Customers ORDER BY CustomerID",
+      "count": 6,
+      "rule": "Normalize labels before grouping.",
+      "grain": "One row per customer"
+    },
+    {
+      "title": "Group and count",
+      "fragment": "GROUP BY RegionLabel; COUNT(CustomerID)",
+      "explanation": "Three groups: East 2, Unknown 3, West 1.",
+      "query": "SELECT CASE WHEN Region IS NULL THEN 'Unknown' ELSE Region END AS RegionLabel,COUNT(CustomerID) AS CustomerCount FROM Customers GROUP BY RegionLabel ORDER BY RegionLabel",
+      "count": 3,
+      "rule": "GROUP BY changes the grain to one row per group.",
+      "grain": "One row per region label"
+    },
+    {
+      "title": "Sort counts descending then label ascending",
+      "fragment": "select\n    (case\n        WHEN Region IS NULL THEN 'Unknown'\n        else Region\n    end) as RegionLabel,\n    count(CustomerID) as CustomerCount\nfrom Customers\ngroup by RegionLabel\norder by CustomerCount desc, RegionLabel asc",
+      "explanation": "Return the requested output and apply required final operations.",
+      "query": "select\n    (case\n        WHEN Region IS NULL THEN 'Unknown'\n        else Region\n    end) as RegionLabel,\n    count(CustomerID) as CustomerCount\nfrom Customers\ngroup by RegionLabel\norder by CustomerCount desc, RegionLabel asc",
+      "count": 3,
+      "rule": "Verify columns, row count and order.",
+      "grain": "One row per region label"
+    }
+  ],
+  "scenarios": [
+    [
+      "Scenario 1",
+      "NULL regions and literal Unknown combine"
+    ],
+    [
+      "Scenario 2",
+      "East has two customers"
+    ]
+  ],
+  "assumptions": "COUNT(CustomerID) excludes NULL IDs; fixture uses populated IDs. Full archive dataset not verified. Alias support varies by dialect.",
+  "blocks": [
+    {
+      "name": "Single SELECT query block",
+      "stages": [
+        0,
+        2,
+        3
+      ],
+      "note": "FROM → GROUP BY derived label → COUNT → SELECT → ORDER BY. Inspection queries are pedagogical, not physical execution phases."
+    }
+  ],
+  "quiz": [
+    [
+      "What is the output grain?",
+      [
+        "One row per customer",
+        "One row per region label"
+      ],
+      1
+    ],
+    [
+      "Is this necessarily the physical execution plan?",
+      [
+        "Yes",
+        "No"
+      ],
+      1
+    ]
+  ]
+}
