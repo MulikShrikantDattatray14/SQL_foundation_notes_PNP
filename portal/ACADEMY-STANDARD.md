@@ -14,3 +14,6 @@ Implementation-first rollout: each of Chapters 2–16 receives a real SQLite top
 
 ## Submitted-solution learning tabs (approved 2026-12-02)
 For authentic user submissions only, retain exact SQL and independently authored progressive explanation and logical query-block order views, using one consistent fixture, actual runnable stage queries, expected row counts/grain, visual comparisons, revision and recall. Never substitute a reference answer or invent a submission. Unintegrated tabs explain availability. P049 is first pilot; historical import and authenticated future submission storage remain pending. Logical order is conceptual, not a physical plan. Preserve source and caveats.
+
+## Future submission lifecycle
+Every question uses the same validation and versioned submission interface. Browser-local evidence records exact SQL only after all public fixtures pass; public checks alone do not establish final correctness, authenticated ownership, or mastery. Local records remain review-pending until trusted acceptance and solution-specific validated teaching modules exist. Never unlock an unrelated reference explanation for a new submission. Existing historical guides retain their provenance. Authenticated persistent storage, trusted review and generation service are required for full automatic activation.

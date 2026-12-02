@@ -1,0 +1,4 @@
+// Local submission evidence, not server-side acceptance or mastery.
+const key=id=>'sql-academy-submissions-v1:'+id;
+export function readSubmissions(id){try{const data=JSON.parse(localStorage.getItem(key(id))||'[]');return Array.isArray(data)?data.filter(v=>v&&v.id===id&&typeof v.sql==='string'&&v.status==='public-fixtures-passed'):[]}catch{return []}}
+export function saveSubmission(id,sql,fixtures){if(typeof sql!=='string'||!sql.trim()||!fixtures.length||fixtures.some(f=>f.match!==true))throw Error('All public fixtures must pass before saving.');const history=readSubmissions(id);const record={id,sql,version:history.length?Math.max(...history.map(x=>x.version||0))+1:1,status:'public-fixtures-passed',review:'pending',savedAt:new Date().toISOString(),fixtures:fixtures.map(f=>({name:f.name,match:true}))};history.push(record);localStorage.setItem(key(id),JSON.stringify(history));return record}
