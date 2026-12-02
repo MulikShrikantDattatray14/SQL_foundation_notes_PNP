@@ -79,7 +79,7 @@ test('Chapter 1 source reference parity and learning controls',async({page})=>{
  const sql=page.locator('[data-lesson="8"]');await sql.getByLabel('Aggregation').selectOption('SUM');await sql.getByRole('button',{name:'Run SQL'}).click();await expect(sql.locator('.academy-table.green')).toContainText('30000',{timeout:30000});
  const lab=page.locator('[data-lesson="14"]');await lab.getByLabel('SQL query').fill('SELECT COUNT(*) AS total FROM employees;');await lab.getByRole('button',{name:'Run SQL'}).click();await expect(lab.locator('.academy-table.green tbody')).toHaveText('5',{timeout:30000});
  for(const d of await page.locator('.academy-recall').all()){await d.locator('summary').click();await expect(d.locator('p')).toBeVisible();await d.locator('summary').click();}
- await page.locator('.academy-reference').first().locator('summary').click();await expect(page.locator('.academy-reference').first()).toHaveAttribute('open','');
+ await page.locator('.academy-reference').first().locator(':scope > summary').click();await expect(page.locator('.academy-reference').first()).toHaveAttribute('open','');
  await expect(page.locator('.academy-reference').first().locator('figure.mermaid')).toBeVisible();
  await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

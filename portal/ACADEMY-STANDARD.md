@@ -17,3 +17,5 @@ For authentic user submissions only, retain exact SQL and independently authored
 
 ## Future submission lifecycle
 Every question uses the same validation and versioned submission interface. Browser-local evidence records exact SQL only after all public fixtures pass; public checks alone do not establish final correctness, authenticated ownership, or mastery. Local records remain review-pending until trusted acceptance and solution-specific validated teaching modules exist. Never unlock an unrelated reference explanation for a new submission. Existing historical guides retain their provenance. Authenticated persistent storage, trusted review and generation service are required for full automatic activation.
+
+Browser regression diagnosis: run 46834986102 passed 22 of 23 tests, including all chapter diagram cases and P049. Remaining strict locator ambiguity: nested diagram-source summary matched alongside reference summary; scope click to direct child. Re-run required.
