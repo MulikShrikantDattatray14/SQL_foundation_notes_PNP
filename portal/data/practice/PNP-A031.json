@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "ordered": false,
+  "provenance": "Archived task and illustrative example inspected; compact SQLite schema and independently derived edge cases.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission.",
+  "id": "PNP-A031",
+  "task": "Return cust_id and lifetime_spend for customers whose sum of order amounts strictly exceeds the average of customer totals. Consider customers represented in orders with non-NULL customer IDs; NULL amounts are ignored and all-NULL totals excluded from the average. No required ordering.",
+  "schema": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,amount REAL);",
+  "starter": "SELECT * FROM orders;",
+  "columns": [
+    "cust_id",
+    "lifetime_spend"
+  ],
+  "solution": "WITH totals AS (SELECT cust_id,SUM(amount) AS lifetime_spend FROM orders WHERE cust_id IS NOT NULL GROUP BY cust_id) SELECT cust_id,lifetime_spend FROM totals WHERE lifetime_spend>(SELECT AVG(lifetime_spend) FROM totals);",
+  "hint": "Aggregate to one row per customer before averaging; do not average individual orders.",
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,amount REAL); INSERT INTO orders VALUES (1,10,100),(2,20,100),(3,20,200);",
+      "expected": [
+        [
+          20,
+          300
+        ]
+      ]
+    },
+    {
+      "name": "Unequal order counts, equality boundary and NULLs",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,amount REAL); INSERT INTO orders VALUES (1,10,20),(2,10,30),(3,20,100),(4,30,70),(5,30,80),(6,40,NULL),(7,NULL,900),(8,30,NULL);",
+      "expected": [
+        [
+          30,
+          150
+        ]
+      ]
+    },
+    {
+      "name": "Multiple winners",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,amount REAL); INSERT INTO orders VALUES (1,1,10),(2,2,100),(3,3,100);",
+      "expected": [
+        [
+          2,
+          100
+        ],
+        [
+          3,
+          100
+        ]
+      ]
+    },
+    {
+      "name": "Empty input",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,amount REAL); ",
+      "expected": []
+    }
+  ]
+}
