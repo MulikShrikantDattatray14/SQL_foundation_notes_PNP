@@ -1,0 +1,56 @@
+{
+  "id": "PNP-A028",
+  "version": 1,
+  "task": "Return emp_id, dept_id and salary for employees paid strictly above their own department average. No required order.",
+  "schema": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL);",
+  "starter": "SELECT * FROM employees;",
+  "columns": [
+    "emp_id",
+    "dept_id",
+    "salary"
+  ],
+  "solution": "SELECT e.emp_id,e.dept_id,e.salary FROM employees e WHERE e.salary > (SELECT AVG(d.salary) FROM employees d WHERE d.dept_id=e.dept_id);",
+  "ordered": false,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL); INSERT INTO employees VALUES (1,10,40000),(2,10,60000),(3,20,90000);",
+      "expected": [
+        [
+          2,
+          10,
+          60000
+        ]
+      ]
+    },
+    {
+      "name": "Equality, NULL and multiple winners",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL); INSERT INTO employees VALUES (1,10,10),(2,10,20),(3,10,30),(4,10,NULL),(5,20,1),(6,20,9),(7,20,9),(8,30,NULL);",
+      "expected": [
+        [
+          3,
+          10,
+          30
+        ],
+        [
+          6,
+          20,
+          9
+        ],
+        [
+          7,
+          20,
+          9
+        ]
+      ]
+    },
+    {
+      "name": "Empty input",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,dept_id INTEGER,salary REAL); ",
+      "expected": []
+    }
+  ],
+  "hint": "Compare each salary to its own department average, not the company average.",
+  "provenance": "Original archived task and illustrative example inspected; compact SQLite schema and independent edge cases.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission."
+}

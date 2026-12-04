@@ -1,0 +1,66 @@
+{
+  "id": "PNP-A029",
+  "version": 1,
+  "task": "Return order_id, cust_id and order_date for each customer's latest dated order, retaining all ties. Customers without dated orders produce no rows. No required order.",
+  "schema": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT);",
+  "starter": "SELECT * FROM orders;",
+  "columns": [
+    "order_id",
+    "cust_id",
+    "order_date"
+  ],
+  "solution": "SELECT o.order_id,o.cust_id,o.order_date FROM orders o WHERE o.order_date=(SELECT MAX(i.order_date) FROM orders i WHERE i.cust_id=o.cust_id);",
+  "ordered": false,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT); INSERT INTO orders VALUES (1,10,'2026-01-01'),(2,10,'2026-01-05'),(3,10,'2026-01-05'),(4,20,'2026-01-02');",
+      "expected": [
+        [
+          2,
+          10,
+          "2026-01-05"
+        ],
+        [
+          3,
+          10,
+          "2026-01-05"
+        ],
+        [
+          4,
+          20,
+          "2026-01-02"
+        ]
+      ]
+    },
+    {
+      "name": "Independent customer dates and NULL",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT); INSERT INTO orders VALUES (1,10,'2026-02-01'),(2,10,NULL),(3,20,'2026-01-01'),(4,20,'2026-01-01'),(5,30,NULL),(6,10,'2026-01-31');",
+      "expected": [
+        [
+          1,
+          10,
+          "2026-02-01"
+        ],
+        [
+          3,
+          20,
+          "2026-01-01"
+        ],
+        [
+          4,
+          20,
+          "2026-01-01"
+        ]
+      ]
+    },
+    {
+      "name": "Empty input",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER,order_date TEXT); ",
+      "expected": []
+    }
+  ],
+  "hint": "Find the maximum date per customer and retain every matching order.",
+  "provenance": "Original archived task and illustrative example inspected; compact SQLite schema and independent edge cases.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission."
+}
