@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "ordered": false,
+  "provenance": "Archived task and illustrative example inspected; compact SQLite schema, independently derived edge cases.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission.",
+  "id": "PNP-A035",
+  "task": "Explain why SELECT * FROM employees WHERE emp_id NOT IN (SELECT manager_id FROM employees) returns no rows when manager_id contains NULL. Correct it to return emp_id and emp_name for employees who manage nobody. No required ordering.",
+  "schema": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,manager_id INTEGER);",
+  "starter": "SELECT * FROM employees WHERE emp_id NOT IN (SELECT manager_id FROM employees);",
+  "columns": [
+    "emp_id",
+    "emp_name"
+  ],
+  "solution": "SELECT e.emp_id,e.emp_name FROM employees e WHERE NOT EXISTS (SELECT 1 FROM employees m WHERE m.manager_id=e.emp_id);",
+  "hint": "NULL makes a nonmatching NOT IN comparison UNKNOWN. Use NOT EXISTS or exclude NULL manager_id values in the subquery. The original query need not return zero rows when no NULL is present.",
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,manager_id INTEGER); INSERT INTO employees VALUES (1,'Boss',NULL),(2,'Ada',1),(3,'Ben',1);",
+      "expected": [
+        [
+          2,
+          "Ada"
+        ],
+        [
+          3,
+          "Ben"
+        ]
+      ]
+    },
+    {
+      "name": "All employees manage nobody",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,manager_id INTEGER); INSERT INTO employees VALUES (1,'Ada',NULL),(2,'Ben',NULL);",
+      "expected": [
+        [
+          1,
+          "Ada"
+        ],
+        [
+          2,
+          "Ben"
+        ]
+      ]
+    },
+    {
+      "name": "No NULL manager IDs",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,manager_id INTEGER); INSERT INTO employees VALUES (1,'Ada',99),(2,'Ben',1),(3,'Cy',1);",
+      "expected": [
+        [
+          2,
+          "Ben"
+        ],
+        [
+          3,
+          "Cy"
+        ]
+      ]
+    },
+    {
+      "name": "Empty input",
+      "setup": "CREATE TABLE employees(emp_id INTEGER PRIMARY KEY,emp_name TEXT,manager_id INTEGER);",
+      "expected": []
+    }
+  ]
+}

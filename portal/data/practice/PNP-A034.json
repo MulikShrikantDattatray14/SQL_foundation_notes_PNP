@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "ordered": false,
+  "provenance": "Archived task and illustrative example inspected; compact SQLite schema, independently derived edge cases.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission.",
+  "id": "PNP-A034",
+  "task": "Return cust_id and cust_name for customers with at least one order. Write three equivalent approaches using EXISTS, IN and JOIN with DISTINCT. Run each separately against the same fixtures; the checker evaluates one result at a time. No required ordering.",
+  "schema": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER);",
+  "starter": "SELECT * FROM customers;",
+  "columns": [
+    "cust_id",
+    "cust_name"
+  ],
+  "solution": "SELECT c.cust_id,c.cust_name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.cust_id=c.cust_id);",
+  "hint": "Compare EXISTS with IN (SELECT cust_id FROM orders) and SELECT DISTINCT c.cust_id,c.cust_name FROM customers c JOIN orders o ON o.cust_id=c.cust_id. Multiple orders must not multiply customer rows.",
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER); INSERT INTO customers VALUES (10,'Asha'),(20,'Bela'); INSERT INTO orders VALUES (1,10),(2,10);",
+      "expected": [
+        [
+          10,
+          "Asha"
+        ]
+      ]
+    },
+    {
+      "name": "Duplicate names, multiple orders, NULL and unmatched keys",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER); INSERT INTO customers VALUES (1,'Sam'),(2,'Sam'),(3,'Lee'); INSERT INTO orders VALUES (1,1),(2,1),(3,2),(4,NULL),(5,99);",
+      "expected": [
+        [
+          1,
+          "Sam"
+        ],
+        [
+          2,
+          "Sam"
+        ]
+      ]
+    },
+    {
+      "name": "Customers without orders",
+      "setup": "CREATE TABLE customers(cust_id INTEGER PRIMARY KEY,cust_name TEXT); CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER); INSERT INTO customers VALUES (1,'Sam');",
+      "expected": []
+    }
+  ]
+}
