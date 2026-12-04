@@ -1,0 +1,56 @@
+{
+  "id": "PNP-A030",
+  "version": 1,
+  "task": "Return product_id, category and price for products strictly above their own category average. No required order. Group keys are non-null; NULL amounts or prices are ignored by AVG.",
+  "schema": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,category TEXT NOT NULL,price REAL);",
+  "starter": "SELECT * FROM products;",
+  "columns": [
+    "product_id",
+    "category",
+    "price"
+  ],
+  "solution": "SELECT p.product_id,p.category,p.price FROM products p WHERE p.price > (SELECT AVG(q.price) FROM products q WHERE q.category=p.category);",
+  "ordered": false,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,category TEXT NOT NULL,price REAL); INSERT INTO products VALUES (101,'Audio',100),(102,'Audio',300),(103,'Home',50);",
+      "expected": [
+        [
+          102,
+          "Audio",
+          300
+        ]
+      ]
+    },
+    {
+      "name": "Equality, NULL, zero and multiple winners",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,category TEXT NOT NULL,price REAL); INSERT INTO products VALUES (1,'A',10),(2,'A',20),(3,'A',30),(4,'A',NULL),(5,'B',0),(6,'B',9),(7,'B',9),(8,'C',NULL);",
+      "expected": [
+        [
+          3,
+          "A",
+          30
+        ],
+        [
+          6,
+          "B",
+          9
+        ],
+        [
+          7,
+          "B",
+          9
+        ]
+      ]
+    },
+    {
+      "name": "Empty input",
+      "setup": "CREATE TABLE products(product_id INTEGER PRIMARY KEY,category TEXT NOT NULL,price REAL);",
+      "expected": []
+    }
+  ],
+  "hint": "Compare each row with the average for its own category, not the overall average.",
+  "provenance": "Original archived task and illustrative example inspected; compact SQLite schema and independently derived edge cases.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission."
+}

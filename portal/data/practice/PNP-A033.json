@@ -1,0 +1,56 @@
+{
+  "id": "PNP-A033",
+  "version": 1,
+  "task": "Return order_id, cust_id and amount for orders strictly above their own customer average. No required order. Group keys are non-null; NULL amounts or prices are ignored by AVG.",
+  "schema": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER NOT NULL,amount REAL);",
+  "starter": "SELECT * FROM orders;",
+  "columns": [
+    "order_id",
+    "cust_id",
+    "amount"
+  ],
+  "solution": "SELECT p.order_id,p.cust_id,p.amount FROM orders p WHERE p.amount > (SELECT AVG(q.amount) FROM orders q WHERE q.cust_id=p.cust_id);",
+  "ordered": false,
+  "fixtures": [
+    {
+      "name": "Archive example",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER NOT NULL,amount REAL); INSERT INTO orders VALUES (1,10,100),(2,10,200),(3,20,50);",
+      "expected": [
+        [
+          2,
+          10,
+          200
+        ]
+      ]
+    },
+    {
+      "name": "Equality, NULL, zero and multiple winners",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER NOT NULL,amount REAL); INSERT INTO orders VALUES (1,10,10),(2,10,20),(3,10,30),(4,10,NULL),(5,20,0),(6,20,9),(7,20,9),(8,30,NULL);",
+      "expected": [
+        [
+          3,
+          10,
+          30
+        ],
+        [
+          6,
+          20,
+          9
+        ],
+        [
+          7,
+          20,
+          9
+        ]
+      ]
+    },
+    {
+      "name": "Empty input",
+      "setup": "CREATE TABLE orders(order_id INTEGER PRIMARY KEY,cust_id INTEGER NOT NULL,amount REAL);",
+      "expected": []
+    }
+  ],
+  "hint": "Compare each row with the average for its own customer, not the overall average.",
+  "provenance": "Original archived task and illustrative example inspected; compact SQLite schema and independently derived edge cases.",
+  "solutionProvenance": "Independent SQLite reference adaptation, not a learner submission."
+}
